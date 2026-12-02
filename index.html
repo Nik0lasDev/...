@@ -320,7 +320,7 @@ function applyInventoryTextures(){
   grass:grassSide,stone:stoneTexture,dirt:dirtTexture,wood:woodSide,leaves:leavesTexture
  };
  // A hotbar é criada dinamicamente; nunca presumir que um ícone já existe.
- for(const swatch of document.querySelectorAll('#hotbar .swatch, #inventoryGrid .swatch')){
+ for(const swatch of document.querySelectorAll('#hotbar .swatch, #inventoryGrid .swatch, #craftingMaterialsGrid .swatch, #craftingGrid .swatch')){
   if(!swatch?.style)continue;
   const type=BLOCK_TYPES.find(name=>swatch.classList.contains(name));
   const texture=icons[type];
