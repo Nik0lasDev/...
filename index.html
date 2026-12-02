@@ -1386,6 +1386,7 @@ function animate(now){
  }
  const coords=$("coords");
  if(coords){coords.classList.toggle('hidden',!gameSettings.coordinates);coords.textContent=`XYZ: ${player.x.toFixed(1)} / ${player.y.toFixed(1)} / ${player.z.toFixed(1)}`;}
+ updateFirstPersonArm();
  renderer.render(scene,camera);
 }
 requestAnimationFrame(animate);
