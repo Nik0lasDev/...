@@ -269,17 +269,20 @@ const camera = new THREE.PerspectiveCamera(78, innerWidth/innerHeight, .1, 280);
 
 // Braço em primeira pessoa: aparece somente quando a mão está vazia.
 const firstPersonArm=new THREE.Group();
-const firstPersonArmMaterial=new THREE.MeshLambertMaterial({color:0xbd8058});
-const firstPersonArmMesh=new THREE.Mesh(new THREE.BoxGeometry(.23,.62,.24),firstPersonArmMaterial);
-firstPersonArmMesh.position.y=-.22;
+const firstPersonArmMaterial=new THREE.MeshBasicMaterial({color:0xbd8058,depthTest:false,depthWrite:false});
+const firstPersonArmMesh=new THREE.Mesh(new THREE.BoxGeometry(.25,.72,.27),firstPersonArmMaterial);
+firstPersonArmMesh.position.set(0,-.19,0);
 firstPersonArmMesh.castShadow=false;
 firstPersonArmMesh.receiveShadow=false;
+firstPersonArmMesh.frustumCulled=false;
+firstPersonArmMesh.renderOrder=999;
 firstPersonArm.add(firstPersonArmMesh);
-firstPersonArm.position.set(.48,-.48,-.82);
-firstPersonArm.rotation.z=-.24;
+firstPersonArm.position.set(.39,-.48,-.78);
+firstPersonArm.rotation.set(-.08,-.12,-.32);
 camera.add(firstPersonArm);
+scene.add(camera);
 function updateFirstPersonArm(){
- firstPersonArm.visible=!selected;
+ firstPersonArm.visible=started&&!dead&&!selected;
 }
 function updateFirstPersonArmSkin(){
  try{
