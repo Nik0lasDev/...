@@ -876,6 +876,18 @@ $('closeChatButton').addEventListener('click',closeChat);
 $('inventoryCloseButton').addEventListener('click',closeInventory);
 $('inventoryTabButton').addEventListener('click',()=>setInventoryTab("inventory"));
 $('craftingTabButton').addEventListener('click',()=>setInventoryTab("crafting"));
+$('inventoryHotbar').addEventListener('click',event=>{const slot=event.target.closest('[data-hotbar-slot]');if(slot)selectHotbarSlot(Number(slot.dataset.hotbarSlot));});
+$('inventoryHotbar').addEventListener('dragover',event=>{if(event.target.closest('[data-hotbar-slot]')){event.preventDefault();event.dataTransfer.dropEffect='copy';}});
+$('inventoryHotbar').addEventListener('drop',event=>{
+ const slot=event.target.closest('[data-hotbar-slot]');if(!slot)return;
+ event.preventDefault();const type=event.dataTransfer.getData('text/plain');
+ if(BLOCK_TYPES.includes(type))assignHotbarSlot(Number(slot.dataset.hotbarSlot),type);
+});
+$('inventoryHotbar').addEventListener('contextmenu',event=>{
+ const slot=event.target.closest('[data-hotbar-slot]');if(!slot)return;
+ event.preventDefault();const index=Number(slot.dataset.hotbarSlot);hotbarSlots[index]=null;
+ if(selectedHotbarIndex===index)selected=null;updateInventoryHud();saveWorldNow();
+});
 $('craftingGrid').addEventListener('click',event=>{const slot=event.target.closest("[data-craft-slot]");if(slot&&craftingItems[Number(slot.dataset.craftSlot)])removeCraftingIngredient(Number(slot.dataset.craftSlot));});
 $('craftingGrid').addEventListener('dragover',event=>{if(event.target.closest("[data-craft-slot]")){event.preventDefault();event.dataTransfer.dropEffect="copy";}});
 $('craftingGrid').addEventListener('drop',event=>{
