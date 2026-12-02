@@ -41,6 +41,8 @@ body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:bloc
 #chatForm button{border:0;background:#548d3a;color:#fff;font-weight:bold;padding:0 12px;cursor:pointer}#chatForm #closeChatButton{background:#76504a}
 #chatHint{font-size:10px;color:#d5e0e8;margin:5px 2px;text-shadow:0 1px 3px #000}
 @media(max-width:520px){#chat{bottom:100px;left:8px;width:calc(100vw - 16px)}}@media(max-width:520px){.slot{width:46px;height:46px}.hotbar{bottom:14px}.stats{bottom:78px}}
+
+.options-panel{width:min(560px,94vw);max-height:88vh;overflow:auto}.settings-list{display:grid;gap:17px;margin:22px 0;text-align:left}.setting{display:grid;gap:8px;color:#eee;font-size:13px;font-weight:bold}.setting>span{display:flex;justify-content:space-between;gap:12px}.setting output{color:#c9e5ff;font-variant-numeric:tabular-nums}.setting input[type=range]{width:100%;accent-color:#9acbff;cursor:pointer}.toggle-setting{display:flex;align-items:center;justify-content:space-between;min-height:30px}.toggle-setting input{width:19px;height:19px;accent-color:#75a9e8;cursor:pointer}.options-panel .world-actions{grid-template-columns:1fr 1fr}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
@@ -80,7 +82,16 @@ body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:bloc
   <footer class="menu-footer"><span>BLOCKCRAFT ALPHA</span><span>Uma homenagem às primeiras versões de Minecraft</span></footer>
  </div>
 </div>
-<div class="screen hidden" id="optionsScreen"><section class="world-panel"><h2>Opções</h2><p class="sub">Controles do jogo</p><div class="world-empty">WASD — movimentar<br>ESPAÇO — pular<br>SHIFT — correr<br>Mouse — olhar ao redor<br>Botão esquerdo — quebrar blocos<br>Botão direito — colocar blocos<br>Roda do mouse ou teclas 1–5 — selecionar bloco<br>T ou ENTER — abrir chat de comandos<br>ESC — pausar o jogo</div><div class="world-actions"><button class="menu-button primary wide" id="optionsBackButton">VOLTAR</button></div></section></div>
+<div class="screen hidden" id="optionsScreen"><section class="world-panel options-panel"><h2>Opções</h2><p class="sub">Personalize os controles e a aparência do jogo.</p>
+<div class="settings-list">
+<label class="setting"><span>Campo de visão <output id="fovValue">78°</output></span><input id="fovSetting" type="range" min="60" max="110" step="1" value="78"></label>
+<label class="setting"><span>Sensibilidade do mouse <output id="sensitivityValue">1.0×</output></span><input id="sensitivitySetting" type="range" min="0.5" max="2.5" step="0.1" value="1"></label>
+<label class="setting"><span>Distância de visão <output id="distanceValue">260 blocos</output></span><input id="distanceSetting" type="range" min="120" max="420" step="10" value="260"></label>
+<label class="setting"><span>Qualidade gráfica <output id="qualityValue">100%</output></span><input id="qualitySetting" type="range" min="50" max="160" step="10" value="100"></label>
+<label class="setting toggle-setting"><span>Inverter eixo vertical do mouse</span><input id="invertMouseSetting" type="checkbox"></label>
+<label class="setting toggle-setting"><span>Mostrar coordenadas</span><input id="coordinatesSetting" type="checkbox" checked></label>
+</div>
+<div class="world-actions"><button class="menu-button" id="resetOptionsButton">RESTAURAR PADRÕES</button><button class="menu-button primary" id="optionsBackButton">VOLTAR</button></div><div class="world-status" id="optionsStatus" aria-live="polite">As opções são salvas automaticamente neste navegador.</div></section></div>
 <div class="screen hidden" id="worldSelectScreen"><section class="world-panel"><h2>Selecionar mundo</h2><p class="sub">Escolha um mundo salvo para continuar ou crie um novo.</p><div class="world-list" id="worldList"></div><div class="world-actions"><button class="menu-button primary" id="playWorldButton">JOGAR MUNDO SELECIONADO</button><button class="menu-button" id="createWorldButton">CRIAR NOVO MUNDO</button><button class="menu-button" id="renameWorldButton">RENOMEAR</button><button class="menu-button" id="deleteWorldButton">EXCLUIR</button><button class="menu-button wide" id="worldSelectBackButton">VOLTAR</button></div><div class="world-status" id="worldSelectStatus" aria-live="polite"></div></section></div>
 <div class="screen hidden" id="createWorldScreen"><section class="world-panel"><h2>Criar novo mundo</h2><p class="sub">Defina o nome, a seed e o tipo de terreno.</p><form class="world-form" id="createWorldForm"><label>Nome do mundo<input id="newWorldName" maxlength="32" value="Meu mundo" required></label><label>Seed<input id="newWorldSeed" maxlength="32" value="BLOCKCRAFT" autocomplete="off"></label><label>Tipo de mundo<select id="newWorldPreset"><option value="classic">Clássico</option><option value="plains">Planícies</option><option value="mountains">Montanhas</option><option value="valleys">Vales</option></select></label><div class="world-actions"><button class="menu-button primary" type="submit">CRIAR E JOGAR</button><button class="menu-button" type="button" id="createWorldBackButton">VOLTAR</button></div></form></section></div>
 <div class="screen hidden" id="pauseScreen">
@@ -467,6 +478,20 @@ async function loadSavedWorld(id){try{const world=await withWorldStore('readonly
 setInterval(()=>{if(started)saveWorldNow();},15000);
 addEventListener('pagehide',()=>{if(!currentWorldId||!started)return;const snapshot={id:currentWorldId,name:currentWorldName,seed:worldSeed,preset:worldPreset,player:{x:player.x,y:player.y,z:player.z,yaw:player.yaw,pitch:player.pitch},selected,speedMultiplier,jumpMultiplier,edits:[...blockOverrides.entries()],updatedAt:Date.now()};try{const request=indexedDB.open(SAVE_DB,SAVE_VERSION);request.onsuccess=()=>{const db=request.result;db.transaction(SAVE_STORE,'readwrite').objectStore(SAVE_STORE).put(snapshot);};}catch(error){console.error(error);}});
 const $=id=>document.getElementById(id);
+const DEFAULT_SETTINGS={fov:78,sensitivity:1,distance:260,quality:100,invertMouse:false,coordinates:true};
+function readSettings(){try{const saved=JSON.parse(localStorage.getItem('blockcraft-settings')||'{}');return {...DEFAULT_SETTINGS,...saved};}catch{return {...DEFAULT_SETTINGS};}}
+let gameSettings=readSettings();
+function applySettings(){
+ camera.fov=THREE.MathUtils.clamp(Number(gameSettings.fov)||78,60,110);camera.updateProjectionMatrix();
+ const distance=THREE.MathUtils.clamp(Number(gameSettings.distance)||260,120,420);scene.fog.near=distance*.56;scene.fog.far=distance;
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.6)*THREE.MathUtils.clamp(Number(gameSettings.quality)||100,50,160)/100);renderer.setSize(innerWidth,innerHeight);
+ $('coords').classList.toggle('hidden',!gameSettings.coordinates);
+ $('fovSetting').value=gameSettings.fov;$('sensitivitySetting').value=gameSettings.sensitivity;$('distanceSetting').value=gameSettings.distance;$('qualitySetting').value=gameSettings.quality;
+ $('invertMouseSetting').checked=!!gameSettings.invertMouse;$('coordinatesSetting').checked=!!gameSettings.coordinates;
+ $('fovValue').textContent=gameSettings.fov+'°';$('sensitivityValue').textContent=Number(gameSettings.sensitivity).toFixed(1)+'×';$('distanceValue').textContent=gameSettings.distance+' blocos';$('qualityValue').textContent=gameSettings.quality+'%';
+ try{localStorage.setItem('blockcraft-settings',JSON.stringify(gameSettings));}catch(error){console.warn('Não foi possível salvar as opções.',error);}
+}
+function updateSetting(key,value){gameSettings[key]=value;applySettings();$('optionsStatus').textContent='Opção aplicada e salva automaticamente.';}
 function notify(msg){
  $('toast').textContent=msg;$('toast').classList.add('show');
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1300);
@@ -585,6 +610,14 @@ document.addEventListener('keydown',e=>{
  }
 },true);
 $('startButton').addEventListener('click',async()=>{showScreen('worldSelectScreen');await refreshWorldList();});
+$('fovSetting').addEventListener('input',e=>updateSetting('fov',Number(e.target.value)));
+$('sensitivitySetting').addEventListener('input',e=>updateSetting('sensitivity',Number(e.target.value)));
+$('distanceSetting').addEventListener('input',e=>updateSetting('distance',Number(e.target.value)));
+$('qualitySetting').addEventListener('input',e=>updateSetting('quality',Number(e.target.value)));
+$('invertMouseSetting').addEventListener('change',e=>updateSetting('invertMouse',e.target.checked));
+$('coordinatesSetting').addEventListener('change',e=>updateSetting('coordinates',e.target.checked));
+$('resetOptionsButton').addEventListener('click',()=>{gameSettings={...DEFAULT_SETTINGS};applySettings();$('optionsStatus').textContent='Configurações padrão restauradas.';});
+applySettings();
 $('optionsButton').addEventListener('click',()=>showScreen('optionsScreen'));
 $('optionsBackButton').addEventListener('click',()=>showScreen('startScreen'));
 $('createWorldButton').addEventListener('click',()=>{$('newWorldName').value='Meu mundo';$('newWorldSeed').value=Math.random().toString(36).slice(2,10).toUpperCase();$('newWorldPreset').value='classic';showScreen('createWorldScreen');});
@@ -607,8 +640,8 @@ document.addEventListener('pointerlockchange',()=>{
 });
 document.addEventListener('mousemove',e=>{
  if(!locked)return;
- player.yaw-=e.movementX*.0022;
- player.pitch-=e.movementY*.0022;
+ player.yaw-=e.movementX*.0022*Number(gameSettings.sensitivity);
+ player.pitch+=(gameSettings.invertMouse?1:-1)*e.movementY*.0022*Number(gameSettings.sensitivity);
  player.pitch=Math.max(-1.48,Math.min(1.48,player.pitch));
  camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
 });
@@ -748,7 +781,7 @@ function animate(now){
  barrierMaterial.uniforms.uTime.value=now/1000;
  if(locked)updatePlayer(dt);
  const coords=$("coords");
- if(coords)coords.textContent=`XYZ: ${player.x.toFixed(1)} / ${player.y.toFixed(1)} / ${player.z.toFixed(1)}`;
+ if(coords){coords.classList.toggle('hidden',!gameSettings.coordinates);coords.textContent=`XYZ: ${player.x.toFixed(1)} / ${player.y.toFixed(1)} / ${player.z.toFixed(1)}`;}
  renderer.render(scene,camera);
 }
 requestAnimationFrame(animate);
