@@ -403,11 +403,11 @@ function runCommand(raw){
    camera.position.set(x,targetY+eyeHeight,z);addChatLine('Teleportado para '+x+', '+targetY+', '+z+'.');return;
   }
   if(sub==='speed'||sub==='jump'){
-   const value=number(args[0]);if(value===null||value<1||value>3){addChatLine('Use um multiplicador entre 1 e 3. Ex.: /player '+sub+' 1.5','error');return;}
+   const value=number(args[0]);if(value===null||value<=0){addChatLine('Use um número finito maior que zero. Ex.: /player '+sub+' 10','error');return;}
    if(sub==='speed')speedMultiplier=value;else jumpMultiplier=value;
    addChatLine((sub==='speed'?'Velocidade':'Força do pulo')+' ajustada para '+value+'x.');return;
   }
-  addChatLine('Uso: /player spawn | tp <x> <y> <z> | speed <1-3> | jump <1-3>','error');return;
+  addChatLine('Uso: /player spawn | tp <x> <y> <z> | speed <multiplicador> | jump <multiplicador>','error');return;
  }
  if(root==='tp'){runCommand('/player tp '+args.join(' '));return;}
  if(root==='speed'||root==='jump'){runCommand('/player '+root+' '+args.join(' '));return;}
