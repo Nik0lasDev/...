@@ -281,8 +281,36 @@ firstPersonArm.position.set(.39,-.48,-.78);
 firstPersonArm.rotation.set(-.08,-.12,-.32);
 camera.add(firstPersonArm);
 scene.add(camera);
+const firstPersonItem=new THREE.Group();
+firstPersonItem.position.set(.38,-.38,-.78);
+firstPersonItem.rotation.set(.42,.58,.18);
+firstPersonItem.scale.setScalar(.78);
+camera.add(firstPersonItem);
+let firstPersonItemType=null;
+let firstPersonSwing=0;
+function updateFirstPersonHeldItem(){
+ const type=BLOCK_TYPES.includes(selected)?selected:null;
+ firstPersonArm.visible=started&&!dead&&!type;
+ firstPersonItem.visible=started&&!dead&&!!type;
+ if(type===firstPersonItemType)return;
+ firstPersonItem.clear();
+ firstPersonItemType=type;
+ if(!type)return;
+ const source=materials[type];
+ const toBasic=material=>new THREE.MeshBasicMaterial({
+  map:material.map||null,
+  color:material.color||0xffffff
+ });
+ const itemMaterials=Array.isArray(source)?source.map(toBasic):toBasic(source);
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(.38,.38,.38),itemMaterials);
+ mesh.frustumCulled=false;
+ mesh.renderOrder=1000;
+ mesh.castShadow=false;
+ mesh.receiveShadow=false;
+ firstPersonItem.add(mesh);
+}
 function updateFirstPersonArm(){
- firstPersonArm.visible=started&&!dead&&!selected;
+ updateFirstPersonHeldItem();
 }
 function updateFirstPersonArmSkin(){
  try{
@@ -1387,6 +1415,15 @@ function animate(now){
  const coords=$("coords");
  if(coords){coords.classList.toggle('hidden',!gameSettings.coordinates);coords.textContent=`XYZ: ${player.x.toFixed(1)} / ${player.y.toFixed(1)} / ${player.z.toFixed(1)}`;}
  updateFirstPersonArm();
+ const swingTarget=locked&&miningPointerHeld?1:0;
+ firstPersonSwing+=(swingTarget-firstPersonSwing)*Math.min(1,dt*14);
+ const swing=Math.max(0,Math.sin(now*.018))*firstPersonSwing;
+ firstPersonArm.rotation.x=-.08+swing*.72;
+ firstPersonArm.rotation.z=-.32-swing*.2;
+ firstPersonArm.position.y=-.48-swing*.11;
+ firstPersonItem.rotation.x=.42+swing*.9;
+ firstPersonItem.rotation.z=.18-swing*.22;
+ firstPersonItem.position.y=-.38-swing*.09;
  renderer.render(scene,camera);
 }
 requestAnimationFrame(animate);
