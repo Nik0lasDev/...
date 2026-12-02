@@ -5,7 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Blockcraft — Primeira versão</title>
 <style>
-:root{color-scheme:dark;font-family:Arial,Helvetica,sans-serif}*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#8dc9ef;color:#fff}canvas{display:block}#crosshair{position:fixed;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);pointer-events:none;z-index:3}#crosshair:before,#crosshair:after{content:"";position:absolute;background:#fff;box-shadow:0 1px 3px #000}#crosshair:before{width:2px;height:16px;left:7px}#crosshair:after{height:2px;width:16px;top:7px}#hud{position:fixed;inset:0;pointer-events:none;z-index:2}.topline{position:absolute;top:16px;left:50%;transform:translateX(-50%);padding:7px 12px;border-radius:5px;background:#0005;font-size:12px;letter-spacing:1px;color:#e8f4ff}.hotbar{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:6px;background:#111a;border:2px solid #ffffff80;border-radius:5px}.slot{width:54px;height:54px;border:2px solid #777;background:#222b;display:grid;place-items:center;position:relative}.slot.active{border:3px solid white;transform:translateY(-4px);background:#ffffff30}.slot small{position:absolute;left:4px;top:2px;color:#ddd;font-size:10px}.swatch{width:25px;height:25px;border:2px solid #0005;box-shadow:inset -4px -4px #0002;background-size:100% 100%;image-rendering:pixelated}.grass{background:#65a83e}.stone{background:#858585}.blockname{position:absolute;bottom:92px;left:50%;transform:translateX(-50%);font-size:13px;text-shadow:0 2px 4px #000}.stats{position:absolute;left:16px;bottom:20px;color:white;text-shadow:0 2px 4px #000;font-size:12px}.screen{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#162b3c99,#0b1426cc);z-index:5}.panel{width:min(440px,calc(100vw - 32px));padding:34px 30px;background:#17202aee;border:2px solid #ffffff35;box-shadow:0 18px 70px #0008;text-align:center}.logo{font-size:clamp(32px,8vw,54px);font-weight:900;letter-spacing:-3px;text-shadow:4px 4px #386b2b;margin:0 0 5px}.subtitle{color:#b8c7d3;font-size:13px;letter-spacing:2px;margin-bottom:28px}.panel p{color:#d2dce5;line-height:1.6;font-size:14px}.world-options{display:grid;gap:9px;margin:18px 0 8px;text-align:left}.world-options label{font-size:11px;letter-spacing:1px;color:#aebdca}.world-options input,.world-options select{width:100%;padding:11px;background:#0e1720;color:#fff;border:1px solid #526170;border-radius:3px;font-size:14px}.world-options .seed-row{display:grid;grid-template-columns:1fr auto;gap:7px}.world-options .random-seed{padding:0 12px;background:#344b5e;color:#fff;border:1px solid #65798a;cursor:pointer;font-size:11px;font-weight:bold}#worldInfo{margin-top:10px;color:#c8d7e5;font-size:11px;letter-spacing:1px}.start{border:0;background:#67a944;color:#fff;font-weight:800;font-size:16px;padding:14px 28px;margin-top:14px;cursor:pointer;box-shadow:inset 0 -4px #0003}.start:hover{background:#78bd52}.hint{font-size:11px!important;color:#9eacb8!important;margin-top:18px}.hidden{display:none!important}#toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#111c;padding:8px 14px;border-radius:4px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:4}#toast.show{opacity:1}@media(max-width:520px){.slot{width:46px;height:46px}.hotbar{bottom:14px}.stats{bottom:78px}}
+:root{color-scheme:dark;font-family:Arial,Helvetica,sans-serif}*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#8dc9ef;color:#fff}canvas{display:block}#crosshair{position:fixed;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);pointer-events:none;z-index:3}#crosshair:before,#crosshair:after{content:"";position:absolute;background:#fff;box-shadow:0 1px 3px #000}#crosshair:before{width:2px;height:16px;left:7px}#crosshair:after{height:2px;width:16px;top:7px}#hud{position:fixed;inset:0;pointer-events:none;z-index:2}.topline{position:absolute;top:16px;left:50%;transform:translateX(-50%);padding:7px 12px;border-radius:5px;background:#0005;font-size:12px;letter-spacing:1px;color:#e8f4ff}.hotbar{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:6px;background:#111a;border:2px solid #ffffff80;border-radius:5px}.slot{width:54px;height:54px;border:2px solid #777;background:#222b;display:grid;place-items:center;position:relative}.slot.active{border:3px solid white;transform:translateY(-4px);background:#ffffff30}.slot small{position:absolute;left:4px;top:2px;color:#ddd;font-size:10px}.swatch{width:25px;height:25px;border:2px solid #0005;box-shadow:inset -4px -4px #0002;background-size:100% 100%;image-rendering:pixelated}.grass{background:#65a83e}.stone{background:#858585}.blockname{position:absolute;bottom:92px;left:50%;transform:translateX(-50%);font-size:13px;text-shadow:0 2px 4px #000}.stats{position:absolute;left:16px;bottom:20px;color:white;text-shadow:0 2px 4px #000;font-size:12px}.screen{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#162b3c99,#0b1426cc);z-index:5}.panel{width:min(440px,calc(100vw - 32px));padding:34px 30px;background:#17202aee;border:2px solid #ffffff35;box-shadow:0 18px 70px #0008;text-align:center}.logo{font-size:clamp(32px,8vw,54px);font-weight:900;letter-spacing:-3px;text-shadow:4px 4px #386b2b;margin:0 0 5px}.subtitle{color:#b8c7d3;font-size:13px;letter-spacing:2px;margin-bottom:28px}.panel p{color:#d2dce5;line-height:1.6;font-size:14px}.world-options{display:grid;gap:9px;margin:18px 0 8px;text-align:left}.world-options label{font-size:11px;letter-spacing:1px;color:#aebdca}.world-options input,.world-options select{width:100%;padding:11px;background:#0e1720;color:#fff;border:1px solid #526170;border-radius:3px;font-size:14px}.world-options .seed-row{display:grid;grid-template-columns:1fr auto;gap:7px}.world-options .random-seed{padding:0 12px;background:#344b5e;color:#fff;border:1px solid #65798a;cursor:pointer;font-size:11px;font-weight:bold}#worldInfo{margin-top:10px;color:#c8d7e5;font-size:11px;letter-spacing:1px}.start{border:0;background:#67a944;color:#fff;font-weight:800;font-size:16px;padding:14px 28px;margin-top:14px;cursor:pointer;box-shadow:inset 0 -4px #0003}.start:hover{background:#78bd52}.hint{font-size:11px!important;color:#9eacb8!important;margin-top:18px}.hidden{display:none!important}#toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#111c;padding:8px 14px;border-radius:4px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:4}#toast.show{opacity:1}
+#chat{position:fixed;left:16px;bottom:112px;width:min(560px,calc(100vw - 32px));z-index:8;color:#fff;text-shadow:0 1px 2px #000}
+#chatLog{max-height:190px;overflow:auto;display:flex;flex-direction:column;gap:4px;margin-bottom:8px;pointer-events:auto}
+.chat-line{width:fit-content;max-width:100%;padding:5px 8px;background:#101820c9;border-left:2px solid #83bd55;font-size:13px;overflow-wrap:anywhere}
+.chat-line.error{border-color:#e07868}.chat-line.system{border-color:#70b9e8}
+#chatForm{display:flex;gap:6px;background:#101820ed;border:1px solid #ffffff70;padding:6px}
+#chatInput{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#fff;font:14px Arial;padding:7px}
+#chatForm button{border:0;background:#548d3a;color:#fff;font-weight:bold;padding:0 12px;cursor:pointer}
+#chatHint{font-size:10px;color:#d5e0e8;margin:5px 2px;text-shadow:0 1px 3px #000}
+@media(max-width:520px){#chat{bottom:100px;left:8px;width:calc(100vw - 16px)}}@media(max-width:520px){.slot{width:46px;height:46px}.hotbar{bottom:14px}.stats{bottom:78px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
@@ -21,6 +30,11 @@
  </div>
 </div>
 <div id="toast"></div>
+<div id="chat" class="hidden">
+ <div id="chatLog" aria-live="polite"></div>
+ <form id="chatForm" autocomplete="off"><input id="chatInput" maxlength="180" placeholder="Digite um comando... ( /help )" aria-label="Comando"><button type="submit">ENVIAR</button></form>
+ <div id="chatHint">T ou Enter: abrir chat · /help: lista de comandos · Esc: fechar</div>
+</div>
 <div class="screen" id="startScreen">
  <div class="panel">
   <h1 class="logo">BLOCKCRAFT</h1>
@@ -311,6 +325,7 @@ camera.position.set(player.x,player.y+eyeHeight,player.z);
 const raycaster=new THREE.Raycaster();raycaster.far=6;
 const center=new THREE.Vector2(0,0);
 let locked=false,started=false,selected='grass',last=performance.now(),toastTimer=0;
+let chatOpen=false,speedMultiplier=1,jumpMultiplier=1;
 const $=id=>document.getElementById(id);
 function notify(msg){
  $('toast').textContent=msg;$('toast').classList.add('show');
@@ -322,6 +337,78 @@ function selectBlock(type){
  $('blockname').textContent=type==='grass'?'Grama':'Pedra';
 }
 function lock(){renderer.domElement.requestPointerLock();}
+function addChatLine(message,type='system'){
+ const line=document.createElement('div');line.className='chat-line '+type;line.textContent=message;
+ $('chatLog').appendChild(line);
+ while($('chatLog').children.length>7)$('chatLog').firstElementChild.remove();
+ $('chatLog').scrollTop=$('chatLog').scrollHeight;
+}
+function openChat(){
+ if(!started||chatOpen)return;
+ chatOpen=true;if(document.pointerLockElement)document.exitPointerLock();
+ $('chat').classList.remove('hidden');$('chatInput').value='';$('chatInput').focus();
+}
+function closeChat(){
+ if(!chatOpen)return;
+ chatOpen=false;$('chat').classList.add('hidden');if(started)lock();
+}
+function commandHelp(){
+ addChatLine('MUNDO: /seed | /world seed <texto> | /world preset <classic|plains|mountains|valleys> | /world info');
+ addChatLine('JOGADOR: /player spawn | /player tp <x> <y> <z> | /player speed <1-3> | /player jump <1-3>');
+ addChatLine('Atalhos: /w = /world · /p = /player · /tp <x> <y> <z> · /speed <1-3> · /jump <1-3>');
+}
+function runCommand(raw){
+ const input=raw.trim();if(!input)return;
+ addChatLine('> '+input,'system');
+ if(!input.startsWith('/')){addChatLine('O chat aceita comandos. Digite /help para ver a lista.','error');return;}
+ const args=input.slice(1).trim().split(/\s+/);
+ const root=(args.shift()||'').toLowerCase();
+ const number=value=>value!==undefined&&value.trim()!==''&&Number.isFinite(Number(value))?Number(value):null;
+ const presetNames=Object.keys(WORLD_PRESETS);
+ if(root==='help'||root==='?'){commandHelp();return;}
+ if(root==='clear'){$('chatLog').replaceChildren();return;}
+ if(root==='seed'){addChatLine('Seed atual: '+worldSeed);return;}
+ if(root==='w'||root==='world'){
+  const sub=(args.shift()||'info').toLowerCase();
+  if(sub==='info'){addChatLine('Mundo: '+WORLD_PRESETS[worldPreset].label+' · Seed: '+worldSeed+' · Limite: ±'+WORLD_LIMIT+' blocos · Área carregada: 208×208');return;}
+  if(sub==='seed'){
+   const seed=args.join(' ').trim();if(!seed){addChatLine('Uso: /world seed <texto>','error');return;}
+   generateWorld(seed,worldPreset);addChatLine('Novo mundo gerado. Seed: '+worldSeed);return;
+  }
+  if(sub==='preset'){
+   const preset=(args[0]||'').toLowerCase();if(!WORLD_PRESETS[preset]){addChatLine('Tipos: '+presetNames.join(', '),'error');return;}
+   generateWorld(worldSeed,preset);addChatLine('Mundo alterado para '+WORLD_PRESETS[preset].label+'.');return;
+  }
+  addChatLine('Uso: /world info | /world seed <texto> | /world preset <tipo>','error');return;
+ }
+ if(root==='p'||root==='player'){
+  const sub=(args.shift()||'').toLowerCase();
+  if(sub==='spawn'){
+   player.x=0;player.z=0;player.y=findSpawnHeight(0,0);player.vy=0;player.grounded=true;
+   camera.position.set(player.x,player.y+eyeHeight,player.z);updateChunkWindow();addChatLine('Você voltou ao ponto de nascimento.');return;
+  }
+  if(sub==='tp'){
+   const x=number(args[0]),y=number(args[1]),z=number(args[2]);
+   if(x===null||y===null||z===null||Math.abs(x)>=WORLD_LIMIT||Math.abs(z)>=WORLD_LIMIT){addChatLine('Uso: /player tp <x> <y> <z> (coordenadas dentro do limite)','error');return;}
+   const targetY=Math.max(0,y);if(collidesAt(x,targetY,z)){addChatLine('Destino bloqueado: há blocos ocupando o espaço do jogador.','error');return;}
+   player.x=x;player.y=targetY;player.z=z;player.vy=0;player.grounded=false;
+   camera.position.set(x,targetY+eyeHeight,z);updateChunkWindow();addChatLine('Teleportado para '+x+', '+targetY+', '+z+'.');return;
+  }
+  if(sub==='speed'||sub==='jump'){
+   const value=number(args[0]);if(value===null||value<1||value>3){addChatLine('Use um multiplicador entre 1 e 3. Ex.: /player '+sub+' 1.5','error');return;}
+   if(sub==='speed')speedMultiplier=value;else jumpMultiplier=value;
+   addChatLine((sub==='speed'?'Velocidade':'Força do pulo')+' ajustada para '+value+'x.');return;
+  }
+  addChatLine('Uso: /player spawn | tp <x> <y> <z> | speed <1-3> | jump <1-3>','error');return;
+ }
+ if(root==='tp'){runCommand('/player tp '+args.join(' '));return;}
+ if(root==='speed'||root==='jump'){runCommand('/player '+root+' '+args.join(' '));return;}
+ addChatLine('Comando desconhecido. Digite /help.','error');
+}
+$('chatForm').addEventListener('submit',e=>{
+ e.preventDefault();const value=$('chatInput').value;$('chatInput').value='';runCommand(value);$('chatInput').focus();
+});
+$('chatInput').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeChat();}e.stopPropagation();});
 $('startButton').addEventListener('click',()=>{
  const seed=$('seedInput').value.trim()||'BLOCKCRAFT';
  generateWorld(seed,$('worldPreset').value);
@@ -335,8 +422,8 @@ $('randomSeedButton').addEventListener('click',()=>{$('seedInput').value=Math.ra
 document.addEventListener('pointerlockchange',()=>{
  locked=document.pointerLockElement===renderer.domElement;
  $('startScreen').classList.toggle('hidden',started);
- $('pauseScreen').classList.toggle('hidden',!started||locked);
- $('hud').classList.toggle('hidden',!locked);
+ $('pauseScreen').classList.toggle('hidden',!started||locked||chatOpen);
+ $('hud').classList.toggle('hidden',!locked&&!chatOpen);
  $('crosshair').classList.toggle('hidden',!locked);
  if(locked){last=performance.now();}
 });
@@ -349,6 +436,8 @@ document.addEventListener('mousemove',e=>{
 });
 document.addEventListener('keydown',e=>{
  const k=e.key.toLowerCase();
+ if(chatOpen)return;
+ if((k==='t'||e.key==='Enter')&&locked){e.preventDefault();openChat();return;}
  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
  keys.add(k);
  if(k==='1')selectBlock('grass');
@@ -407,12 +496,12 @@ function updatePlayer(dt){
  if(keys.has('d'))move.add(right);
  if(keys.has('a'))move.sub(right);
  if(move.lengthSq()>0)move.normalize();
- const speed=(keys.has('shift')?7.4:4.5);
+ const speed=(keys.has('shift')?7.4:4.5)*speedMultiplier;
  const nx=THREE.MathUtils.clamp(player.x+move.x*speed*dt,-WORLD_LIMIT+radius,WORLD_LIMIT-radius);
  const nz=THREE.MathUtils.clamp(player.z+move.z*speed*dt,-WORLD_LIMIT+radius,WORLD_LIMIT-radius);
  if(!collidesAt(nx,player.y,player.z))player.x=nx;
  if(!collidesAt(player.x,player.y,nz))player.z=nz;
- if(keys.has(' ')&&player.grounded){player.vy=8.2;player.grounded=false;}
+ if(keys.has(' ')&&player.grounded){player.vy=8.2*jumpMultiplier;player.grounded=false;}
  player.vy-=22*dt;
  const nextY=player.y+player.vy*dt;
  if(player.vy<=0){
