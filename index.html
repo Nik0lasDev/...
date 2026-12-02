@@ -264,17 +264,25 @@ const leavesTexture=pixelTexture(ctx=>{
  speckle(ctx,['#356b2b','#57963a','#70ad43','#82bd4c','#2f6128'],72);
 });
 // Reutiliza as mesmas texturas do mundo nos ícones da hotbar.
+const inventoryTextureUrls={};
 function applyInventoryTextures(){
  const icons={
   grass:grassSide,stone:stoneTexture,dirt:dirtTexture,wood:woodSide,leaves:leavesTexture
  };
  for(const [type,texture] of Object.entries(icons)){
-  const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
-  const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(texture.image,0,0,32,32);
-  if(type==='grass')ctx.drawImage(grassTop.image,0,0,32,8);
-  if(type==='wood')ctx.drawImage(woodEnd.image,0,0,32,8);
-  document.querySelector('.swatch.'+type).style.backgroundImage='url('+canvas.toDataURL()+')';
+  const swatch=document.querySelector('.swatch.'+type);
+  if(!swatch)continue;
+  if(!inventoryTextureUrls[type]){
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
+   const ctx=canvas.getContext('2d');
+   if(!ctx)continue;
+   ctx.imageSmoothingEnabled=false;
+   ctx.drawImage(texture.image,0,0,32,32);
+   if(type==='grass')ctx.drawImage(grassTop.image,0,0,32,8);
+   if(type==='wood')ctx.drawImage(woodEnd.image,0,0,32,8);
+   inventoryTextureUrls[type]='url('+canvas.toDataURL()+')';
+  }
+  swatch.style.backgroundImage=inventoryTextureUrls[type];
  }
 }
 applyInventoryTextures();
@@ -535,6 +543,7 @@ function updateInventoryHud(){
  }
  if(gameMode==="survival"&&!visible.length)$("blockname").textContent="Sem itens";
  else $("blockname").textContent=BLOCK_LABELS[selected]||"";
+ applyInventoryTextures();
 }
 function acquireInventoryItem(type,amount=1){
  if(!BLOCK_TYPES.includes(type)||amount<=0)return;
