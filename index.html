@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Blockcraft — Primeira versão</title>
 <style>
-:root{color-scheme:dark;font-family:Arial,Helvetica,sans-serif}*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#8dc9ef;color:#fff}canvas{display:block}#crosshair{position:fixed;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);pointer-events:none;z-index:3}#crosshair:before,#crosshair:after{content:"";position:absolute;background:#fff;box-shadow:0 1px 3px #000}#crosshair:before{width:2px;height:16px;left:7px}#crosshair:after{height:2px;width:16px;top:7px}#hud{position:fixed;inset:0;pointer-events:none;z-index:2}.coords{position:absolute;top:16px;left:16px;padding:8px 10px;border:1px solid #ffffff35;border-radius:4px;background:#101820b8;color:#fff;font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;text-shadow:0 1px 2px #000;letter-spacing:.3px;font-variant-numeric:tabular-nums}.topline{position:absolute;top:16px;left:50%;transform:translateX(-50%);padding:7px 12px;border-radius:5px;background:#0005;font-size:12px;letter-spacing:1px;color:#e8f4ff}.hotbar{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:6px;background:#111a;border:2px solid #ffffff80;border-radius:5px}.slot{width:54px;height:54px;border:2px solid #777;background:#222b;display:grid;place-items:center;position:relative}.slot.active{border:3px solid white;transform:translateY(-4px);background:#ffffff30}.slot small{position:absolute;left:4px;top:2px;color:#ddd;font-size:10px}.swatch{width:25px;height:25px;border:2px solid #0005;box-shadow:inset -4px -4px #0002;background-size:100% 100%;image-rendering:pixelated}.grass{background:#65a83e}.stone{background:#858585}.blockname{position:absolute;bottom:92px;left:50%;transform:translateX(-50%);font-size:13px;text-shadow:0 2px 4px #000}.stats{position:absolute;left:16px;bottom:20px;color:white;text-shadow:0 2px 4px #000;font-size:12px}.screen{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#162b3c99,#0b1426cc);z-index:5}.panel{width:min(440px,calc(100vw - 32px));padding:34px 30px;background:#17202aee;border:2px solid #ffffff35;box-shadow:0 18px 70px #0008;text-align:center}.logo{font-size:clamp(32px,8vw,54px);font-weight:900;letter-spacing:-3px;text-shadow:4px 4px #386b2b;margin:0 0 5px}.subtitle{color:#b8c7d3;font-size:13px;letter-spacing:2px;margin-bottom:28px}.panel p{color:#d2dce5;line-height:1.6;font-size:14px}.world-options{display:grid;gap:9px;margin:18px 0 8px;text-align:left}.world-options label{font-size:11px;letter-spacing:1px;color:#aebdca}.world-options input,.world-options select{width:100%;padding:11px;background:#0e1720;color:#fff;border:1px solid #526170;border-radius:3px;font-size:14px}.world-options .seed-row{display:grid;grid-template-columns:1fr auto;gap:7px}.world-options .random-seed{padding:0 12px;background:#344b5e;color:#fff;border:1px solid #65798a;cursor:pointer;font-size:11px;font-weight:bold}#worldInfo{margin-top:10px;color:#c8d7e5;font-size:11px;letter-spacing:1px}.start{border:0;background:#67a944;color:#fff;font-weight:800;font-size:16px;padding:14px 28px;margin-top:14px;cursor:pointer;box-shadow:inset 0 -4px #0003}.start:hover{background:#78bd52}.hint{font-size:11px!important;color:#9eacb8!important;margin-top:18px}.hidden{display:none!important}#toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#111c;padding:8px 14px;border-radius:4px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:4}#toast.show{opacity:1}
+:root{color-scheme:dark;font-family:Arial,Helvetica,sans-serif}*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#8dc9ef;color:#fff}canvas{display:block}#crosshair{position:fixed;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);pointer-events:none;z-index:3}#crosshair:before,#crosshair:after{content:"";position:absolute;background:#fff;box-shadow:0 1px 3px #000}#crosshair:before{width:2px;height:16px;left:7px}#crosshair:after{height:2px;width:16px;top:7px}#hud{position:fixed;inset:0;pointer-events:none;z-index:2}.coords{position:absolute;top:16px;left:16px;padding:8px 10px;border:1px solid #ffffff35;border-radius:4px;background:#101820b8;color:#fff;font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;text-shadow:0 1px 2px #000;letter-spacing:.3px;font-variant-numeric:tabular-nums}.topline{position:absolute;top:16px;left:50%;transform:translateX(-50%);padding:7px 12px;border-radius:5px;background:#0005;font-size:12px;letter-spacing:1px;color:#e8f4ff}.hotbar{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:6px;background:#111a;border:2px solid #ffffff80;border-radius:5px}.slot{width:50px;height:50px;border:2px solid #777;background:#222b;display:grid;place-items:center;position:relative}.slot.active{border:3px solid white;transform:translateY(-4px);background:#ffffff30}.slot small{position:absolute;left:4px;top:2px;color:#ddd;font-size:10px}.swatch{width:25px;height:25px;border:2px solid #0005;box-shadow:inset -4px -4px #0002;background-size:100% 100%;image-rendering:pixelated}.grass{background:#65a83e}.stone{background:#858585}.dirt{background:#8a5a32}.wood{background:#986333}.leaves{background:#4f8c38}.blockname{position:absolute;bottom:92px;left:50%;transform:translateX(-50%);font-size:13px;text-shadow:0 2px 4px #000}.stats{position:absolute;left:16px;bottom:20px;color:white;text-shadow:0 2px 4px #000;font-size:12px}.screen{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#162b3c99,#0b1426cc);z-index:5}.panel{width:min(440px,calc(100vw - 32px));padding:34px 30px;background:#17202aee;border:2px solid #ffffff35;box-shadow:0 18px 70px #0008;text-align:center}.logo{font-size:clamp(32px,8vw,54px);font-weight:900;letter-spacing:-3px;text-shadow:4px 4px #386b2b;margin:0 0 5px}.subtitle{color:#b8c7d3;font-size:13px;letter-spacing:2px;margin-bottom:28px}.panel p{color:#d2dce5;line-height:1.6;font-size:14px}.world-options{display:grid;gap:9px;margin:18px 0 8px;text-align:left}.world-options label{font-size:11px;letter-spacing:1px;color:#aebdca}.world-options input,.world-options select{width:100%;padding:11px;background:#0e1720;color:#fff;border:1px solid #526170;border-radius:3px;font-size:14px}.world-options .seed-row{display:grid;grid-template-columns:1fr auto;gap:7px}.world-options .random-seed{padding:0 12px;background:#344b5e;color:#fff;border:1px solid #65798a;cursor:pointer;font-size:11px;font-weight:bold}#worldInfo{margin-top:10px;color:#c8d7e5;font-size:11px;letter-spacing:1px}.start{border:0;background:#67a944;color:#fff;font-weight:800;font-size:16px;padding:14px 28px;margin-top:14px;cursor:pointer;box-shadow:inset 0 -4px #0003}.start:hover{background:#78bd52}.hint{font-size:11px!important;color:#9eacb8!important;margin-top:18px}.hidden{display:none!important}#toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#111c;padding:8px 14px;border-radius:4px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:4}#toast.show{opacity:1}
 #chat{position:fixed;left:16px;bottom:112px;width:min(560px,calc(100vw - 32px));z-index:8;color:#fff;text-shadow:0 1px 2px #000}
 #chatLog{max-height:190px;overflow:auto;display:flex;flex-direction:column;gap:4px;margin-bottom:8px;pointer-events:auto}
 .chat-line{width:fit-content;max-width:100%;padding:5px 8px;background:#101820c9;border-left:2px solid #83bd55;font-size:13px;overflow-wrap:anywhere}
@@ -27,7 +27,10 @@
  <div class="blockname" id="blockname">Grama</div>
  <div class="hotbar">
   <div class="slot active" data-slot="1"><small>1</small><span class="swatch grass" title="Grama"></span></div>
-  <div class="slot" data-slot="2"><small>2</small><span class="swatch stone"></span></div>
+  <div class="slot" data-slot="2"><small>2</small><span class="swatch stone" title="Pedra"></span></div>
+  <div class="slot" data-slot="3"><small>3</small><span class="swatch dirt" title="Terra"></span></div>
+  <div class="slot" data-slot="4"><small>4</small><span class="swatch wood" title="Madeira"></span></div>
+  <div class="slot" data-slot="5"><small>5</small><span class="swatch leaves" title="Folhas"></span></div>
  </div>
 </div>
 <div id="toast"></div>
@@ -40,10 +43,10 @@
  <div class="panel">
   <h1 class="logo">BLOCKCRAFT</h1>
   <div class="subtitle">O MUNDO COMEÇA AQUI</div>
-  <p>Crie um mundo procedural, escolha sua seed e explore novas regiões com <b>grama</b> e <b>pedra</b>.</p>
+  <p>Explore um mundo procedural com terrenos variados, árvores e novos blocos para construir.</p>
   <div class="world-options"><label for="worldPreset">TIPO DE MUNDO</label><select id="worldPreset"><option value="classic">Clássico</option><option value="plains">Planícies</option><option value="mountains">Montanhas</option><option value="valleys">Vales</option></select><label for="seedInput">SEED DO MUNDO</label><div class="seed-row"><input id="seedInput" maxlength="32" value="BLOCKCRAFT" autocomplete="off" spellcheck="false"><button class="random-seed" id="randomSeedButton" type="button">ALEATÓRIA</button></div></div>
   <button class="start" id="startButton">CRIAR MUNDO</button><div id="worldInfo">SEED: BLOCKCRAFT · CLÁSSICO</div>
-  <p class="hint">WASD para andar · Mouse para olhar · 1/2 para selecionar blocos</p>
+  <p class="hint">WASD para andar · Mouse para olhar · Teclas 1–5 para selecionar blocos</p>
  </div>
 </div>
 <div class="screen hidden" id="pauseScreen">
@@ -180,21 +183,38 @@ const stoneTexture=pixelTexture(ctx=>{
  ctx.fillStyle='#858585';ctx.fillRect(0,0,16,16);
  speckle(ctx,['#707070','#999999','#626262','#a3a3a3','#7b7b7b'],58);
 });
+const dirtTexture=pixelTexture(ctx=>{
+ ctx.fillStyle='#8a5a32';ctx.fillRect(0,0,16,16);
+ speckle(ctx,['#744727','#99683b','#a77743','#684329','#b17a45'],58);
+});
+const woodSide=pixelTexture(ctx=>{
+ ctx.fillStyle='#95602f';ctx.fillRect(0,0,16,16);
+ for(let x=1;x<16;x+=4){ctx.fillStyle=x%2?'#704522':'#b17a42';ctx.fillRect(x,0,1,16);}
+ speckle(ctx,['#744727','#a8753e','#c08a4b'],24);
+});
+const woodEnd=pixelTexture(ctx=>{
+ ctx.fillStyle='#c08a4b';ctx.fillRect(0,0,16,16);
+ ctx.strokeStyle='#80502d';ctx.lineWidth=1;
+ ctx.strokeRect(2.5,2.5,11,11);ctx.strokeRect(5.5,5.5,5,5);
+ speckle(ctx,['#d5a263','#95602f'],12);
+});
+const leavesTexture=pixelTexture(ctx=>{
+ ctx.fillStyle='#477f32';ctx.fillRect(0,0,16,16);
+ speckle(ctx,['#356b2b','#57963a','#70ad43','#82bd4c','#2f6128'],72);
+});
 // Reutiliza as mesmas texturas do mundo nos ícones da hotbar.
 function applyInventoryTextures(){
- const grassIcon=document.createElement('canvas');
- grassIcon.width=grassIcon.height=32;
- const g=grassIcon.getContext('2d');
- g.imageSmoothingEnabled=false;
- g.drawImage(grassSide.image,0,0,32,32);
- g.drawImage(grassTop.image,0,0,32,8);
- const stoneIcon=document.createElement('canvas');
- stoneIcon.width=stoneIcon.height=32;
- const s=stoneIcon.getContext('2d');
- s.imageSmoothingEnabled=false;
- s.drawImage(stoneTexture.image,0,0,32,32);
- document.querySelector('.swatch.grass').style.backgroundImage='url('+grassIcon.toDataURL()+')';
- document.querySelector('.swatch.stone').style.backgroundImage='url('+stoneIcon.toDataURL()+')';
+ const icons={
+  grass:grassSide,stone:stoneTexture,dirt:dirtTexture,wood:woodSide,leaves:leavesTexture
+ };
+ for(const [type,texture] of Object.entries(icons)){
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
+  const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(texture.image,0,0,32,32);
+  if(type==='grass')ctx.drawImage(grassTop.image,0,0,32,8);
+  if(type==='wood')ctx.drawImage(woodEnd.image,0,0,32,8);
+  document.querySelector('.swatch.'+type).style.backgroundImage='url('+canvas.toDataURL()+')';
+ }
 }
 applyInventoryTextures();
 const materials = {
@@ -206,8 +226,17 @@ const materials = {
   new THREE.MeshLambertMaterial({map:grassSide}),
   new THREE.MeshLambertMaterial({map:grassSide})
  ],
- stone:new THREE.MeshLambertMaterial({map:stoneTexture})
+ stone:new THREE.MeshLambertMaterial({map:stoneTexture}),
+ dirt:new THREE.MeshLambertMaterial({map:dirtTexture}),
+ wood:[
+  new THREE.MeshLambertMaterial({map:woodSide}),new THREE.MeshLambertMaterial({map:woodSide}),
+  new THREE.MeshLambertMaterial({map:woodEnd}),new THREE.MeshLambertMaterial({map:woodEnd}),
+  new THREE.MeshLambertMaterial({map:woodSide}),new THREE.MeshLambertMaterial({map:woodSide})
+ ],
+ leaves:new THREE.MeshLambertMaterial({map:leavesTexture})
 };
+const BLOCK_TYPES=['grass','stone','dirt','wood','leaves'];
+const BLOCK_LABELS={grass:'Grama',stone:'Pedra',dirt:'Terra',wood:'Madeira',leaves:'Folhas'};
 const blocks = new Map();
 const chunks = new Map();
 const blockOverrides = new Map();
@@ -262,43 +291,58 @@ function addLoadedBlock(chunk,x,y,z,type){
  chunk.blockKeys.add(id);
 }
 function rebuildChunk(chunk){
- for(const mesh of [chunk.grassMesh,chunk.stoneMesh]){
-  if(mesh){scene.remove(mesh);mesh.dispose();}
- }
- chunk.grassMesh=chunk.stoneMesh=null;
- const grass=[],stone=[];
+ for(const mesh of chunk.meshes){scene.remove(mesh);mesh.dispose();}
+ chunk.meshes=[];
+ const grouped=Object.fromEntries(BLOCK_TYPES.map(type=>[type,[]]));
  for(const id of chunk.blockKeys){
   const block=blocks.get(id);
-  if(block)(block.type==='grass'?grass:stone).push(block);
+  if(block&&grouped[block.type])grouped[block.type].push(block);
  }
  const dummy=new THREE.Object3D();
- for(const [type,list] of [['grass',grass],['stone',stone]]){
-  if(!list.length)continue;
-  const mesh=new THREE.InstancedMesh(cube,type==='grass'?materials.grass:materials.stone,list.length);
+ for(const type of BLOCK_TYPES){
+  const list=grouped[type];if(!list.length)continue;
+  const mesh=new THREE.InstancedMesh(cube,materials[type],list.length);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   for(let i=0;i<list.length;i++){
-   const b=list[i];
-   dummy.position.set(b.x+.5,b.y+.5,b.z+.5);
-   dummy.updateMatrix();
-   mesh.setMatrixAt(i,dummy.matrix);
+   const b=list[i];dummy.position.set(b.x+.5,b.y+.5,b.z+.5);
+   dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
   }
   mesh.instanceMatrix.needsUpdate=true;
-  mesh.userData.blockList=list;
-  mesh.userData.chunkKey=chunk.key;
-  scene.add(mesh);
-  if(type==='grass')chunk.grassMesh=mesh;else chunk.stoneMesh=mesh;
+  mesh.userData.blockList=list;mesh.userData.chunkKey=chunk.key;
+  scene.add(mesh);chunk.meshes.push(mesh);
  }
 }
 function generateChunk(cx,cz){
  const id=chunkKey(cx,cz);
  if(chunks.has(id))return chunks.get(id);
- const chunk={key:id,cx,cz,blockKeys:new Set(),grassMesh:null,stoneMesh:null};
+ const chunk={key:id,cx,cz,blockKeys:new Set(),meshes:[]};
  chunks.set(id,chunk);
  const startX=cx*CHUNK_SIZE,startZ=cz*CHUNK_SIZE;
  for(let x=startX;x<startX+CHUNK_SIZE;x++){
   for(let z=startZ;z<startZ+CHUNK_SIZE;z++){
    const height=terrainHeight(x,z);
-   for(let y=0;y<=height;y++)addLoadedBlock(chunk,x,y,z,y===height?'grass':'stone');
+   for(let y=0;y<=height;y++){
+    const type=y===height?'grass':y>=height-3?'dirt':'stone';
+    addLoadedBlock(chunk,x,y,z,type);
+   }
+  }
+ }
+ // Árvores determinísticas: cada chunk gera somente os troncos/folhas que ocupam sua área.
+ for(let x=startX;x<startX+CHUNK_SIZE;x++)for(let z=startZ;z<startZ+CHUNK_SIZE;z++){
+  for(let baseX=x-2;baseX<=x+2;baseX++)for(let baseZ=z-2;baseZ<=z+2;baseZ++){
+   if(hash2(baseX+901,baseZ-733)<.97)continue;
+   const ground=terrainHeight(baseX,baseZ),trunkHeight=4+(Math.abs(Math.floor(hash2(baseX-211,baseZ+419)*1000))%2);
+   const dx=x-baseX,dz=z-baseZ,spread=Math.max(Math.abs(dx),Math.abs(dz));
+   for(let y=ground+1;y<=ground+trunkHeight;y++){
+    if(dx===0&&dz===0)addLoadedBlock(chunk,x,y,z,'wood');
+   }
+   const crown=ground+trunkHeight;
+   for(const layer of [-1,0,1]){
+    const radius=layer===1?1:2;
+    if(spread>radius|| (dx===0&&dz===0))continue;
+    const leafY=crown+layer;
+    if(leafY>ground+trunkHeight-1)addLoadedBlock(chunk,x,leafY,z,'leaves');
+   }
   }
  }
  // Reaplica alterações feitas pelo jogador quando o chunk volta a ser carregado.
@@ -313,9 +357,7 @@ function generateChunk(cx,cz){
 }
 function unloadChunk(chunk){
  for(const id of chunk.blockKeys)blocks.delete(id);
- for(const mesh of [chunk.grassMesh,chunk.stoneMesh]){
-  if(mesh){scene.remove(mesh);mesh.dispose();}
- }
+ for(const mesh of chunk.meshes){scene.remove(mesh);mesh.dispose();}
  chunks.delete(chunk.key);
 }
 function updateChunkWindow(force=false){
@@ -383,9 +425,10 @@ function notify(msg){
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1300);
 }
 function selectBlock(type){
+ if(!BLOCK_TYPES.includes(type))return;
  selected=type;
- document.querySelectorAll('.slot').forEach(el=>el.classList.toggle('active',el.dataset.slot===(type==='grass'?'1':'2')));
- $('blockname').textContent=type==='grass'?'Grama':'Pedra';
+ document.querySelectorAll('.slot').forEach(el=>el.classList.toggle('active',Number(el.dataset.slot)===BLOCK_TYPES.indexOf(type)+1));
+ $('blockname').textContent=BLOCK_LABELS[type];
 }
 function lock(){renderer.domElement.requestPointerLock();}
 function addChatLine(message,type='system'){
@@ -404,6 +447,7 @@ function closeChat(){
  chatOpen=false;$('chat').classList.add('hidden');if(started)lock();
 }
 function commandHelp(){
+ addChatLine('BLOCOS: grama, pedra, terra, madeira e folhas. Selecione com 1–5.');
  addChatLine('MUNDO: /seed | /world seed <texto> | /world preset <classic|plains|mountains|valleys> | /world info');
  addChatLine('JOGADOR: /player spawn | /player tp <x> <y> <z> | /player speed <multiplicador> | /player jump <multiplicador>');
  addChatLine('Atalhos: /w = /world · /p = /player · /tp <x> <y> <z> · /speed <multiplicador> · /jump <multiplicador>');
@@ -524,8 +568,7 @@ document.addEventListener('keydown',e=>{
  if((k==='t'||e.key==='Enter')&&locked){e.preventDefault();openChat();return;}
  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
  keys.add(k);
- if(k==='1')selectBlock('grass');
- if(k==='2')selectBlock('stone');
+ if(k>='1'&&k<='5')selectBlock(BLOCK_TYPES[Number(k)-1]);
 });
 document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 document.addEventListener('contextmenu',e=>e.preventDefault());
@@ -618,7 +661,7 @@ function updatePlayer(dt){
 }
 function getTarget(){
  raycaster.setFromCamera(center,camera);
- const meshes=[...chunks.values()].flatMap(chunk=>[chunk.grassMesh,chunk.stoneMesh]).filter(Boolean);
+ const meshes=[...chunks.values()].flatMap(chunk=>chunk.meshes);
  const hits=raycaster.intersectObjects(meshes,false);
  if(!hits.length)return null;
  const hit=hits[0],list=hit.object.userData.blockList,b=list?.[hit.instanceId];
