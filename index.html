@@ -55,6 +55,8 @@ body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:bloc
 @media(max-width:520px){#chat{bottom:100px;left:8px;width:calc(100vw - 16px)}}@media(max-width:520px){.slot{width:clamp(28px,8.5vw,38px);height:42px;flex-basis:clamp(28px,8.5vw,38px)}.hotbar{bottom:14px;gap:2px;padding:4px}.stats{bottom:78px}}
 
 .options-panel{width:min(560px,94vw);max-height:88vh;overflow:auto}.settings-list{display:grid;gap:17px;margin:22px 0;text-align:left}.setting{display:grid;gap:8px;color:#eee;font-size:13px;font-weight:bold}.setting>span{display:flex;justify-content:space-between;gap:12px}.setting output{color:#c9e5ff;font-variant-numeric:tabular-nums}.setting input[type=range]{width:100%;accent-color:#9acbff;cursor:pointer}.toggle-setting{display:flex;align-items:center;justify-content:space-between;min-height:30px}.toggle-setting input{width:19px;height:19px;accent-color:#75a9e8;cursor:pointer}.options-panel .world-actions{grid-template-columns:1fr 1fr}
+.skin-panel{width:min(560px,94vw);max-height:90vh;overflow:auto}.skin-editor{display:grid;grid-template-columns:minmax(150px,1fr) minmax(190px,1fr);gap:18px;align-items:center;margin:14px 0}.skin-preview-wrap{display:grid;justify-items:center;gap:7px;padding:10px;background:#1118;border:2px solid #555}.skin-preview-wrap canvas{width:min(100%,160px);height:auto;image-rendering:pixelated}.skin-preview-wrap span{font-size:10px;letter-spacing:1px;color:#ccc}.skin-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.skin-controls label{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;background:#252525;border:1px solid #555;color:#eee;font-size:12px}.skin-controls input[type=color]{width:38px;height:30px;padding:2px;border:1px solid #777;background:#222;cursor:pointer}.skin-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}.skin-presets .menu-button{font-size:11px;padding:8px 4px}.skin-panel .world-actions{grid-template-columns:1fr 1fr}@media(max-width:460px){.skin-editor{grid-template-columns:1fr 1fr;gap:8px}.skin-controls{grid-template-columns:1fr}.skin-controls label{padding:5px;font-size:11px}.skin-preview-wrap canvas{width:120px}.skin-presets{gap:4px}.skin-presets .menu-button{font-size:9px}}
+
 
 #inventoryScreen{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:#0008;pointer-events:auto}
 #inventoryScreen.hidden{display:none}
@@ -120,7 +122,7 @@ body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:bloc
  
 </div>
 <div id="toast"></div>
-<div id="inventoryScreen" class="hidden" aria-label="Inventário"><section class="inventory-panel"><h2 class="inventory-title">Inventário <small>Pressione E ou ESC para fechar</small></h2><div class="inventory-tabs"><button class="inventory-tab active" id="inventoryTabButton" type="button">INVENTÁRIO</button><button class="inventory-tab" id="craftingTabButton" type="button">CRIAÇÃO</button></div><div class="inventory-layout"><div class="inventory-main"><div id="inventoryView"><div class="inventory-grid" id="inventoryGrid"></div><div class="inventory-hotbar-grid" id="inventoryHotbar" aria-label="Barra de acesso rápido"></div><p class="crafting-hint">Arraste para organizar a barra de acesso rápido.</p></div><div id="craftingView" hidden><div class="inventory-section-label" id="craftingGridLabel">GRADE DE CRIAÇÃO 2 × 2</div><div class="inventory-crafting-wrap"><div class="inventory-crafting is-2x2" id="craftingGrid" aria-label="Grade de criação 2 por 2"></div><span class="crafting-arrow">➜</span><button class="crafting-result" id="craftingResultButton" type="button" disabled aria-label="Resultado da criação"><span>SEM<br>RECEITA</span></button></div><p class="crafting-hint" id="craftingHint">Coloque os materiais nas posições corretas da grade 2 × 2.</p><div class="inventory-section-label">MATERIAIS DISPONÍVEIS</div><div class="inventory-grid" id="craftingMaterialsGrid"></div></div></div><aside class="inventory-player"><span class="inventory-player-label">JOGADOR</span><svg class="steve-preview" viewBox="0 0 160 220" role="img" aria-label="Skin clássica do Steve"><g shape-rendering="crispEdges"><polygon points="48,14 62,5 120,5 108,14" fill="#70452e"/><polygon points="108,14 120,5 120,57 108,66" fill="#75452f"/><rect x="48" y="14" width="60" height="52" fill="#bd8058"/><rect x="48" y="14" width="60" height="13" fill="#68432e"/><rect x="48" y="14" width="12" height="19" fill="#68432e"/><rect x="96" y="14" width="12" height="19" fill="#68432e"/><rect x="60" y="34" width="10" height="7" fill="#fff"/><rect x="86" y="34" width="10" height="7" fill="#fff"/><rect x="64" y="36" width="5" height="6" fill="#356b91"/><rect x="90" y="36" width="5" height="6" fill="#356b91"/><rect x="76" y="43" width="8" height="9" fill="#9b6246"/><rect x="69" y="55" width="20" height="5" fill="#603b30"/><polygon points="108,66 120,57 120,132 108,140" fill="#194c78"/><rect x="48" y="66" width="60" height="74" fill="#347db4"/><rect x="48" y="66" width="60" height="9" fill="#245f91"/><polygon points="25,72 35,63 58,63 48,72" fill="#d4976b"/><polygon points="48,72 58,63 58,124 48,133" fill="#945c3e"/><rect x="25" y="72" width="23" height="61" fill="#bd8058"/><rect x="25" y="118" width="23" height="15" fill="#a96c48"/><polygon points="108,72 120,63 143,63 131,72" fill="#d4976b"/><polygon points="131,72 143,63 143,124 131,133" fill="#945c3e"/><rect x="108" y="72" width="23" height="61" fill="#bd8058"/><rect x="108" y="118" width="23" height="15" fill="#a96c48"/><rect x="48" y="140" width="29" height="56" fill="#344c9a"/><rect x="79" y="140" width="29" height="56" fill="#344c9a"/><polygon points="108,140 120,132 120,188 108,196" fill="#27386f"/><rect x="48" y="185" width="29" height="11" fill="#303030"/><rect x="79" y="185" width="29" height="11" fill="#303030"/><polygon points="108,185 120,177 120,188 108,196" fill="#202020"/><rect x="42" y="196" width="39" height="10" fill="#555"/><rect x="75" y="196" width="39" height="10" fill="#555"/></g></svg><span class="inventory-player-label">STEVE</span></aside></div><div class="inventory-footer"><span id="inventoryFooterHint">Clique em um item para colocá-lo na mão.</span><button class="inventory-close" id="inventoryCloseButton" type="button">FECHAR</button></div></section></div>
+<div id="inventoryScreen" class="hidden" aria-label="Inventário"><section class="inventory-panel"><h2 class="inventory-title">Inventário <small>Pressione E ou ESC para fechar</small></h2><div class="inventory-tabs"><button class="inventory-tab active" id="inventoryTabButton" type="button">INVENTÁRIO</button><button class="inventory-tab" id="craftingTabButton" type="button">CRIAÇÃO</button></div><div class="inventory-layout"><div class="inventory-main"><div id="inventoryView"><div class="inventory-grid" id="inventoryGrid"></div><div class="inventory-hotbar-grid" id="inventoryHotbar" aria-label="Barra de acesso rápido"></div><p class="crafting-hint">Arraste para organizar a barra de acesso rápido.</p></div><div id="craftingView" hidden><div class="inventory-section-label" id="craftingGridLabel">GRADE DE CRIAÇÃO 2 × 2</div><div class="inventory-crafting-wrap"><div class="inventory-crafting is-2x2" id="craftingGrid" aria-label="Grade de criação 2 por 2"></div><span class="crafting-arrow">➜</span><button class="crafting-result" id="craftingResultButton" type="button" disabled aria-label="Resultado da criação"><span>SEM<br>RECEITA</span></button></div><p class="crafting-hint" id="craftingHint">Coloque os materiais nas posições corretas da grade 2 × 2.</p><div class="inventory-section-label">MATERIAIS DISPONÍVEIS</div><div class="inventory-grid" id="craftingMaterialsGrid"></div></div></div><aside class="inventory-player"><span class="inventory-player-label">JOGADOR</span><svg class="steve-preview" viewBox="0 0 160 220" role="img" aria-label="Skin clássica do Steve"><g shape-rendering="crispEdges"><polygon points="48,14 62,5 120,5 108,14" fill="var(--skin-hair,#70452e)"/><polygon points="108,14 120,5 120,57 108,66" fill="var(--skin-hair,#75452f)"/><rect x="48" y="14" width="60" height="52" fill="var(--skin-tone,#bd8058)"/><rect x="48" y="14" width="60" height="13" fill="var(--skin-hair,#68432e)"/><rect x="48" y="14" width="12" height="19" fill="var(--skin-hair,#68432e)"/><rect x="96" y="14" width="12" height="19" fill="var(--skin-hair,#68432e)"/><rect x="60" y="34" width="10" height="7" fill="#fff"/><rect x="86" y="34" width="10" height="7" fill="#fff"/><rect x="64" y="36" width="5" height="6" fill="var(--skin-eyes,#356b91)"/><rect x="90" y="36" width="5" height="6" fill="var(--skin-eyes,#356b91)"/><rect x="76" y="43" width="8" height="9" fill="#9b6246"/><rect x="69" y="55" width="20" height="5" fill="#603b30"/><polygon points="108,66 120,57 120,132 108,140" fill="var(--skin-shirt,#194c78)"/><rect x="48" y="66" width="60" height="74" fill="var(--skin-shirt,#347db4)"/><rect x="48" y="66" width="60" height="9" fill="var(--skin-shirt,#245f91)"/><polygon points="25,72 35,63 58,63 48,72" fill="var(--skin-tone,#d4976b)"/><polygon points="48,72 58,63 58,124 48,133" fill="#945c3e"/><rect x="25" y="72" width="23" height="61" fill="var(--skin-tone,#bd8058)"/><rect x="25" y="118" width="23" height="15" fill="var(--skin-tone,#a96c48)"/><polygon points="108,72 120,63 143,63 131,72" fill="var(--skin-tone,#d4976b)"/><polygon points="131,72 143,63 143,124 131,133" fill="#945c3e"/><rect x="108" y="72" width="23" height="61" fill="var(--skin-tone,#bd8058)"/><rect x="108" y="118" width="23" height="15" fill="var(--skin-tone,#a96c48)"/><rect x="48" y="140" width="29" height="56" fill="var(--skin-pants,#344c9a)"/><rect x="79" y="140" width="29" height="56" fill="var(--skin-pants,#344c9a)"/><polygon points="108,140 120,132 120,188 108,196" fill="var(--skin-pants,#27386f)"/><rect x="48" y="185" width="29" height="11" fill="var(--skin-shoes,#303030)"/><rect x="79" y="185" width="29" height="11" fill="var(--skin-shoes,#303030)"/><polygon points="108,185 120,177 120,188 108,196" fill="var(--skin-shoes,#202020)"/><rect x="42" y="196" width="39" height="10" fill="#555"/><rect x="75" y="196" width="39" height="10" fill="#555"/></g></svg><span class="inventory-player-label">STEVE</span></aside></div><div class="inventory-footer"><span id="inventoryFooterHint">Clique em um item para colocá-lo na mão.</span><button class="inventory-close" id="inventoryCloseButton" type="button">FECHAR</button></div></section></div>
 <div id="chat" class="hidden">
  <div id="chatLog" aria-live="polite"></div>
  <form id="chatForm" autocomplete="off"><input id="chatInput" maxlength="180" placeholder="Digite um comando... ( /help )" aria-label="Comando"><button type="submit">ENVIAR</button><button id="closeChatButton" type="button" aria-label="Fechar chat">FECHAR</button></form>
@@ -140,6 +142,7 @@ body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:bloc
   <main class="menu-actions">
    <button class="menu-button primary" id="startButton">UM JOGADOR</button>
    <button class="menu-button" id="optionsButton">OPÇÕES</button>
+   <button class="menu-button" id="skinButton">SKINS</button>
    <div id="worldInfo">Mundos salvos neste dispositivo</div>
   </main>
   <footer class="menu-footer"><span>BLOCKCRAFT ALPHA · BUILD 2026.12.02.1</span><span>Uma homenagem às primeiras versões de Minecraft</span></footer>
@@ -155,6 +158,23 @@ body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:bloc
 <label class="setting toggle-setting"><span>Mostrar coordenadas</span><input id="coordinatesSetting" type="checkbox" checked></label>
 </div>
 <div class="world-actions"><button class="menu-button" id="resetOptionsButton">RESTAURAR PADRÕES</button><button class="menu-button primary" id="optionsBackButton">VOLTAR</button></div><div class="world-status" id="optionsStatus" aria-live="polite">As opções são salvas automaticamente neste navegador.</div></section></div>
+<div class="screen hidden" id="skinScreen"><section class="world-panel skin-panel">
+<h2>Personalizador de skins</h2><p class="sub">Monte a aparência do seu personagem e salve sua skin neste navegador.</p>
+<div class="skin-editor">
+ <div class="skin-preview-wrap"><canvas id="skinPreview" width="160" height="240" aria-label="Prévia da skin do jogador"></canvas><span>PRÉVIA FRONTAL</span></div>
+ <div class="skin-controls">
+  <label>Tom de pele <input id="skinTone" type="color" value="#bd8058"></label>
+  <label>Cabelo <input id="skinHair" type="color" value="#68432e"></label>
+  <label>Camisa <input id="skinShirt" type="color" value="#347db4"></label>
+  <label>Calça <input id="skinPants" type="color" value="#344c9a"></label>
+  <label>Calçado <input id="skinShoes" type="color" value="#303030"></label>
+  <label>Olhos <input id="skinEyes" type="color" value="#356b91"></label>
+ </div>
+</div>
+<div class="skin-presets"><button class="menu-button" id="skinStevePreset" type="button">STEVE CLÁSSICO</button><button class="menu-button" id="skinAlexPreset" type="button">ALEX CLÁSSICA</button><button class="menu-button" id="skinRandomPreset" type="button">ALEATÓRIA</button></div>
+<div class="world-actions"><button class="menu-button" id="skinResetButton" type="button">RESTAURAR</button><button class="menu-button primary" id="skinBackButton" type="button">SALVAR E VOLTAR</button></div>
+<div class="world-status" id="skinStatus" aria-live="polite">As alterações são salvas automaticamente.</div>
+</section></div>
 <div class="screen hidden" id="worldSelectScreen"><section class="world-panel"><h2>Selecionar mundo</h2><p class="sub">Escolha um mundo salvo para continuar ou crie um novo.</p><div class="world-list" id="worldList"></div><div class="world-actions"><button class="menu-button primary" id="playWorldButton">JOGAR MUNDO SELECIONADO</button><button class="menu-button" id="createWorldButton">CRIAR NOVO MUNDO</button><button class="menu-button" id="renameWorldButton">RENOMEAR</button><button class="menu-button" id="deleteWorldButton">EXCLUIR</button><button class="menu-button wide" id="worldSelectBackButton">VOLTAR</button></div><div class="world-status" id="worldSelectStatus" aria-live="polite"></div></section></div>
 <div class="screen hidden" id="createWorldScreen"><section class="world-panel"><h2>Criar novo mundo</h2><p class="sub">Defina o nome, a seed e o modo de jogo.</p><form class="world-form" id="createWorldForm"><label>Nome do mundo<input id="newWorldName" maxlength="32" value="Meu mundo" required></label><label>Seed<input id="newWorldSeed" maxlength="32" value="BLOCKCRAFT" autocomplete="off"></label><label>Modo de jogo<select id="newWorldMode"><option value="survival" selected>Sobrevivência</option><option value="creative">Criativo</option></select></label><div class="world-actions"><button class="menu-button primary" type="submit">CRIAR E JOGAR</button><button class="menu-button" type="button" id="createWorldBackButton">VOLTAR</button></div></form></section></div>
 <div class="screen hidden" id="deathScreen" role="dialog" aria-modal="true" aria-labelledby="deathTitle"><div class="panel"><h2 id="deathTitle">VOCÊ MORREU!</h2><p>Você perdeu esta vida.</p><button type="button" class="start" id="respawnButton">RENASCER</button><button type="button" class="menu-button" id="deathTitleButton">TELA DE TÍTULO</button></div></div>
@@ -163,7 +183,7 @@ body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:bloc
 </div>
 <script>
 (() => {
-  const screens = ['startScreen','worldSelectScreen','createWorldScreen','optionsScreen','pauseScreen','deathScreen'];
+  const screens = ['startScreen','worldSelectScreen','createWorldScreen','optionsScreen','skinScreen','pauseScreen','deathScreen'];
   const open = (id) => {
     for (const screenId of screens) {
       const screen = document.getElementById(screenId);
@@ -175,6 +195,60 @@ body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:bloc
     window.dispatchEvent(new Event('blockcraft:open-worlds'));
   });
   document.getElementById('optionsButton')?.addEventListener('click', () => open('optionsScreen'));
+
+  const skinDefaults={tone:'#bd8058',hair:'#68432e',shirt:'#347db4',pants:'#344c9a',shoes:'#303030',eyes:'#356b91'};
+  const skinPresets={
+    steve:{...skinDefaults},
+    alex:{tone:'#d9a477',hair:'#b85a32',shirt:'#4b9b65',pants:'#79523a',shoes:'#4a3428',eyes:'#426f91'}
+  };
+  let playerSkin={...skinDefaults};
+  const skinFields={tone:'skinTone',hair:'skinHair',shirt:'skinShirt',pants:'skinPants',shoes:'skinShoes',eyes:'skinEyes'};
+  const skinCanvas=document.getElementById('skinPreview');
+  const skinContext=skinCanvas?.getContext('2d');
+  const drawSkin=()=>{
+    if(!skinContext)return;
+    const c=skinContext;c.clearRect(0,0,160,240);c.imageSmoothingEnabled=false;
+    const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
+    // Silhueta frontal em pixels, com proporções clássicas de personagem voxel.
+    rect(47,13,66,58,playerSkin.tone);rect(47,13,66,14,playerSkin.hair);
+    rect(47,13,13,25,playerSkin.hair);rect(100,13,13,25,playerSkin.hair);
+    rect(59,39,12,8,'#fff');rect(89,39,12,8,'#fff');
+    rect(63,41,6,6,playerSkin.eyes);rect(93,41,6,6,playerSkin.eyes);
+    rect(76,49,9,10,'#9b6246');rect(70,62,20,5,'#603b30');
+    rect(48,74,64,69,playerSkin.shirt);rect(31,78,17,61,playerSkin.tone);rect(112,78,17,61,playerSkin.tone);
+    rect(31,124,17,15,playerSkin.tone);rect(112,124,17,15,playerSkin.tone);
+    rect(48,143,30,62,playerSkin.pants);rect(82,143,30,62,playerSkin.pants);
+    rect(48,198,30,12,playerSkin.shoes);rect(82,198,30,12,playerSkin.shoes);
+    rect(42,210,39,8,playerSkin.shoes);rect(79,210,39,8,playerSkin.shoes);
+    // Sombreamento lateral para dar volume sem suavizar a pixel art.
+    rect(106,13,7,58,'#00000022');rect(106,74,6,69,'#00000022');
+    rect(72,143,6,62,'#00000022');rect(106,143,6,62,'#00000022');
+  };
+  const applySkin=(skin,save=true)=>{
+    playerSkin={...skinDefaults,...skin};
+    for(const [key,id] of Object.entries(skinFields)){const input=document.getElementById(id);if(input)input.value=playerSkin[key];}
+    const root=document.documentElement;
+    root.style.setProperty('--skin-tone',playerSkin.tone);root.style.setProperty('--skin-hair',playerSkin.hair);
+    root.style.setProperty('--skin-shirt',playerSkin.shirt);root.style.setProperty('--skin-pants',playerSkin.pants);
+    root.style.setProperty('--skin-shoes',playerSkin.shoes);root.style.setProperty('--skin-eyes',playerSkin.eyes);
+    drawSkin();
+    if(save){try{localStorage.setItem('blockcraft-skin',JSON.stringify(playerSkin));}catch(error){console.warn('Não foi possível salvar a skin:',error);}}
+  };
+  try{const saved=JSON.parse(localStorage.getItem('blockcraft-skin')||'null');if(saved&&typeof saved==='object')applySkin(saved,false);else applySkin(skinDefaults,false);}catch{applySkin(skinDefaults,false);}
+  for(const [key,id] of Object.entries(skinFields)){
+    document.getElementById(id)?.addEventListener('input',event=>applySkin({...playerSkin,[key]:event.target.value}));
+  }
+  document.getElementById('skinButton')?.addEventListener('click',()=>{drawSkin();open('skinScreen');});
+  document.getElementById('skinBackButton')?.addEventListener('click',()=>open('startScreen'));
+  document.getElementById('skinStevePreset')?.addEventListener('click',()=>applySkin(skinPresets.steve));
+  document.getElementById('skinAlexPreset')?.addEventListener('click',()=>applySkin(skinPresets.alex));
+  document.getElementById('skinRandomPreset')?.addEventListener('click',()=>{
+    const randomColor=()=>('#'+Math.floor(Math.random()*0x1000000).toString(16).padStart(6,'0'));
+    applySkin(Object.fromEntries(Object.keys(skinDefaults).map(key=>[key,randomColor()])));
+  });
+  document.getElementById('skinResetButton')?.addEventListener('click',()=>applySkin(skinDefaults));
+  window.addEventListener('storage',event=>{if(event.key==='blockcraft-skin'&&event.newValue){try{applySkin(JSON.parse(event.newValue),false);}catch{}}});
+
 })();
 </script>
 <script type="module">
