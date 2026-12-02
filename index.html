@@ -97,6 +97,8 @@ import * as THREE from 'three';
 // Conecta os controles do menu antes da inicialização 3D para que uma falha
 // posterior no renderer não deixe a tela inicial sem resposta.
 const $=id=>document.getElementById(id);
+$('startButton').addEventListener('click',async()=>{showScreen('worldSelectScreen');await refreshWorldList();});
+$('optionsButton').addEventListener('click',()=>showScreen('optionsScreen'));
 
 // Limite global do mundo, declarado antes da criação da barreira visual.
 const WORLD_LIMIT=10000;
@@ -645,7 +647,7 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();e.stopImmediatePropagation();closeChat();
  }
 },true);
-$('startButton').addEventListener('click',async()=>{showScreen('worldSelectScreen');await refreshWorldList();});
+
 $('fovSetting').addEventListener('input',e=>updateSetting('fov',Number(e.target.value)));
 $('sensitivitySetting').addEventListener('input',e=>updateSetting('sensitivity',Number(e.target.value)));
 $('distanceSetting').addEventListener('input',e=>updateSetting('distance',Number(e.target.value)));
@@ -654,7 +656,7 @@ $('invertMouseSetting').addEventListener('change',e=>updateSetting('invertMouse'
 $('coordinatesSetting').addEventListener('change',e=>updateSetting('coordinates',e.target.checked));
 $('resetOptionsButton').addEventListener('click',()=>{gameSettings={...DEFAULT_SETTINGS};applySettings();$('optionsStatus').textContent='Configurações padrão restauradas.';});
 applySettings();
-$('optionsButton').addEventListener('click',()=>showScreen('optionsScreen'));
+
 $('optionsBackButton').addEventListener('click',()=>showScreen('startScreen'));
 $('createWorldButton').addEventListener('click',()=>{$('newWorldName').value='Meu mundo';$('newWorldSeed').value=Math.random().toString(36).slice(2,10).toUpperCase();showScreen('createWorldScreen');});
 $('createWorldForm').addEventListener('submit',async e=>{e.preventDefault();lock();const name=$('newWorldName').value.trim(),seed=$('newWorldSeed').value.trim()||'BLOCKCRAFT',preset='classic',mode=$('newWorldMode').value;if(!name){$('newWorldName').focus();return;}try{await createSavedWorld(name,seed,preset,mode);}catch(error){console.error(error);showScreen('createWorldScreen');alert('Não foi possível criar o mundo. Verifique se o armazenamento do navegador está disponível.');}});
