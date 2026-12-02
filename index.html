@@ -283,23 +283,25 @@ function applyInventoryTextures(){
  const icons={
   grass:grassSide,stone:stoneTexture,dirt:dirtTexture,wood:woodSide,leaves:leavesTexture
  };
- for(const [type,texture] of Object.entries(icons)){
-  const swatch=document.querySelector('.swatch.'+type);
-  if(!swatch)continue;
+ // A hotbar é criada dinamicamente; nunca presumir que um ícone já existe.
+ for(const swatch of document.querySelectorAll('#hotbar .swatch')){
+  if(!swatch?.style)continue;
+  const type=BLOCK_TYPES.find(name=>swatch.classList.contains(name));
+  const texture=icons[type];
+  if(!type||!texture)continue;
   if(!inventoryTextureUrls[type]){
    const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
    const ctx=canvas.getContext('2d');
    if(!ctx)continue;
    ctx.imageSmoothingEnabled=false;
-   ctx.drawImage(texture.image,0,0,32,32);
-   if(type==='grass')ctx.drawImage(grassTop.image,0,0,32,8);
-   if(type==='wood')ctx.drawImage(woodEnd.image,0,0,32,8);
+   if(texture.image)ctx.drawImage(texture.image,0,0,32,32);
+   if(type==='grass'&&grassTop.image)ctx.drawImage(grassTop.image,0,0,32,8);
+   if(type==='wood'&&woodEnd.image)ctx.drawImage(woodEnd.image,0,0,32,8);
    inventoryTextureUrls[type]='url('+canvas.toDataURL()+')';
   }
   swatch.style.backgroundImage=inventoryTextureUrls[type];
  }
 }
-applyInventoryTextures();
 const materials = {
  grass:[
   new THREE.MeshLambertMaterial({map:grassSide}),
