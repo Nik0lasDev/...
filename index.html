@@ -293,7 +293,11 @@ function updateFirstPersonHeldItem(){
  firstPersonArm.visible=started&&!dead&&!type;
  firstPersonItem.visible=started&&!dead&&!!type;
  if(type===firstPersonItemType)return;
- firstPersonItem.clear();
+ for(const child of firstPersonItem.children){
+  firstPersonItem.remove(child);
+  child.geometry?.dispose();
+  for(const material of Array.isArray(child.material)?child.material:[child.material])material?.dispose();
+ }
  firstPersonItemType=type;
  if(!type)return;
  const source=materials[type];
@@ -1357,6 +1361,7 @@ function interact(e){
  if(!locked)return;
  if(e.button===0){
   miningPointerHeld=true;miningBlockKey=null;miningElapsed=0;
+  firstPersonSwing=1;
   e.preventDefault();return;
  }
  if(e.button!==2)return;
