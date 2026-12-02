@@ -295,10 +295,13 @@ function generateWorld(seed=worldSeed,preset=worldPreset){
  worldSeed=String(seed||'BLOCKCRAFT').trim().slice(0,32)||'BLOCKCRAFT';
  worldSeedHash=seedToNumber(worldSeed);
  worldPreset=WORLD_PRESETS[preset]?preset:'classic';
- player.x=0;player.z=0;player.y=terrainHeight(0,0)+1;
+ player.x=0;player.z=0;
  player.vx=0;player.vy=0;player.grounded=false;
  lastChunkX=Infinity;lastChunkZ=Infinity;
  updateChunkWindow(true);
+ // Calcula o topo mais alto em toda a área horizontal ocupada pelo jogador.
+ // Assim, nenhuma coluna vizinha pode começar atravessando seu corpo.
+ player.y=findSpawnHeight(player.x,player.z);
  camera.position.set(player.x,player.y+eyeHeight,player.z);
 }
 
@@ -363,6 +366,21 @@ function collidesAt(x,y,z){
   if(blocks.has(key(bx,by,bz)))return true;
  }
  return false;
+}
+function findSpawnHeight(x,z){
+ const minX=Math.floor(x-radius),maxX=Math.floor(x+radius);
+ const minZ=Math.floor(z-radius),maxZ=Math.floor(z+radius);
+ const maxBlockY=Math.max(...Object.values(WORLD_PRESETS).map(p=>p.max))+2;
+ let highestTop=0;
+ for(let bx=minX;bx<=maxX;bx++)for(let bz=minZ;bz<=maxZ;bz++){
+  for(let by=maxBlockY;by>=0;by--){
+   if(blocks.has(key(bx,by,bz))){
+    highestTop=Math.max(highestTop,by+1);
+    break;
+   }
+  }
+ }
+ return highestTop+.05;
 }
 function findLandingSurface(x,z,fromY,toY){
  const minX=Math.floor(x-radius),maxX=Math.floor(x+radius);
