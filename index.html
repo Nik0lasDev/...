@@ -267,13 +267,14 @@ function removeBlock(x,y,z,save=true){
  chunk.blockKeys.delete(id);
  rebuildChunk(chunk);
 }
+const player={x:0,z:0,y:terrainHeight(0,0)+1,vx:0,vy:0,grounded:false,yaw:0,pitch:0};
 function generateWorld(){
  blocks.clear();
  chunks.clear();
  updateChunkWindow(true);
 }
+generateWorld();
 
-const player={x:0,z:0,y:terrainHeight(0,0)+1,vx:0,vy:0,grounded:false,yaw:0,pitch:0};
 const eyeHeight=1.62, radius=.29, keys=new Set();
 camera.position.set(player.x,player.y+eyeHeight,player.z);
 const raycaster=new THREE.Raycaster();raycaster.far=6;
