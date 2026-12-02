@@ -52,7 +52,7 @@ body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:bloc
 #chatInput{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#fff;font:14px Arial;padding:7px}
 #chatForm button{border:0;background:#548d3a;color:#fff;font-weight:bold;padding:0 12px;cursor:pointer}#chatForm #closeChatButton{background:#76504a}
 #chatHint{font-size:10px;color:#d5e0e8;margin:5px 2px;text-shadow:0 1px 3px #000}
-@media(max-width:520px){#chat{bottom:100px;left:8px;width:calc(100vw - 16px)}}@media(max-width:520px){.slot{width:38px;height:42px;flex-basis:38px}.hotbar{bottom:14px;gap:2px;padding:4px}.stats{bottom:78px}}
+@media(max-width:520px){#chat{bottom:100px;left:8px;width:calc(100vw - 16px)}}@media(max-width:520px){.slot{width:clamp(28px,8.5vw,38px);height:42px;flex-basis:clamp(28px,8.5vw,38px)}.hotbar{bottom:14px;gap:2px;padding:4px}.stats{bottom:78px}}
 
 .options-panel{width:min(560px,94vw);max-height:88vh;overflow:auto}.settings-list{display:grid;gap:17px;margin:22px 0;text-align:left}.setting{display:grid;gap:8px;color:#eee;font-size:13px;font-weight:bold}.setting>span{display:flex;justify-content:space-between;gap:12px}.setting output{color:#c9e5ff;font-variant-numeric:tabular-nums}.setting input[type=range]{width:100%;accent-color:#9acbff;cursor:pointer}.toggle-setting{display:flex;align-items:center;justify-content:space-between;min-height:30px}.toggle-setting input{width:19px;height:19px;accent-color:#75a9e8;cursor:pointer}.options-panel .world-actions{grid-template-columns:1fr 1fr}
 
@@ -563,6 +563,7 @@ function inventoryItems(){
 }
 function moveInventoryItemToHotbar(type){
  const items=inventoryItems();if(!items.includes(type))return;
+ if(gameMode==="creative"){selected=type;updateInventoryHud();return;}
  const current=visibleInventoryOrder().indexOf(selected),targetIndex=current>=0?current:0;
  inventoryOrder=inventoryOrder.filter(item=>item!==type);
  inventoryOrder.splice(Math.min(targetIndex,inventoryOrder.length),0,type);
@@ -800,7 +801,7 @@ document.addEventListener('pointerlockchange',()=>{
  if(!locked)resetMining();
  $('inventoryScreen').classList.toggle('hidden',!inventoryOpen);
  $('startScreen').classList.toggle('hidden',started);
- $('pauseScreen').classList.toggle('hidden',!started||locked||chatOpen);
+ $('pauseScreen').classList.toggle('hidden',!started||locked||chatOpen||inventoryOpen);
  if(started&&!locked&&!chatOpen&&!inventoryOpen)saveWorldNow(true);
  $('hud').classList.toggle('hidden',!locked&&!chatOpen&&!inventoryOpen);
  $('crosshair').classList.toggle('hidden',!locked);
