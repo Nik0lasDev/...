@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Blockcraft — Primeira versão</title>
 <style>
-:root{color-scheme:dark;font-family:Arial,Helvetica,sans-serif}*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#8dc9ef;color:#fff}canvas{display:block}#crosshair{position:fixed;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);pointer-events:none;z-index:3}#crosshair:before,#crosshair:after{content:"";position:absolute;background:#fff;box-shadow:0 1px 3px #000}#crosshair:before{width:2px;height:16px;left:7px}#crosshair:after{height:2px;width:16px;top:7px}.item-hidden{visibility:hidden}#miningProgress{position:fixed;left:50%;top:calc(50% + 22px);transform:translateX(-50%);width:74px;height:6px;padding:1px;background:#111c;border:1px solid #fff9;z-index:4;pointer-events:none}#miningProgress.hidden{display:none}#miningProgressFill{height:100%;width:0;background:#fff;transition:width .04s linear}#hud{position:fixed;inset:0;pointer-events:none;z-index:2}.coords{position:absolute;top:16px;left:16px;padding:8px 10px;border:1px solid #ffffff35;border-radius:4px;background:#101820b8;color:#fff;font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;text-shadow:0 1px 2px #000;letter-spacing:.3px;font-variant-numeric:tabular-nums}.topline{position:absolute;top:16px;left:50%;transform:translateX(-50%);padding:7px 12px;border-radius:5px;background:#0005;font-size:12px;letter-spacing:1px;color:#e8f4ff}.hotbar{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:6px;background:#111a;border:2px solid #ffffff80;border-radius:5px}.slot{width:50px;height:50px;border:2px solid #777;background:#222b;display:grid;place-items:center;position:relative}.slot.active{border:3px solid white;transform:translateY(-4px);background:#ffffff30}.slot small{position:absolute;left:4px;top:2px;color:#ddd;font-size:10px}.swatch{width:25px;height:25px;border:2px solid #0005;box-shadow:inset -4px -4px #0002;background-size:100% 100%;image-rendering:pixelated}.grass{background:#65a83e}.stone{background:#858585}.dirt{background:#8a5a32}.wood{background:#986333}.leaves{background:#4f8c38}.blockname{position:absolute;bottom:92px;left:50%;transform:translateX(-50%);font-size:13px;text-shadow:0 2px 4px #000}.stats{position:absolute;left:16px;bottom:20px;color:white;text-shadow:0 2px 4px #000;font-size:12px}.survival-stats{position:absolute;left:16px;top:60px;width:190px;display:grid;gap:8px;padding:9px 11px;background:#101820b8;border:1px solid #ffffff35;border-radius:4px;text-shadow:0 1px 2px #000}.survival-stats>div{display:grid;grid-template-columns:1fr auto;gap:4px 8px;font-size:10px;letter-spacing:1px}.survival-stats strong{font:11px monospace}.stat-track{grid-column:1/-1;height:8px;background:#222;border:1px solid #000;overflow:hidden}.stat-track i{display:block;width:100%;height:100%;background:#d64c48;transition:width .15s}.hunger-track i{background:#d6a64b}.stack-count{position:absolute;right:3px;bottom:1px;color:white;font:bold 12px Arial;text-shadow:1px 1px 2px #000,-1px -1px 2px #000}.screen{position:fixed;inset:0;display:grid;place-items:center;background:#10182045;z-index:5;overflow:auto}
+:root{color-scheme:dark;font-family:Arial,Helvetica,sans-serif}*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#8dc9ef;color:#fff}canvas{display:block}#crosshair{position:fixed;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);pointer-events:none;z-index:3}#crosshair:before,#crosshair:after{content:"";position:absolute;background:#fff;box-shadow:0 1px 3px #000}#crosshair:before{width:2px;height:16px;left:7px}#crosshair:after{height:2px;width:16px;top:7px}.item-hidden{visibility:hidden}#hud{position:fixed;inset:0;pointer-events:none;z-index:2}.coords{position:absolute;top:16px;left:16px;padding:8px 10px;border:1px solid #ffffff35;border-radius:4px;background:#101820b8;color:#fff;font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;text-shadow:0 1px 2px #000;letter-spacing:.3px;font-variant-numeric:tabular-nums}.topline{position:absolute;top:16px;left:50%;transform:translateX(-50%);padding:7px 12px;border-radius:5px;background:#0005;font-size:12px;letter-spacing:1px;color:#e8f4ff}.hotbar{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:6px;background:#111a;border:2px solid #ffffff80;border-radius:5px}.slot{width:50px;height:50px;border:2px solid #777;background:#222b;display:grid;place-items:center;position:relative}.slot.active{border:3px solid white;transform:translateY(-4px);background:#ffffff30}.slot small{position:absolute;left:4px;top:2px;color:#ddd;font-size:10px}.swatch{width:25px;height:25px;border:2px solid #0005;box-shadow:inset -4px -4px #0002;background-size:100% 100%;image-rendering:pixelated}.grass{background:#65a83e}.stone{background:#858585}.dirt{background:#8a5a32}.wood{background:#986333}.leaves{background:#4f8c38}.blockname{position:absolute;bottom:92px;left:50%;transform:translateX(-50%);font-size:13px;text-shadow:0 2px 4px #000}.stats{position:absolute;left:16px;bottom:20px;color:white;text-shadow:0 2px 4px #000;font-size:12px}.survival-stats{position:absolute;left:16px;top:60px;width:190px;display:grid;gap:8px;padding:9px 11px;background:#101820b8;border:1px solid #ffffff35;border-radius:4px;text-shadow:0 1px 2px #000}.survival-stats>div{display:grid;grid-template-columns:1fr auto;gap:4px 8px;font-size:10px;letter-spacing:1px}.survival-stats strong{font:11px monospace}.stat-track{grid-column:1/-1;height:8px;background:#222;border:1px solid #000;overflow:hidden}.stat-track i{display:block;width:100%;height:100%;background:#d64c48;transition:width .15s}.hunger-track i{background:#d6a64b}.stack-count{position:absolute;right:3px;bottom:1px;color:white;font:bold 12px Arial;text-shadow:1px 1px 2px #000,-1px -1px 2px #000}.screen{position:fixed;inset:0;display:grid;place-items:center;background:#10182045;z-index:5;overflow:auto}
 .panel{width:min(440px,calc(100vw - 32px));padding:34px 30px;background:#17202aee;border:2px solid #ffffff35;box-shadow:0 18px 70px #0008;text-align:center}
 #startScreen{background:linear-gradient(180deg,#0006 0%,#0002 42%,#0008 100%)}
 body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block}
@@ -47,7 +47,7 @@ body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:bloc
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
-<div id="crosshair" class="hidden"></div><div id="miningProgress" class="hidden"><div id="miningProgressFill"></div></div>
+<div id="crosshair" class="hidden"></div>
 <div id="hud" class="hidden">
  <div class="topline" id="worldHud">MODO CRIATIVO PRIMITIVO · MUNDO INFINITO</div>
  <div class="coords" id="coords" aria-live="off">XYZ: 0.0 / 0.0 / 0.0</div>
@@ -788,11 +788,56 @@ function getTarget(){
  const hit=hits[0],list=hit.object.userData.blockList,b=list?.[hit.instanceId];
  return b?{block:b,normal:hit.face.normal.clone()}:null;
 }
-let miningPointerHeld=false,miningBlockKey=null,miningElapsed=0;
+let miningPointerHeld=false,miningBlockKey=null,miningElapsed=0,miningCrackStage=0;
 const MINING_SECONDS={grass:.45,stone:2.0,dirt:.35,wood:1.5,leaves:.25};
+function createCrackTexture(stage){
+ const canvas=document.createElement('canvas');canvas.width=64;canvas.height=64;
+ const ctx=canvas.getContext('2d');ctx.clearRect(0,0,64,64);
+ const paths=[
+  [[32,32],[27,26],[25,18],[18,13],[15,5]],
+  [[32,32],[38,27],[41,20],[49,16],[54,7]],
+  [[32,32],[25,37],[20,44],[13,48],[8,58]],
+  [[32,32],[39,37],[43,44],[51,49],[57,59]],
+  [[27,26],[20,25],[16,20],[10,19]],
+  [[38,27],[44,29],[49,26],[56,27]],
+  [[25,37],[21,33],[15,34],[10,31]],
+  [[43,44],[40,51],[43,56],[40,62]]
+ ];
+ const reveal=stage/5;
+ for(let p=0;p<paths.length;p++){
+  const points=paths[p],length=(points.length-1)*reveal;
+  const whole=Math.floor(length),fraction=length-whole;
+  if(whole===0&&fraction<=0)continue;
+  const drawPoints=points.slice(0,whole+1);
+  if(fraction>0&&whole<points.length-1){
+   const a=points[whole],b=points[whole+1];
+   drawPoints.push([a[0]+(b[0]-a[0])*fraction,a[1]+(b[1]-a[1])*fraction]);
+  }
+  if(drawPoints.length<2)continue;
+  ctx.beginPath();ctx.moveTo(drawPoints[0][0],drawPoints[0][1]);
+  for(let i=1;i<drawPoints.length;i++)ctx.lineTo(drawPoints[i][0],drawPoints[i][1]);
+  ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=3.2;ctx.stroke();
+  ctx.strokeStyle='rgba(20,20,20,.95)';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.38)';ctx.lineWidth=.65;ctx.stroke();
+ }
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+ texture.magFilter=THREE.NearestFilter;texture.minFilter=THREE.NearestFilter;
+ return texture;
+}
+const crackTextures=Array.from({length:5},(_,i)=>createCrackTexture(i+1));
+const crackMaterial=new THREE.MeshBasicMaterial({map:crackTextures[0],transparent:true,depthWrite:false,depthTest:true,polygonOffset:true,polygonOffsetFactor:-1,side:THREE.FrontSide});
+const crackOverlay=new THREE.Mesh(new THREE.BoxGeometry(1.012,1.012,1.012),crackMaterial);
+crackOverlay.visible=false;crackOverlay.renderOrder=2;scene.add(crackOverlay);
+function setMiningCrack(stage,block){
+ const clamped=Math.max(1,Math.min(5,stage));
+ if(miningCrackStage!==clamped){crackMaterial.map=crackTextures[clamped-1];crackMaterial.needsUpdate=true;miningCrackStage=clamped;}
+ crackOverlay.position.set(block.x+.5,block.y+.5,block.z+.5);
+ crackOverlay.visible=true;
+}
 function resetMining(){
- miningPointerHeld=false;miningBlockKey=null;miningElapsed=0;
- $('miningProgress').classList.add('hidden');$('miningProgressFill').style.width='0%';
+ miningPointerHeld=false;miningBlockKey=null;miningElapsed=0;miningCrackStage=0;
+ crackOverlay.visible=false;
 }
 function interact(e){
  if(!locked)return;
@@ -811,26 +856,26 @@ function interact(e){
  if(gameMode==='survival'){inventory[selected]--;updateInventoryHud();}
 }
 function updateMining(dt){
- if(!locked||!miningPointerHeld){$('miningProgress').classList.add('hidden');return;}
+ if(!locked||!miningPointerHeld){crackOverlay.visible=false;return;}
  const target=getTarget();
- if(!target){miningBlockKey=null;miningElapsed=0;$('miningProgress').classList.add('hidden');return;}
+ if(!target){miningBlockKey=null;miningElapsed=0;miningCrackStage=0;crackOverlay.visible=false;return;}
  const b=target.block,id=key(b.x,b.y,b.z);
- if(b.y===0){miningBlockKey=null;miningElapsed=0;$('miningProgress').classList.add('hidden');return;}
+ if(b.y===0){miningBlockKey=null;miningElapsed=0;miningCrackStage=0;crackOverlay.visible=false;return;}
  if(gameMode==='survival'&&(inventory[b.type]||0)>=64){resetMining();notify('Pilha cheia: '+BLOCK_LABELS[b.type]);return;}
  if(gameMode==='creative'){
   removeBlock(b.x,b.y,b.z);
   resetMining();return;
  }
- if(miningBlockKey!==id){miningBlockKey=id;miningElapsed=0;}
+ if(miningBlockKey!==id){miningBlockKey=id;miningElapsed=0;miningCrackStage=0;}
  const duration=MINING_SECONDS[b.type]??1;
  miningElapsed=Math.min(duration,miningElapsed+dt);
- $('miningProgress').classList.remove('hidden');
- $('miningProgressFill').style.width=(miningElapsed/duration*100)+'%';
+ const stage=Math.min(5,Math.max(1,Math.ceil(miningElapsed/duration*5)));
+ setMiningCrack(stage,b);
  if(miningElapsed>=duration){
   removeBlock(b.x,b.y,b.z);
   inventory[b.type]=Math.min(64,(inventory[b.type]||0)+1);
-  updateInventoryHud();miningBlockKey=null;miningElapsed=0;
-  $('miningProgress').classList.add('hidden');$('miningProgressFill').style.width='0%';
+  updateInventoryHud();miningBlockKey=null;miningElapsed=0;miningCrackStage=0;
+  crackOverlay.visible=false;
  }
 }
 renderer.domElement.addEventListener('mousedown',interact);
