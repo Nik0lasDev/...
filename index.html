@@ -641,7 +641,7 @@ function setInventoryTab(tab){
  $("craftingView").hidden=tab!=="crafting";
  $("inventoryTabButton").classList.toggle("active",tab==="inventory");
  $("craftingTabButton").classList.toggle("active",tab==="crafting");
- $("inventoryFooterHint").textContent=tab==="inventory"?"Clique em um item para colocá-lo na mão.":craftingGridSize===2?"Grade 2 × 2: organize os itens conforme a receita.":"Bancada: organize os itens na grade 3 × 3.";
+ $("inventoryFooterHint").textContent=tab==="inventory"?"Clique em um item para colocá-lo na mão.":craftingGridSize===2?"Arraste os itens para os espaços corretos da grade 2 × 2.":"Arraste os itens para os espaços corretos da grade 3 × 3.";
  renderInventoryGrid();
 }
 function craftingSlotIndices(){return craftingGridSize===2?[0,1,3,4]:[0,1,2,3,4,5,6,7,8];}
@@ -693,17 +693,23 @@ function renderInventoryGrid(){
    const swatch=document.createElement("span");swatch.className="swatch "+type;swatch.title=BLOCK_LABELS[type];
    const count=document.createElement("b");count.className="stack-count";count.textContent=gameMode==="creative"?"∞":String(inventory[type]||0);
    slot.append(swatch,count);
-   slot.addEventListener("click",()=>inventoryTab==="crafting"?addCraftingIngredient(type):moveInventoryItemToHotbar(type));
+   if(inventoryTab==="crafting"){
+    slot.draggable=true;slot.title="Arraste para uma posição da grade de criação";
+    slot.addEventListener("dragstart",event=>{
+     if(gameMode==="survival"&&(inventory[type]||0)<=craftingItems.filter(item=>item===type).length){event.preventDefault();return;}
+     event.dataTransfer.effectAllowed="copy";event.dataTransfer.setData("text/plain",type);
+    });
+   }else slot.addEventListener("click",()=>moveInventoryItemToHotbar(type));
   }else slot.disabled=true;
   grid.append(slot);
  }
  if(inventoryTab==="crafting")renderCraftingSlots();
  applyInventoryTextures();
 }
-function addCraftingIngredient(type){
- if(gameMode==="survival"&&(inventory[type]||0)<=craftingItems.filter(item=>item===type).length)return;
- const index=craftingSlotIndices().find(slotIndex=>!craftingItems[slotIndex]);
- if(index===undefined){notify("A grade de criação está cheia.");return;}
+function placeCraftingIngredient(index,type){
+ if(!craftingSlotIndices().includes(index))return;
+ if(gameMode==="survival"&&(inventory[type]||0)<=craftingItems.filter(item=>item===type).length){notify("Você não tem mais unidades desse item disponíveis.");return;}
+ if(craftingItems[index]){notify("Retire o item deste espaço antes de colocar outro.");return;}
  craftingItems[index]=type;renderInventoryGrid();
 }
 function removeCraftingIngredient(index){
@@ -868,7 +874,13 @@ $('closeChatButton').addEventListener('click',closeChat);
 $('inventoryCloseButton').addEventListener('click',closeInventory);
 $('inventoryTabButton').addEventListener('click',()=>setInventoryTab("inventory"));
 $('craftingTabButton').addEventListener('click',()=>setInventoryTab("crafting"));
-$('craftingGrid').addEventListener('click',event=>{const slot=event.target.closest("[data-craft-slot]");if(slot)removeCraftingIngredient(Number(slot.dataset.craftSlot));});
+$('craftingGrid').addEventListener('click',event=>{const slot=event.target.closest("[data-craft-slot]");if(slot&&craftingItems[Number(slot.dataset.craftSlot)])removeCraftingIngredient(Number(slot.dataset.craftSlot));});
+$('craftingGrid').addEventListener('dragover',event=>{if(event.target.closest("[data-craft-slot]")){event.preventDefault();event.dataTransfer.dropEffect="copy";}});
+$('craftingGrid').addEventListener('drop',event=>{
+ const slot=event.target.closest("[data-craft-slot]");if(!slot)return;
+ event.preventDefault();const type=event.dataTransfer.getData("text/plain");
+ if(BLOCK_TYPES.includes(type))placeCraftingIngredient(Number(slot.dataset.craftSlot),type);
+});
 $('craftingResultButton').addEventListener('click',craftCurrentRecipe);
 $('inventoryScreen').addEventListener('click',e=>{if(e.target===$('inventoryScreen'))closeInventory();});
 window.addEventListener('blockcraft:open-worlds',()=>{refreshWorldList().catch(error=>console.error('Falha ao abrir mundos:',error));});
