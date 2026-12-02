@@ -76,7 +76,7 @@ body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:bloc
 .inventory-slot.empty:hover{outline:0;background:#999}
 .inventory-player{display:grid;justify-items:center;gap:4px;padding:6px;background:#aaa8;border:2px solid #eee;border-right-color:#777;border-bottom-color:#777}
 .inventory-player-label{font-size:10px;font-weight:bold;letter-spacing:1px}
-.steve-preview{width:100%;max-width:125px;height:170px;image-rendering:pixelated}
+.player-model-viewport{width:100%;max-width:125px;height:170px;overflow:hidden;display:grid;place-items:center}.player-model-viewport canvas{width:100%;height:100%;display:block;outline:0}
 .inventory-crafting-wrap{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px;background:#aaa8;border:2px solid #eee;border-right-color:#777;border-bottom-color:#777}
 .inventory-crafting{display:grid;grid-template-columns:repeat(3,38px);grid-template-rows:repeat(3,38px);gap:4px}.inventory-crafting.is-2x2{grid-template-columns:repeat(2,38px);grid-template-rows:repeat(2,38px)}
 .crafting-slot{width:38px;height:38px;position:relative;display:grid;place-items:center;background:#777;border:2px solid #555;border-top-color:#373737;border-left-color:#373737;cursor:pointer}
@@ -91,8 +91,8 @@ body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:bloc
 .inventory-section-label{margin:8px 0 5px;font-size:11px;font-weight:bold;color:#333}
 .inventory-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;color:#333;font-size:11px}
 .inventory-close{border:2px solid #333;padding:5px 10px;background:#777;color:#fff;font-weight:bold;cursor:pointer}
-@media(max-width:600px){.inventory-layout{grid-template-columns:minmax(0,1fr) 105px;gap:7px}.steve-preview{height:145px}.inventory-player{padding:4px}.inventory-crafting-wrap{gap:5px;padding:6px}.inventory-crafting{grid-template-columns:repeat(3,27px);grid-template-rows:repeat(3,27px);gap:3px}.inventory-crafting.is-2x2{grid-template-columns:repeat(2,27px);grid-template-rows:repeat(2,27px)}.crafting-slot{width:27px;height:27px}.crafting-result{width:38px;height:38px}}
-@media(max-width:420px){#inventoryScreen{padding:6px}.inventory-panel{padding:8px}.inventory-grid{gap:3px}.inventory-title{font-size:15px}.inventory-tab{padding:7px 10px;font-size:11px}.inventory-layout{grid-template-columns:minmax(0,1fr) 92px;gap:6px}.steve-preview{height:140px}.inventory-player-label{font-size:9px}}
+@media(max-width:600px){.inventory-layout{grid-template-columns:minmax(0,1fr) 105px;gap:7px}.player-model-viewport{height:145px}.inventory-player{padding:4px}.inventory-crafting-wrap{gap:5px;padding:6px}.inventory-crafting{grid-template-columns:repeat(3,27px);grid-template-rows:repeat(3,27px);gap:3px}.inventory-crafting.is-2x2{grid-template-columns:repeat(2,27px);grid-template-rows:repeat(2,27px)}.crafting-slot{width:27px;height:27px}.crafting-result{width:38px;height:38px}}
+@media(max-width:420px){#inventoryScreen{padding:6px}.inventory-panel{padding:8px}.inventory-grid{gap:3px}.inventory-title{font-size:15px}.inventory-tab{padding:7px 10px;font-size:11px}.inventory-layout{grid-template-columns:minmax(0,1fr) 92px;gap:6px}.player-model-viewport{height:140px}.inventory-player-label{font-size:9px}}
 /* A hotbar mantém integralmente as regras de posição e tamanho originais.
    Apenas garantimos que fique acima da camada visual do inventário. */
 #hotbar.inventory-open{
@@ -120,7 +120,7 @@ body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:bloc
  
 </div>
 <div id="toast"></div>
-<div id="inventoryScreen" class="hidden" aria-label="Inventário"><section class="inventory-panel"><h2 class="inventory-title">Inventário <small>Pressione E ou ESC para fechar</small></h2><div class="inventory-tabs"><button class="inventory-tab active" id="inventoryTabButton" type="button">INVENTÁRIO</button><button class="inventory-tab" id="craftingTabButton" type="button">CRIAÇÃO</button></div><div class="inventory-layout"><div class="inventory-main"><div id="inventoryView"><div class="inventory-grid" id="inventoryGrid"></div><div class="inventory-hotbar-grid" id="inventoryHotbar" aria-label="Barra de acesso rápido"></div><p class="crafting-hint">Arraste para organizar a barra de acesso rápido.</p></div><div id="craftingView" hidden><div class="inventory-section-label" id="craftingGridLabel">GRADE DE CRIAÇÃO 2 × 2</div><div class="inventory-crafting-wrap"><div class="inventory-crafting is-2x2" id="craftingGrid" aria-label="Grade de criação 2 por 2"></div><span class="crafting-arrow">➜</span><button class="crafting-result" id="craftingResultButton" type="button" disabled aria-label="Resultado da criação"><span>SEM<br>RECEITA</span></button></div><p class="crafting-hint" id="craftingHint">Coloque os materiais nas posições corretas da grade 2 × 2.</p><div class="inventory-section-label">MATERIAIS DISPONÍVEIS</div><div class="inventory-grid" id="craftingMaterialsGrid"></div></div></div><aside class="inventory-player"><span class="inventory-player-label">JOGADOR</span><svg class="steve-preview" viewBox="0 0 160 220" role="img" aria-label="Skin clássica do Steve"><g shape-rendering="crispEdges"><polygon points="48,14 62,5 120,5 108,14" fill="#70452e"/><polygon points="108,14 120,5 120,57 108,66" fill="#75452f"/><rect x="48" y="14" width="60" height="52" fill="#bd8058"/><rect x="48" y="14" width="60" height="13" fill="#68432e"/><rect x="48" y="14" width="12" height="19" fill="#68432e"/><rect x="96" y="14" width="12" height="19" fill="#68432e"/><rect x="60" y="34" width="10" height="7" fill="#fff"/><rect x="86" y="34" width="10" height="7" fill="#fff"/><rect x="64" y="36" width="5" height="6" fill="#356b91"/><rect x="90" y="36" width="5" height="6" fill="#356b91"/><rect x="76" y="43" width="8" height="9" fill="#9b6246"/><rect x="69" y="55" width="20" height="5" fill="#603b30"/><polygon points="108,66 120,57 120,132 108,140" fill="#194c78"/><rect x="48" y="66" width="60" height="74" fill="#347db4"/><rect x="48" y="66" width="60" height="9" fill="#245f91"/><polygon points="25,72 35,63 58,63 48,72" fill="#d4976b"/><polygon points="48,72 58,63 58,124 48,133" fill="#945c3e"/><rect x="25" y="72" width="23" height="61" fill="#bd8058"/><rect x="25" y="118" width="23" height="15" fill="#a96c48"/><polygon points="108,72 120,63 143,63 131,72" fill="#d4976b"/><polygon points="131,72 143,63 143,124 131,133" fill="#945c3e"/><rect x="108" y="72" width="23" height="61" fill="#bd8058"/><rect x="108" y="118" width="23" height="15" fill="#a96c48"/><rect x="48" y="140" width="29" height="56" fill="#344c9a"/><rect x="79" y="140" width="29" height="56" fill="#344c9a"/><polygon points="108,140 120,132 120,188 108,196" fill="#27386f"/><rect x="48" y="185" width="29" height="11" fill="#303030"/><rect x="79" y="185" width="29" height="11" fill="#303030"/><polygon points="108,185 120,177 120,188 108,196" fill="#202020"/><rect x="42" y="196" width="39" height="10" fill="#555"/><rect x="75" y="196" width="39" height="10" fill="#555"/></g></svg><span class="inventory-player-label">STEVE</span></aside></div><div class="inventory-footer"><span id="inventoryFooterHint">Clique em um item para colocá-lo na mão.</span><button class="inventory-close" id="inventoryCloseButton" type="button">FECHAR</button></div></section></div>
+<div id="inventoryScreen" class="hidden" aria-label="Inventário"><section class="inventory-panel"><h2 class="inventory-title">Inventário <small>Pressione E ou ESC para fechar</small></h2><div class="inventory-tabs"><button class="inventory-tab active" id="inventoryTabButton" type="button">INVENTÁRIO</button><button class="inventory-tab" id="craftingTabButton" type="button">CRIAÇÃO</button></div><div class="inventory-layout"><div class="inventory-main"><div id="inventoryView"><div class="inventory-grid" id="inventoryGrid"></div><div class="inventory-hotbar-grid" id="inventoryHotbar" aria-label="Barra de acesso rápido"></div><p class="crafting-hint">Arraste para organizar a barra de acesso rápido.</p></div><div id="craftingView" hidden><div class="inventory-section-label" id="craftingGridLabel">GRADE DE CRIAÇÃO 2 × 2</div><div class="inventory-crafting-wrap"><div class="inventory-crafting is-2x2" id="craftingGrid" aria-label="Grade de criação 2 por 2"></div><span class="crafting-arrow">➜</span><button class="crafting-result" id="craftingResultButton" type="button" disabled aria-label="Resultado da criação"><span>SEM<br>RECEITA</span></button></div><p class="crafting-hint" id="craftingHint">Coloque os materiais nas posições corretas da grade 2 × 2.</p><div class="inventory-section-label">MATERIAIS DISPONÍVEIS</div><div class="inventory-grid" id="craftingMaterialsGrid"></div></div></div><aside class="inventory-player"><span class="inventory-player-label">JOGADOR</span><div class="player-model-viewport" id="playerModelViewport" role="img" aria-label="Modelo 3D do jogador"></div><span class="inventory-player-label">JOGADOR</span></aside></div><div class="inventory-footer"><span id="inventoryFooterHint">Clique em um item para colocá-lo na mão.</span><button class="inventory-close" id="inventoryCloseButton" type="button">FECHAR</button></div></section></div>
 <div id="chat" class="hidden">
  <div id="chatLog" aria-live="polite"></div>
  <form id="chatForm" autocomplete="off"><input id="chatInput" maxlength="180" placeholder="Digite um comando... ( /help )" aria-label="Comando"><button type="submit">ENVIAR</button><button id="closeChatButton" type="button" aria-label="Fechar chat">FECHAR</button></form>
@@ -195,7 +195,74 @@ const renderer = new THREE.WebGLRenderer({antialias:false, powerPreference:'high
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+
 document.body.appendChild(renderer.domElement);
+
+// Modelo voxel 3D exibido no painel do inventário.
+const inventoryModelScene=new THREE.Scene();
+const inventoryModelCamera=new THREE.PerspectiveCamera(34,125/170,.1,20);
+inventoryModelCamera.position.set(0,1.05,3.35);
+inventoryModelCamera.lookAt(0,1.02,0);
+const inventoryModelRenderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
+inventoryModelRenderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+inventoryModelRenderer.setSize(125,170,false);
+inventoryModelRenderer.outputColorSpace=THREE.SRGBColorSpace;
+inventoryModelRenderer.setClearColor(0x000000,0);
+$('playerModelViewport').appendChild(inventoryModelRenderer.domElement);
+inventoryModelScene.add(new THREE.HemisphereLight(0xffffff,0x777788,2.1));
+const inventoryModelLight=new THREE.DirectionalLight(0xffffff,2.2);
+inventoryModelLight.position.set(-3,5,4);
+inventoryModelScene.add(inventoryModelLight);
+const playerModel=new THREE.Group();
+inventoryModelScene.add(playerModel);
+const modelMaterials={
+ skin:new THREE.MeshLambertMaterial({color:0xc58a62}),
+ hair:new THREE.MeshLambertMaterial({color:0x68432e}),
+ shirt:new THREE.MeshLambertMaterial({color:0x347db4}),
+ shirtDark:new THREE.MeshLambertMaterial({color:0x245f91}),
+ pants:new THREE.MeshLambertMaterial({color:0x344c9a}),
+ pantsDark:new THREE.MeshLambertMaterial({color:0x27386f}),
+ shoes:new THREE.MeshLambertMaterial({color:0x454545}),
+ white:new THREE.MeshLambertMaterial({color:0xffffff}),
+ eyes:new THREE.MeshLambertMaterial({color:0x356b91}),
+ mouth:new THREE.MeshLambertMaterial({color:0x603b30})
+};
+function addPlayerPart(parent,material,size,position){
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),material);
+ mesh.position.set(...position);
+ mesh.castShadow=false;mesh.receiveShadow=false;
+ parent.add(mesh);return mesh;
+}
+const head=new THREE.Group();head.position.y=1.55;playerModel.add(head);
+addPlayerPart(head,modelMaterials.skin,[.56,.56,.56],[0,0,0]);
+addPlayerPart(head,modelMaterials.hair,[.57,.16,.57],[0,.22,0]);
+addPlayerPart(head,modelMaterials.hair,[.12,.23,.58],[-.225,.08,0]);
+addPlayerPart(head,modelMaterials.hair,[.12,.23,.58],[.225,.08,0]);
+for(const x of [-.13,.13]){
+ addPlayerPart(head,modelMaterials.white,[.105,.075,.025],[x,-.015,.292]);
+ addPlayerPart(head,modelMaterials.eyes,[.045,.065,.018],[x,-.02,.31]);
+}
+addPlayerPart(head,modelMaterials.skin,[.09,.13,.09],[0,-.12,.31]);
+addPlayerPart(head,modelMaterials.mouth,[.2,.035,.02],[0,-.205,.29]);
+addPlayerPart(playerModel,modelMaterials.shirt,[.62,.72,.32],[0,.92,0]);
+addPlayerPart(playerModel,modelMaterials.shirtDark,[.64,.12,.33],[0,1.22,0]);
+for(const side of [-1,1]){
+ const arm=new THREE.Group();arm.position.set(side*.39,1.18,0);playerModel.add(arm);
+ addPlayerPart(arm,modelMaterials.shirt,[.25,.43,.29],[0,-.19,0]);
+ addPlayerPart(arm,modelMaterials.skin,[.25,.31,.29],[0,-.56,0]);
+ const leg=new THREE.Group();leg.position.set(side*.16,.56,0);playerModel.add(leg);
+ addPlayerPart(leg,modelMaterials.pants,[.29,.56,.3],[0,-.28,0]);
+ addPlayerPart(leg,modelMaterials.pantsDark,[.3,.1,.31],[0,-.53,0]);
+ addPlayerPart(leg,modelMaterials.shoes,[.31,.13,.4],[0,-.61,.045]);
+}
+function resizeInventoryPlayerModel(){
+ const viewport=$('playerModelViewport');if(!viewport)return;
+ const width=Math.max(1,Math.round(viewport.clientWidth)),height=Math.max(1,Math.round(viewport.clientHeight));
+ inventoryModelCamera.aspect=width/height;inventoryModelCamera.updateProjectionMatrix();
+ inventoryModelRenderer.setSize(width,height,false);
+}
+resizeInventoryPlayerModel();
+
 
 
 const barrierMaterial=new THREE.ShaderMaterial({
@@ -637,6 +704,7 @@ function applySettings(){
  camera.fov=THREE.MathUtils.clamp(Number(gameSettings.fov)||78,60,110);camera.updateProjectionMatrix();
  const distance=THREE.MathUtils.clamp(Number(gameSettings.distance)||260,120,420);scene.fog.near=distance*.56;scene.fog.far=distance;
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6)*THREE.MathUtils.clamp(Number(gameSettings.quality)||100,50,160)/100);renderer.setSize(innerWidth,innerHeight);
+ resizeInventoryPlayerModel();
  $('coords').classList.toggle('hidden',!gameSettings.coordinates);
  $('fovSetting').value=gameSettings.fov;$('sensitivitySetting').value=gameSettings.sensitivity;$('distanceSetting').value=gameSettings.distance;$('qualitySetting').value=gameSettings.quality;
  $('invertMouseSetting').checked=!!gameSettings.invertMouse;$('coordinatesSetting').checked=!!gameSettings.coordinates;
@@ -1272,6 +1340,7 @@ function animate(now){
  if(locked)updateSurvivalNeeds(dt);
  updateMining(dt);
  updateDroppedItems(dt);
+ if(inventoryOpen){playerModel.rotation.y=Math.sin(now*.00065)*.16;inventoryModelRenderer.render(inventoryModelScene,inventoryModelCamera);}
  // Câmera cinematográfica do menu: enquadra o terreno 3D atrás das telas.
  // Ao entrar no jogo, lock() restaura a posição e a direção em primeira pessoa.
  if(!started&&!locked){
