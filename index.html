@@ -765,6 +765,10 @@ function acquireInventoryItem(type,amount=1){
  if(!BLOCK_TYPES.includes(type)||amount<=0)return;
  if(!(inventory[type]>0)&&!inventoryOrder.includes(type))inventoryOrder.push(type);
  inventory[type]=Math.min(64,(inventory[type]||0)+amount);
+ if(!hotbarSlots.includes(type)){
+  const emptySlot=hotbarSlots.indexOf(null);
+  if(emptySlot>=0)hotbarSlots[emptySlot]=type;
+ }
  updateInventoryHud();
 }
 function updateSurvivalHud(){const hp=Math.max(0,Math.min(20,health)),food=Math.max(0,Math.min(20,hunger));$("healthValue").textContent=hp+" / 20";$("hungerValue").textContent=food+" / 20";$("healthBar").style.width=(hp/20*100)+"%";$("hungerBar").style.width=(food/20*100)+"%";}
