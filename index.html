@@ -232,7 +232,7 @@ body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:bloc
     root.style.setProperty('--skin-shirt',playerSkin.shirt);root.style.setProperty('--skin-pants',playerSkin.pants);
     root.style.setProperty('--skin-shoes',playerSkin.shoes);root.style.setProperty('--skin-eyes',playerSkin.eyes);
     drawSkin();
-    if(save){try{localStorage.setItem('blockcraft-skin',JSON.stringify(playerSkin));}catch(error){console.warn('Não foi possível salvar a skin:',error);}}
+    if(save){try{localStorage.setItem('blockcraft-skin',JSON.stringify(playerSkin));window.dispatchEvent(new Event('blockcraft:skin-changed'));}catch(error){console.warn('Não foi possível salvar a skin:',error);}}
   };
   try{const saved=JSON.parse(localStorage.getItem('blockcraft-skin')||'null');if(saved&&typeof saved==='object')applySkin(saved,false);else applySkin(skinDefaults,false);}catch{applySkin(skinDefaults,false);}
   for(const [key,id] of Object.entries(skinFields)){
@@ -264,7 +264,35 @@ const WORLD_LIMIT=10000;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x8dc9ef);
 scene.fog = new THREE.Fog(0x8dc9ef, 145, 260);
+
 const camera = new THREE.PerspectiveCamera(78, innerWidth/innerHeight, .1, 280);
+
+// Braço em primeira pessoa: aparece somente quando a mão está vazia.
+const firstPersonArm=new THREE.Group();
+const firstPersonArmMaterial=new THREE.MeshLambertMaterial({color:0xbd8058});
+const firstPersonArmMesh=new THREE.Mesh(new THREE.BoxGeometry(.23,.62,.24),firstPersonArmMaterial);
+firstPersonArmMesh.position.y=-.22;
+firstPersonArmMesh.castShadow=false;
+firstPersonArmMesh.receiveShadow=false;
+firstPersonArm.add(firstPersonArmMesh);
+firstPersonArm.position.set(.48,-.48,-.82);
+firstPersonArm.rotation.z=-.24;
+camera.add(firstPersonArm);
+function updateFirstPersonArm(){
+ firstPersonArm.visible=!selected;
+}
+function updateFirstPersonArmSkin(){
+ try{
+  const skin=JSON.parse(localStorage.getItem('blockcraft-skin')||'null');
+  const tone=typeof skin?.tone==='string'&&/^#[0-9a-f]{6}$/i.test(skin.tone)?skin.tone:'#bd8058';
+  firstPersonArmMaterial.color.set(tone);
+ }catch{
+  firstPersonArmMaterial.color.set('#bd8058');
+ }
+}
+updateFirstPersonArmSkin();
+window.addEventListener('blockcraft:skin-changed',updateFirstPersonArmSkin);
+
 const renderer = new THREE.WebGLRenderer({antialias:false, powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
 renderer.setSize(innerWidth, innerHeight);
@@ -746,6 +774,7 @@ function updateInventoryHud(){
   hotbar.append(slot);
  }
  $("blockname").textContent=selected?BLOCK_LABELS[selected]:"";
+ updateFirstPersonArm();
  const inventoryHotbar=$("inventoryHotbar");
  if(inventoryHotbar){
   inventoryHotbar.innerHTML="";
