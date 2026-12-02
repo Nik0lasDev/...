@@ -12,7 +12,7 @@
 .chat-line.error{border-color:#e07868}.chat-line.system{border-color:#70b9e8}
 #chatForm{display:flex;gap:6px;background:#101820ed;border:1px solid #ffffff70;padding:6px}
 #chatInput{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#fff;font:14px Arial;padding:7px}
-#chatForm button{border:0;background:#548d3a;color:#fff;font-weight:bold;padding:0 12px;cursor:pointer}
+#chatForm button{border:0;background:#548d3a;color:#fff;font-weight:bold;padding:0 12px;cursor:pointer}#chatForm #closeChatButton{background:#76504a}
 #chatHint{font-size:10px;color:#d5e0e8;margin:5px 2px;text-shadow:0 1px 3px #000}
 @media(max-width:520px){#chat{bottom:100px;left:8px;width:calc(100vw - 16px)}}@media(max-width:520px){.slot{width:46px;height:46px}.hotbar{bottom:14px}.stats{bottom:78px}}
 </style>
@@ -33,8 +33,8 @@
 <div id="toast"></div>
 <div id="chat" class="hidden">
  <div id="chatLog" aria-live="polite"></div>
- <form id="chatForm" autocomplete="off"><input id="chatInput" maxlength="180" placeholder="Digite um comando... ( /help )" aria-label="Comando"><button type="submit">ENVIAR</button></form>
- <div id="chatHint">T ou Enter: abrir chat · /help: lista de comandos · Esc: fechar</div>
+ <form id="chatForm" autocomplete="off"><input id="chatInput" maxlength="180" placeholder="Digite um comando... ( /help )" aria-label="Comando"><button type="submit">ENVIAR</button><button id="closeChatButton" type="button" aria-label="Fechar chat">FECHAR</button></form>
+ <div id="chatHint">T ou Enter: abrir chat · /help: lista de comandos · Esc ou FECHAR: sair do chat</div>
 </div>
 <div class="screen" id="startScreen">
  <div class="panel">
@@ -486,7 +486,13 @@ function runCommand(raw){
 $('chatForm').addEventListener('submit',e=>{
  e.preventDefault();const value=$('chatInput').value;$('chatInput').value='';runCommand(value);$('chatInput').focus();
 });
-$('chatInput').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeChat();}e.stopPropagation();});
+$('chatInput').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeChat();return;}e.stopPropagation();});
+$('closeChatButton').addEventListener('click',closeChat);
+document.addEventListener('keydown',e=>{
+ if(chatOpen&&e.key==='Escape'){
+  e.preventDefault();e.stopImmediatePropagation();closeChat();
+ }
+},true);
 $('startButton').addEventListener('click',()=>{
  const seed=$('seedInput').value.trim()||'BLOCKCRAFT';
  generateWorld(seed,$('worldPreset').value);
