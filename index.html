@@ -235,13 +235,21 @@ function collidesAt(x,y,z){
  }
  return false;
 }
-function floorHeight(x,z){
- let h=-1;
- for(let bx=Math.floor(x-radius);bx<=Math.floor(x+radius);bx++)
- for(let bz=Math.floor(z-radius);bz<=Math.floor(z+radius);bz++){
-  for(let by=0;by<=8;by++)if(blocks.has(key(bx,by,bz)))h=Math.max(h,by);
+function findLandingSurface(x,z,fromY,toY){
+ const minX=Math.floor(x-radius),maxX=Math.floor(x+radius);
+ const minZ=Math.floor(z-radius),maxZ=Math.floor(z+radius);
+ const firstY=Math.floor(fromY);
+ const lastY=Math.floor(toY)-1;
+ let landingY=-Infinity;
+ // Testa somente os blocos atravessados neste passo, sem limitar a altura do mundo.
+ for(let bx=minX;bx<=maxX;bx++)for(let bz=minZ;bz<=maxZ;bz++){
+  for(let by=firstY;by>=lastY;by--){
+   if(!blocks.has(key(bx,by,bz)))continue;
+   const top=by+1;
+   if(top<=fromY+0.001&&top>=toY-0.001)landingY=Math.max(landingY,top);
+  }
  }
- return h+1;
+ return Number.isFinite(landingY)?landingY:null;
 }
 function updatePlayer(dt){
  const forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));
@@ -260,8 +268,8 @@ function updatePlayer(dt){
  player.vy-=22*dt;
  const nextY=player.y+player.vy*dt;
  if(player.vy<=0){
-  const ground=floorHeight(player.x,player.z);
-  if(nextY<=ground){player.y=ground;player.vy=0;player.grounded=true;}
+  const landingY=findLandingSurface(player.x,player.z,player.y,nextY);
+  if(landingY!==null){player.y=landingY;player.vy=0;player.grounded=true;}
   else {player.y=nextY;player.grounded=false;}
  }else if(!collidesAt(player.x,nextY,player.z)){player.y=nextY;}
  else {player.vy=0;}
