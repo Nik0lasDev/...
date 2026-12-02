@@ -91,6 +91,22 @@ body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:bloc
 <div class="screen hidden" id="pauseScreen">
  <div class="panel"><h2>JOGO PAUSADO</h2><p>O mundo está esperando.</p><button type="button" class="start" id="resumeButton">CONTINUAR</button><button type="button" class="menu-button" id="saveAndMenuButton">SALVAR E SAIR PARA O MENU</button><button type="button" class="menu-button danger-button" id="deleteCurrentWorldButton">APAGAR ESTE MUNDO</button><p class="hint" id="saveStatus">Salvamento automático ativado</p><p class="hint">Pressione ESC para voltar ao jogo</p></div>
 </div>
+<script>
+(() => {
+  const screens = ['startScreen','worldSelectScreen','createWorldScreen','optionsScreen','pauseScreen'];
+  const open = (id) => {
+    for (const screenId of screens) {
+      const screen = document.getElementById(screenId);
+      if (screen) screen.classList.toggle('hidden', screenId !== id);
+    }
+  };
+  document.getElementById('startButton')?.addEventListener('click', () => {
+    open('worldSelectScreen');
+    window.dispatchEvent(new Event('blockcraft:open-worlds'));
+  });
+  document.getElementById('optionsButton')?.addEventListener('click', () => open('optionsScreen'));
+})();
+</script>
 <script type="module">
 import * as THREE from 'three';
 
@@ -642,6 +658,7 @@ $('chatForm').addEventListener('submit',e=>{
 });
 $('chatInput').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeChat();return;}e.stopPropagation();});
 $('closeChatButton').addEventListener('click',closeChat);
+window.addEventListener('blockcraft:open-worlds',()=>{refreshWorldList().catch(error=>console.error('Falha ao abrir mundos:',error));});
 document.addEventListener('keydown',e=>{
  if(chatOpen&&e.key==='Escape'){
   e.preventDefault();e.stopImmediatePropagation();closeChat();
