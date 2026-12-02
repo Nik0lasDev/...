@@ -330,6 +330,7 @@ function generateChunk(cx,cz){
  // Árvores determinísticas: cada chunk gera somente os troncos/folhas que ocupam sua área.
  for(let x=startX;x<startX+CHUNK_SIZE;x++)for(let z=startZ;z<startZ+CHUNK_SIZE;z++){
   for(let baseX=x-2;baseX<=x+2;baseX++)for(let baseZ=z-2;baseZ<=z+2;baseZ++){
+   if(Math.abs(baseX)<5&&Math.abs(baseZ)<5)continue;
    if(hash2(baseX+901,baseZ-733)<.97)continue;
    const ground=terrainHeight(baseX,baseZ),trunkHeight=4+(Math.abs(Math.floor(hash2(baseX-211,baseZ+419)*1000))%2);
    const dx=x-baseX,dz=z-baseZ,spread=Math.max(Math.abs(dx),Math.abs(dz));
@@ -341,7 +342,7 @@ function generateChunk(cx,cz){
     const radius=layer===1?1:2;
     if(spread>radius|| (dx===0&&dz===0))continue;
     const leafY=crown+layer;
-    if(leafY>ground+trunkHeight-1)addLoadedBlock(chunk,x,leafY,z,'leaves');
+    addLoadedBlock(chunk,x,leafY,z,'leaves');
    }
   }
  }
