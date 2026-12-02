@@ -384,15 +384,23 @@ function runCommand(raw){
  if(root==='p'||root==='player'){
   const sub=(args.shift()||'').toLowerCase();
   if(sub==='spawn'){
-   player.x=0;player.z=0;player.y=findSpawnHeight(0,0);player.vy=0;player.grounded=true;
-   camera.position.set(player.x,player.y+eyeHeight,player.z);updateChunkWindow();addChatLine('Você voltou ao ponto de nascimento.');return;
+   player.x=0;player.z=0;updateChunkWindow();
+   player.y=findSpawnHeight(0,0);player.vy=0;player.grounded=true;
+   camera.position.set(player.x,player.y+eyeHeight,player.z);
+   addChatLine('Você voltou ao ponto de nascimento.');return;
   }
   if(sub==='tp'){
    const x=number(args[0]),y=number(args[1]),z=number(args[2]);
    if(x===null||y===null||z===null||Math.abs(x)>=WORLD_LIMIT||Math.abs(z)>=WORLD_LIMIT){addChatLine('Uso: /player tp <x> <y> <z> (coordenadas dentro do limite)','error');return;}
-   const targetY=Math.max(0,y);if(collidesAt(x,targetY,z)){addChatLine('Destino bloqueado: há blocos ocupando o espaço do jogador.','error');return;}
-   player.x=x;player.y=targetY;player.z=z;player.vy=0;player.grounded=false;
-   camera.position.set(x,targetY+eyeHeight,z);updateChunkWindow();addChatLine('Teleportado para '+x+', '+targetY+', '+z+'.');return;
+   const previous={x:player.x,y:player.y,z:player.z};
+   const targetY=Math.max(0,y);
+   player.x=x;player.y=targetY;player.z=z;updateChunkWindow();
+   if(collidesAt(x,targetY,z)){
+    player.x=previous.x;player.y=previous.y;player.z=previous.z;updateChunkWindow();
+    addChatLine('Destino bloqueado: há blocos ocupando o espaço do jogador.','error');return;
+   }
+   player.vy=0;player.grounded=false;
+   camera.position.set(x,targetY+eyeHeight,z);addChatLine('Teleportado para '+x+', '+targetY+', '+z+'.');return;
   }
   if(sub==='speed'||sub==='jump'){
    const value=number(args[0]);if(value===null||value<1||value>3){addChatLine('Use um multiplicador entre 1 e 3. Ex.: /player '+sub+' 1.5','error');return;}
