@@ -100,8 +100,12 @@ body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:bloc
  display:flex!important;
  visibility:visible!important;
  opacity:1!important;
- pointer-events:none!important;
+ pointer-events:auto!important;
+ cursor:pointer;
 }
+/* Não renderiza uma segunda hotbar dentro do painel: a barra real continua
+   fixa no viewport, na mesma posição usada durante o jogo. */
+#inventoryHotbar,.inventory-main #inventoryView>.crafting-hint{display:none!important}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
@@ -885,16 +889,24 @@ $('closeChatButton').addEventListener('click',closeChat);
 $('inventoryCloseButton').addEventListener('click',closeInventory);
 $('inventoryTabButton').addEventListener('click',()=>setInventoryTab("inventory"));
 $('craftingTabButton').addEventListener('click',()=>setInventoryTab("crafting"));
-$('inventoryHotbar').addEventListener('click',event=>{const slot=event.target.closest('[data-hotbar-slot]');if(slot)selectHotbarSlot(Number(slot.dataset.hotbarSlot));});
-$('inventoryHotbar').addEventListener('dragover',event=>{if(event.target.closest('[data-hotbar-slot]')){event.preventDefault();event.dataTransfer.dropEffect='copy';}});
-$('inventoryHotbar').addEventListener('drop',event=>{
- const slot=event.target.closest('[data-hotbar-slot]');if(!slot)return;
- event.preventDefault();const type=event.dataTransfer.getData('text/plain');
- if(BLOCK_TYPES.includes(type))assignHotbarSlot(Number(slot.dataset.hotbarSlot),type);
+// Durante o inventário, a própria hotbar fixa é o alvo de organização.
+$('hotbar').addEventListener('click',event=>{
+ if(!inventoryOpen)return;
+ const slot=event.target.closest('.slot');if(slot)selectHotbarSlot(Number(slot.dataset.slot)-1);
 });
-$('inventoryHotbar').addEventListener('contextmenu',event=>{
- const slot=event.target.closest('[data-hotbar-slot]');if(!slot)return;
- event.preventDefault();const index=Number(slot.dataset.hotbarSlot);hotbarSlots[index]=null;
+$('hotbar').addEventListener('dragover',event=>{
+ if(inventoryOpen&&event.target.closest('.slot')){event.preventDefault();event.dataTransfer.dropEffect='copy';}
+});
+$('hotbar').addEventListener('drop',event=>{
+ if(!inventoryOpen)return;
+ const slot=event.target.closest('.slot');if(!slot)return;
+ event.preventDefault();const type=event.dataTransfer.getData('text/plain');
+ if(BLOCK_TYPES.includes(type))assignHotbarSlot(Number(slot.dataset.slot)-1,type);
+});
+$('hotbar').addEventListener('contextmenu',event=>{
+ if(!inventoryOpen)return;
+ const slot=event.target.closest('.slot');if(!slot)return;
+ event.preventDefault();const index=Number(slot.dataset.slot)-1;hotbarSlots[index]=null;
  if(selectedHotbarIndex===index)selected=null;updateInventoryHud();saveWorldNow();
 });
 $('craftingGrid').addEventListener('click',event=>{const slot=event.target.closest("[data-craft-slot]");if(slot&&craftingItems[Number(slot.dataset.craftSlot)])removeCraftingIngredient(Number(slot.dataset.craftSlot));});
