@@ -563,7 +563,13 @@ function selectBlock(type){
  document.querySelectorAll('.slot').forEach(el=>el.classList.toggle('active',el.querySelector('.swatch')?.classList.contains(type)));
  $('blockname').textContent=BLOCK_LABELS[type];
 }
-function lock(){renderer.domElement.requestPointerLock();}
+function lock(){
+ camera.position.set(player.x,player.y+eyeHeight,player.z);
+ camera.rotation.order='YXZ';
+ camera.rotation.y=player.yaw;
+ camera.rotation.x=player.pitch;
+ renderer.domElement.requestPointerLock();
+}
 function addChatLine(message,type='system'){
  const line=document.createElement('div');line.className='chat-line '+type;line.textContent=message;
  $('chatLog').appendChild(line);
@@ -964,6 +970,12 @@ function animate(now){
  if(locked)updatePlayer(dt);
  if(locked)updateSurvivalNeeds(dt);
  updateMining(dt);
+ // Câmera cinematográfica do menu: enquadra o terreno 3D atrás das telas.
+ // Ao entrar no jogo, lock() restaura a posição e a direção em primeira pessoa.
+ if(!started&&!locked){
+  camera.position.set(player.x+30,player.y+20,player.z+34);
+  camera.lookAt(player.x,player.y+2,player.z);
+ }
  const coords=$("coords");
  if(coords){coords.classList.toggle('hidden',!gameSettings.coordinates);coords.textContent=`XYZ: ${player.x.toFixed(1)} / ${player.y.toFixed(1)} / ${player.z.toFixed(1)}`;}
  renderer.render(scene,camera);
