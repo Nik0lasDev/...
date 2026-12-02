@@ -714,7 +714,7 @@ function craftCurrentRecipe(){
  const recipe=findCraftingRecipe();if(!recipe)return;
  if(gameMode==="survival"){
   const required=Object.create(null);
-  for(const type of recipe.ingredients)required[type]=(required[type]||0)+1;
+  for(const type of craftingItems.filter(Boolean))required[type]=(required[type]||0)+1;
   for(const [type,amount] of Object.entries(required))if((inventory[type]||0)<amount){notify("Faltam materiais para fabricar.");return;}
   for(const [type,amount] of Object.entries(required))inventory[type]-=amount;
   acquireInventoryItem(recipe.output,recipe.count);
