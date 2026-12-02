@@ -52,6 +52,9 @@
 <script type="module">
 import * as THREE from 'three';
 
+// Limite global do mundo, declarado antes da criação da barreira visual.
+const WORLD_LIMIT=10000;
+
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x8dc9ef);
 scene.fog = new THREE.Fog(0x8dc9ef, 145, 260);
@@ -217,7 +220,7 @@ const chunkCoord=value=>Math.floor(value/CHUNK_SIZE);
 let worldSeed='BLOCKCRAFT';
 let worldSeedHash=0;
 let worldPreset='classic';
-const WORLD_LIMIT=10000;
+
 const WORLD_PRESETS={
  classic:{label:'Clássico',broad:4.2,medium:2.4,detail:1.2,base:6,min:2,max:12},
  plains:{label:'Planícies',broad:1.7,medium:1.0,detail:.55,base:5,min:2,max:9},
