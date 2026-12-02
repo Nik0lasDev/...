@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blockcraft — Primeira versão</title>
+<style>
+:root{color-scheme:dark;font-family:Arial,Helvetica,sans-serif}*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#8dc9ef;color:#fff}canvas{display:block}#crosshair{position:fixed;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);pointer-events:none;z-index:3}#crosshair:before,#crosshair:after{content:"";position:absolute;background:#fff;box-shadow:0 1px 3px #000}#crosshair:before{width:2px;height:16px;left:7px}#crosshair:after{height:2px;width:16px;top:7px}#hud{position:fixed;inset:0;pointer-events:none;z-index:2}.topline{position:absolute;top:16px;left:50%;transform:translateX(-50%);padding:7px 12px;border-radius:5px;background:#0005;font-size:12px;letter-spacing:1px;color:#e8f4ff}.hotbar{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:6px;background:#111a;border:2px solid #ffffff80;border-radius:5px}.slot{width:54px;height:54px;border:2px solid #777;background:#222b;display:grid;place-items:center;position:relative}.slot.active{border:3px solid white;transform:translateY(-4px);background:#ffffff30}.slot small{position:absolute;left:4px;top:2px;color:#ddd;font-size:10px}.swatch{width:25px;height:25px;border:2px solid #0005;box-shadow:inset -4px -4px #0002}.grass{background:#65a83e}.stone{background:#858585}.blockname{position:absolute;bottom:92px;left:50%;transform:translateX(-50%);font-size:13px;text-shadow:0 2px 4px #000}.stats{position:absolute;left:16px;bottom:20px;color:white;text-shadow:0 2px 4px #000;font-size:12px}.screen{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#162b3c99,#0b1426cc);z-index:5}.panel{width:min(440px,calc(100vw - 32px));padding:34px 30px;background:#17202aee;border:2px solid #ffffff35;box-shadow:0 18px 70px #0008;text-align:center}.logo{font-size:clamp(32px,8vw,54px);font-weight:900;letter-spacing:-3px;text-shadow:4px 4px #386b2b;margin:0 0 5px}.subtitle{color:#b8c7d3;font-size:13px;letter-spacing:2px;margin-bottom:28px}.panel p{color:#d2dce5;line-height:1.6;font-size:14px}.start{border:0;background:#67a944;color:#fff;font-weight:800;font-size:16px;padding:14px 28px;margin-top:14px;cursor:pointer;box-shadow:inset 0 -4px #0003}.start:hover{background:#78bd52}.hint{font-size:11px!important;color:#9eacb8!important;margin-top:18px}.hidden{display:none!important}#toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#111c;padding:8px 14px;border-radius:4px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:4}#toast.show{opacity:1}@media(max-width:520px){.slot{width:46px;height:46px}.hotbar{bottom:14px}.stats{bottom:78px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="crosshair" class="hidden"></div>
+<div id="hud" class="hidden">
+ <div class="topline">MODO CRIATIVO PRIMITIVO · V 0.1</div>
+ <div class="stats">WASD mover · Espaço pular · Shift correr<br>Mouse olhar · Clique esquerdo quebrar · Direito colocar</div>
+ <div class="blockname" id="blockname">Grama</div>
+ <div class="hotbar">
+  <div class="slot active" data-slot="1"><small>1</small><span class="swatch grass"></span></div>
+  <div class="slot" data-slot="2"><small>2</small><span class="swatch stone"></span></div>
+ </div>
+</div>
+<div id="toast"></div>
+<div class="screen" id="startScreen">
+ <div class="panel">
+  <h1 class="logo">BLOCKCRAFT</h1>
+  <div class="subtitle">O MUNDO COMEÇA AQUI</div>
+  <p>Um mundo de blocos, como nos primeiros dias do Minecraft.<br>Por enquanto, só existem <b>grama</b> e <b>pedra</b>.</p>
+  <button class="start" id="startButton">CRIAR MUNDO</button>
+  <p class="hint">WASD para andar · Mouse para olhar · 1/2 para selecionar blocos</p>
+ </div>
+</div>
+<div class="screen hidden" id="pauseScreen">
+ <div class="panel"><h2>JOGO PAUSADO</h2><p>O mundo está esperando.</p><button class="start" id="resumeButton">CONTINUAR</button><p class="hint">Pressione ESC para voltar ao jogo</p></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8dc9ef);
+scene.fog = new THREE.Fog(0x8dc9ef, 28, 78);
+const camera = new THREE.PerspectiveCamera(78, innerWidth/innerHeight, .1, 120);
+const renderer = new THREE.WebGLRenderer({antialias:false, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xdaf0ff,0x65704d,2.0));
+const sun = new THREE.DirectionalLight(0xfff2d5,2.1);
+sun.position.set(-25,45,18); scene.add(sun);
+
+const cube = new THREE.BoxGeometry(1,1,1);
+const materials = {
+ grass:new THREE.MeshLambertMaterial({color:0x69ad3d}),
+ stone:new THREE.MeshLambertMaterial({color:0x858585})
+};
+const blocks = new Map();
+let grassMesh, stoneMesh, grassInstances=[], stoneInstances=[];
+const key=(x,y,z)=>x+','+y+','+z;
+function putBlock(x,y,z,type){
+ if(y<0)return;
+ blocks.set(key(x,y,z),{x,y,z,type});
+}
+function removeBlock(x,y,z){blocks.delete(key(x,y,z));}
+function terrainHeight(x,z){
+ const n=Math.sin(x*.19)*.85+Math.cos(z*.16)*.75+Math.sin((x+z)*.11)*.55+Math.cos((x-z)*.075)*.45;
+ return Math.max(1,Math.min(5,Math.floor(2.5+n)));
+}
+function generateWorld(){
+ blocks.clear();
+ const half=24;
+ for(let x=-half;x<half;x++)for(let z=-half;z<half;z++){
+  const h=terrainHeight(x,z);
+  for(let y=0;y<=h;y++)putBlock(x,y,z,y===h?'grass':'stone');
+ }
+ rebuildMeshes();
+}
+function rebuildMeshes(){
+ if(grassMesh){scene.remove(grassMesh);grassMesh.dispose?.();}
+ if(stoneMesh){scene.remove(stoneMesh);stoneMesh.dispose?.();}
+ grassInstances=[];stoneInstances=[];
+ for(const b of blocks.values())(b.type==='grass'?grassInstances:stoneInstances).push(b);
+ const dummy=new THREE.Object3D();
+ for(const [type,list] of [['grass',grassInstances],['stone',stoneInstances]]){
+  if(!list.length)continue;
+  const mesh=new THREE.InstancedMesh(cube,materials[type],list.length);
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  list.forEach((b,i)=>{dummy.position.set(b.x+.5,b.y+.5,b.z+.5);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});
+  mesh.instanceMatrix.needsUpdate=true;mesh.userData.blockList=list;
+  scene.add(mesh);
+  if(type==='grass')grassMesh=mesh;else stoneMesh=mesh;
+ }
+}
+generateWorld();
+
+const player={x:0,z:0,y:4,vx:0,vy:0,grounded:false,yaw:0,pitch:0};
+const eyeHeight=1.62, radius=.29, keys=new Set();
+camera.position.set(player.x,player.y+eyeHeight,player.z);
+const raycaster=new THREE.Raycaster();raycaster.far=6;
+const center=new THREE.Vector2(0,0);
+let locked=false,started=false,selected='grass',last=performance.now(),toastTimer=0;
+const $=id=>document.getElementById(id);
+function notify(msg){
+ $('toast').textContent=msg;$('toast').classList.add('show');
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1300);
+}
+function selectBlock(type){
+ selected=type;
+ document.querySelectorAll('.slot').forEach(el=>el.classList.toggle('active',el.dataset.slot===(type==='grass'?'1':'2')));
+ $('blockname').textContent=type==='grass'?'Grama':'Pedra';
+}
+function lock(){renderer.domElement.requestPointerLock();}
+$('startButton').addEventListener('click',()=>{started=true;lock();});
+$('resumeButton').addEventListener('click',lock);
+document.addEventListener('pointerlockchange',()=>{
+ locked=document.pointerLockElement===renderer.domElement;
+ $('startScreen').classList.toggle('hidden',started);
+ $('pauseScreen').classList.toggle('hidden',!started||locked);
+ $('hud').classList.toggle('hidden',!locked);
+ $('crosshair').classList.toggle('hidden',!locked);
+ if(locked){last=performance.now();}
+});
+document.addEventListener('mousemove',e=>{
+ if(!locked)return;
+ player.yaw-=e.movementX*.0022;
+ player.pitch-=e.movementY*.0022;
+ player.pitch=Math.max(-1.48,Math.min(1.48,player.pitch));
+ camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
+});
+document.addEventListener('keydown',e=>{
+ const k=e.key.toLowerCase();
+ if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
+ keys.add(k);
+ if(k==='1')selectBlock('grass');
+ if(k==='2')selectBlock('stone');
+});
+document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+function blockAt(x,y,z){return blocks.get(key(Math.floor(x),Math.floor(y),Math.floor(z)));}
+function collidesAt(x,y,z){
+ const minX=Math.floor(x-radius),maxX=Math.floor(x+radius);
+ const minZ=Math.floor(z-radius),maxZ=Math.floor(z+radius);
+ const minY=Math.floor(y+.05),maxY=Math.floor(y+1.72);
+ for(let bx=minX;bx<=maxX;bx++)for(let bz=minZ;bz<=maxZ;bz++)for(let by=minY;by<=maxY;by++){
+  if(blocks.has(key(bx,by,bz)))return true;
+ }
+ return false;
+}
+function floorHeight(x,z){
+ let h=-1;
+ for(let bx=Math.floor(x-radius);bx<=Math.floor(x+radius);bx++)
+ for(let bz=Math.floor(z-radius);bz<=Math.floor(z+radius);bz++){
+  for(let by=0;by<=8;by++)if(blocks.has(key(bx,by,bz)))h=Math.max(h,by);
+ }
+ return h+1;
+}
+function updatePlayer(dt){
+ const forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));
+ const right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));
+ let move=new THREE.Vector3();
+ if(keys.has('w'))move.add(forward);
+ if(keys.has('s'))move.sub(forward);
+ if(keys.has('d'))move.add(right);
+ if(keys.has('a'))move.sub(right);
+ if(move.lengthSq()>0)move.normalize();
+ const speed=(keys.has('shift')?7.4:4.5);
+ const nx=player.x+move.x*speed*dt,nz=player.z+move.z*speed*dt;
+ if(!collidesAt(nx,player.y,player.z))player.x=nx;
+ if(!collidesAt(player.x,player.y,nz))player.z=nz;
+ if(keys.has(' ')&&player.grounded){player.vy=8.2;player.grounded=false;}
+ player.vy-=22*dt;
+ const nextY=player.y+player.vy*dt;
+ if(player.vy<=0){
+  const ground=floorHeight(player.x,player.z);
+  if(nextY<=ground){player.y=ground;player.vy=0;player.grounded=true;}
+  else {player.y=nextY;player.grounded=false;}
+ }else if(!collidesAt(player.x,nextY,player.z)){player.y=nextY;}
+ else {player.vy=0;}
+ camera.position.set(player.x,player.y+eyeHeight,player.z);
+}
+function getTarget(){
+ raycaster.setFromCamera(center,camera);
+ const meshes=[grassMesh,stoneMesh].filter(Boolean);
+ const hits=raycaster.intersectObjects(meshes,false);
+ if(!hits.length)return null;
+ const hit=hits[0],list=hit.object.userData.blockList,b=list?.[hit.instanceId];
+ return b?{block:b,normal:hit.face.normal.clone()}:null;
+}
+function interact(e){
+ if(!locked)return;
+ const target=getTarget();if(!target)return;
+ const b=target.block;
+ if(e.button===0){
+  if(b.y===0){notify('A base do mundo não pode ser removida.');return;}
+  removeBlock(b.x,b.y,b.z);rebuildMeshes();
+ }else if(e.button===2){
+  const n=target.normal;
+  const x=b.x+Math.round(n.x),y=b.y+Math.round(n.y),z=b.z+Math.round(n.z);
+  if(blocks.has(key(x,y,z)))return;
+  if(Math.abs(x+.5-player.x)<.8&&Math.abs(z+.5-player.z)<.8&&y<player.y+1.8&&y+1>player.y)return;
+  putBlock(x,y,z,selected);rebuildMeshes();
+ }
+}
+renderer.domElement.addEventListener('mousedown',interact);
+function animate(now){
+ requestAnimationFrame(animate);
+ const dt=Math.min((now-last)/1000,.04);last=now;
+ if(locked)updatePlayer(dt);
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
