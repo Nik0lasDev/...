@@ -12,11 +12,11 @@
 <body>
 <div id="crosshair" class="hidden"></div>
 <div id="hud" class="hidden">
- <div class="topline">MODO CRIATIVO PRIMITIVO · V 0.1</div>
+ <div class="topline">MODO CRIATIVO PRIMITIVO · V 0.2</div>
  <div class="stats">WASD mover · Espaço pular · Shift correr<br>Mouse olhar · Clique esquerdo quebrar · Direito colocar</div>
  <div class="blockname" id="blockname">Grama</div>
  <div class="hotbar">
-  <div class="slot active" data-slot="1"><small>1</small><span class="swatch grass"></span></div>
+  <div class="slot active" data-slot="1"><small>1</small><span class="swatch grass" title="Grama"></span></div>
   <div class="slot" data-slot="2"><small>2</small><span class="swatch stone"></span></div>
  </div>
 </div>
@@ -51,9 +51,55 @@ const sun = new THREE.DirectionalLight(0xfff2d5,2.1);
 sun.position.set(-25,45,18); scene.add(sun);
 
 const cube = new THREE.BoxGeometry(1,1,1);
+function pixelTexture(draw){
+ const canvas=document.createElement('canvas');
+ canvas.width=canvas.height=16;
+ const ctx=canvas.getContext('2d');
+ draw(ctx);
+ const texture=new THREE.CanvasTexture(canvas);
+ texture.magFilter=THREE.NearestFilter;
+ texture.minFilter=THREE.NearestFilter;
+ texture.colorSpace=THREE.SRGBColorSpace;
+ texture.generateMipmaps=false;
+ return texture;
+}
+function speckle(ctx,colors,count){
+ for(let i=0;i<count;i++){
+  ctx.fillStyle=colors[Math.floor(Math.random()*colors.length)];
+  const x=Math.floor(Math.random()*16),y=Math.floor(Math.random()*16);
+  const size=Math.random()<.18?2:1;
+  ctx.fillRect(x,y,size,size);
+ }
+}
+const grassTop=pixelTexture(ctx=>{
+ ctx.fillStyle='#70b83f';ctx.fillRect(0,0,16,16);
+ speckle(ctx,['#5c9f34','#83c94b','#6aaa38','#91ce50'],62);
+});
+const grassSide=pixelTexture(ctx=>{
+ ctx.fillStyle='#8a5a32';ctx.fillRect(0,0,16,16);
+ ctx.fillStyle='#70b83f';ctx.fillRect(0,0,16,4);
+ ctx.fillStyle='#5c9d34';ctx.fillRect(0,3,16,2);
+ speckle(ctx,['#744727','#99683b','#a77743','#684329'],35);
+ speckle(ctx,['#5c9f34','#83c94b'],9);
+});
+const dirtBottom=pixelTexture(ctx=>{
+ ctx.fillStyle='#8a5a32';ctx.fillRect(0,0,16,16);
+ speckle(ctx,['#744727','#99683b','#a77743','#684329'],52);
+});
+const stoneTexture=pixelTexture(ctx=>{
+ ctx.fillStyle='#858585';ctx.fillRect(0,0,16,16);
+ speckle(ctx,['#707070','#999999','#626262','#a3a3a3','#7b7b7b'],58);
+});
 const materials = {
- grass:new THREE.MeshLambertMaterial({color:0x69ad3d}),
- stone:new THREE.MeshLambertMaterial({color:0x858585})
+ grass:[
+  new THREE.MeshLambertMaterial({map:grassSide}),
+  new THREE.MeshLambertMaterial({map:grassSide}),
+  new THREE.MeshLambertMaterial({map:grassTop}),
+  new THREE.MeshLambertMaterial({map:dirtBottom}),
+  new THREE.MeshLambertMaterial({map:grassSide}),
+  new THREE.MeshLambertMaterial({map:grassSide})
+ ],
+ stone:new THREE.MeshLambertMaterial({map:stoneTexture})
 };
 const blocks = new Map();
 let grassMesh, stoneMesh, grassInstances=[], stoneInstances=[];
@@ -84,7 +130,7 @@ function rebuildMeshes(){
  const dummy=new THREE.Object3D();
  for(const [type,list] of [['grass',grassInstances],['stone',stoneInstances]]){
   if(!list.length)continue;
-  const mesh=new THREE.InstancedMesh(cube,materials[type],list.length);
+  const mesh=new THREE.InstancedMesh(cube,type==='grass'?materials.grass:materials.stone,list.length);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   list.forEach((b,i)=>{dummy.position.set(b.x+.5,b.y+.5,b.z+.5);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});
   mesh.instanceMatrix.needsUpdate=true;mesh.userData.blockList=list;
