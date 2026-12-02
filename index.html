@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Blockcraft — Primeira versão</title>
 <style>
-:root{color-scheme:dark;font-family:Arial,Helvetica,sans-serif}*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#8dc9ef;color:#fff}canvas{display:block}#crosshair{position:fixed;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);pointer-events:none;z-index:3}#crosshair:before,#crosshair:after{content:"";position:absolute;background:#fff;box-shadow:0 1px 3px #000}#crosshair:before{width:2px;height:16px;left:7px}#crosshair:after{height:2px;width:16px;top:7px}#hud{position:fixed;inset:0;pointer-events:none;z-index:2}.coords{position:absolute;top:16px;left:16px;padding:8px 10px;border:1px solid #ffffff35;border-radius:4px;background:#101820b8;color:#fff;font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;text-shadow:0 1px 2px #000;letter-spacing:.3px;font-variant-numeric:tabular-nums}.topline{position:absolute;top:16px;left:50%;transform:translateX(-50%);padding:7px 12px;border-radius:5px;background:#0005;font-size:12px;letter-spacing:1px;color:#e8f4ff}.hotbar{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:6px;background:#111a;border:2px solid #ffffff80;border-radius:5px}.slot{width:50px;height:50px;border:2px solid #777;background:#222b;display:grid;place-items:center;position:relative}.slot.active{border:3px solid white;transform:translateY(-4px);background:#ffffff30}.slot small{position:absolute;left:4px;top:2px;color:#ddd;font-size:10px}.swatch{width:25px;height:25px;border:2px solid #0005;box-shadow:inset -4px -4px #0002;background-size:100% 100%;image-rendering:pixelated}.grass{background:#65a83e}.stone{background:#858585}.dirt{background:#8a5a32}.wood{background:#986333}.leaves{background:#4f8c38}.blockname{position:absolute;bottom:92px;left:50%;transform:translateX(-50%);font-size:13px;text-shadow:0 2px 4px #000}.stats{position:absolute;left:16px;bottom:20px;color:white;text-shadow:0 2px 4px #000;font-size:12px}.survival-stats{position:absolute;left:16px;top:60px;width:190px;display:grid;gap:8px;padding:9px 11px;background:#101820b8;border:1px solid #ffffff35;border-radius:4px;text-shadow:0 1px 2px #000}.survival-stats>div{display:grid;grid-template-columns:1fr auto;gap:4px 8px;font-size:10px;letter-spacing:1px}.survival-stats strong{font:11px monospace}.stat-track{grid-column:1/-1;height:8px;background:#222;border:1px solid #000;overflow:hidden}.stat-track i{display:block;width:100%;height:100%;background:#d64c48;transition:width .15s}.hunger-track i{background:#d6a64b}.stack-count{position:absolute;right:3px;bottom:1px;color:white;font:bold 12px Arial;text-shadow:1px 1px 2px #000,-1px -1px 2px #000}.screen{position:fixed;inset:0;display:grid;place-items:center;background:#10182045;z-index:5;overflow:auto}
+:root{color-scheme:dark;font-family:Arial,Helvetica,sans-serif}*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#8dc9ef;color:#fff}canvas{display:block}#crosshair{position:fixed;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);pointer-events:none;z-index:3}#crosshair:before,#crosshair:after{content:"";position:absolute;background:#fff;box-shadow:0 1px 3px #000}#crosshair:before{width:2px;height:16px;left:7px}#crosshair:after{height:2px;width:16px;top:7px}.item-hidden{visibility:hidden}#miningProgress{position:fixed;left:50%;top:calc(50% + 22px);transform:translateX(-50%);width:74px;height:6px;padding:1px;background:#111c;border:1px solid #fff9;z-index:4;pointer-events:none}#miningProgress.hidden{display:none}#miningProgressFill{height:100%;width:0;background:#fff;transition:width .04s linear}#hud{position:fixed;inset:0;pointer-events:none;z-index:2}.coords{position:absolute;top:16px;left:16px;padding:8px 10px;border:1px solid #ffffff35;border-radius:4px;background:#101820b8;color:#fff;font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;text-shadow:0 1px 2px #000;letter-spacing:.3px;font-variant-numeric:tabular-nums}.topline{position:absolute;top:16px;left:50%;transform:translateX(-50%);padding:7px 12px;border-radius:5px;background:#0005;font-size:12px;letter-spacing:1px;color:#e8f4ff}.hotbar{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:6px;background:#111a;border:2px solid #ffffff80;border-radius:5px}.slot{width:50px;height:50px;border:2px solid #777;background:#222b;display:grid;place-items:center;position:relative}.slot.active{border:3px solid white;transform:translateY(-4px);background:#ffffff30}.slot small{position:absolute;left:4px;top:2px;color:#ddd;font-size:10px}.swatch{width:25px;height:25px;border:2px solid #0005;box-shadow:inset -4px -4px #0002;background-size:100% 100%;image-rendering:pixelated}.grass{background:#65a83e}.stone{background:#858585}.dirt{background:#8a5a32}.wood{background:#986333}.leaves{background:#4f8c38}.blockname{position:absolute;bottom:92px;left:50%;transform:translateX(-50%);font-size:13px;text-shadow:0 2px 4px #000}.stats{position:absolute;left:16px;bottom:20px;color:white;text-shadow:0 2px 4px #000;font-size:12px}.survival-stats{position:absolute;left:16px;top:60px;width:190px;display:grid;gap:8px;padding:9px 11px;background:#101820b8;border:1px solid #ffffff35;border-radius:4px;text-shadow:0 1px 2px #000}.survival-stats>div{display:grid;grid-template-columns:1fr auto;gap:4px 8px;font-size:10px;letter-spacing:1px}.survival-stats strong{font:11px monospace}.stat-track{grid-column:1/-1;height:8px;background:#222;border:1px solid #000;overflow:hidden}.stat-track i{display:block;width:100%;height:100%;background:#d64c48;transition:width .15s}.hunger-track i{background:#d6a64b}.stack-count{position:absolute;right:3px;bottom:1px;color:white;font:bold 12px Arial;text-shadow:1px 1px 2px #000,-1px -1px 2px #000}.screen{position:fixed;inset:0;display:grid;place-items:center;background:#10182045;z-index:5;overflow:auto}
 .panel{width:min(440px,calc(100vw - 32px));padding:34px 30px;background:#17202aee;border:2px solid #ffffff35;box-shadow:0 18px 70px #0008;text-align:center}
 #startScreen{background:linear-gradient(180deg,#0006 0%,#0002 42%,#0008 100%)}
 body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block}
@@ -47,7 +47,7 @@ body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:bloc
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
-<div id="crosshair" class="hidden"></div>
+<div id="crosshair" class="hidden"></div><div id="miningProgress" class="hidden"><div id="miningProgressFill"></div></div>
 <div id="hud" class="hidden">
  <div class="topline" id="worldHud">MODO CRIATIVO PRIMITIVO · MUNDO INFINITO</div>
  <div class="coords" id="coords" aria-live="off">XYZ: 0.0 / 0.0 / 0.0</div>
@@ -498,7 +498,14 @@ function notify(msg){
  $('toast').textContent=msg;$('toast').classList.add('show');
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1300);
 }
-function updateInventoryHud(){document.querySelectorAll("[data-count]").forEach(el=>{el.textContent=gameMode==="creative"?"∞":String(inventory[el.dataset.count]||0);});}
+function updateInventoryHud(){
+ document.querySelectorAll("[data-count]").forEach(el=>{
+  const amount=inventory[el.dataset.count]||0;
+  el.textContent=gameMode==="creative"?"∞":String(amount);
+  const swatch=el.parentElement.querySelector(".swatch");
+  if(swatch)swatch.classList.toggle("item-hidden",gameMode!=="creative"&&amount<=0);
+ });
+}
 function updateSurvivalHud(){const hp=Math.max(0,Math.min(20,health)),food=Math.max(0,Math.min(20,hunger));$("healthValue").textContent=hp+" / 20";$("hungerValue").textContent=food+" / 20";$("healthBar").style.width=(hp/20*100)+"%";$("hungerBar").style.width=(food/20*100)+"%";}
 function updateModeHud(){const survival=gameMode==="survival";$("survivalStats").classList.toggle("hidden",!survival);$("worldHud").textContent=currentWorldName+" · "+(survival?"SOBREVIVÊNCIA":"CRIATIVO")+" · SEED "+worldSeed;$("controlHints").textContent=survival?"WASD mover · Espaço pular · Shift correr · Fome e vida":"WASD mover · Espaço pular · F voar · Shift descer";updateInventoryHud();updateSurvivalHud();}
 function setGameMode(mode){gameMode=mode==="survival"?"survival":"creative";flying=false;fallStartY=null;updateModeHud();}
@@ -641,6 +648,7 @@ $('resumeButton').addEventListener('click',()=>{ $('resumeButton').textContent='
 $('saveAndMenuButton').addEventListener('click',async()=>{await saveWorldNow(true);started=false;chatOpen=false;document.exitPointerLock?.();showScreen('startScreen');await refreshWorldList();});
 document.addEventListener('pointerlockchange',()=>{
  locked=document.pointerLockElement===renderer.domElement;
+ if(!locked)resetMining();
  $('startScreen').classList.toggle('hidden',started);
  $('pauseScreen').classList.toggle('hidden',!started||locked||chatOpen);
  if(started&&!locked&&!chatOpen)saveWorldNow(true);
@@ -780,32 +788,61 @@ function getTarget(){
  const hit=hits[0],list=hit.object.userData.blockList,b=list?.[hit.instanceId];
  return b?{block:b,normal:hit.face.normal.clone()}:null;
 }
+let miningPointerHeld=false,miningBlockKey=null,miningElapsed=0;
+const MINING_SECONDS={grass:.45,stone:2.0,dirt:.35,wood:1.5,leaves:.25};
+function resetMining(){
+ miningPointerHeld=false;miningBlockKey=null;miningElapsed=0;
+ $('miningProgress').classList.add('hidden');$('miningProgressFill').style.width='0%';
+}
 function interact(e){
  if(!locked)return;
- const target=getTarget();if(!target)return;
- const b=target.block;
  if(e.button===0){
-  if(b.y===0){notify('A base do mundo não pode ser removida.');return;}
-  if(gameMode==='survival'&&(inventory[b.type]||0)>=64){notify('Pilha cheia: '+BLOCK_LABELS[b.type]);return;}
+  miningPointerHeld=true;miningBlockKey=null;miningElapsed=0;
+  e.preventDefault();return;
+ }
+ if(e.button!==2)return;
+ const target=getTarget();if(!target)return;
+ const b=target.block,n=target.normal;
+ const x=b.x+Math.round(n.x),y=b.y+Math.round(n.y),z=b.z+Math.round(n.z);
+ if(blocks.has(key(x,y,z)))return;
+ if(gameMode==='survival'&&(inventory[selected]||0)<=0){notify('Você não tem '+BLOCK_LABELS[selected]+' no inventário.');return;}
+ if(Math.abs(x+.5-player.x)<.8&&Math.abs(z+.5-player.z)<.8&&y<player.y+1.8&&y+1>player.y)return;
+ putBlock(x,y,z,selected);
+ if(gameMode==='survival'){inventory[selected]--;updateInventoryHud();}
+}
+function updateMining(dt){
+ if(!locked||!miningPointerHeld){$('miningProgress').classList.add('hidden');return;}
+ const target=getTarget();
+ if(!target){miningBlockKey=null;miningElapsed=0;$('miningProgress').classList.add('hidden');return;}
+ const b=target.block,id=key(b.x,b.y,b.z);
+ if(b.y===0){miningBlockKey=null;miningElapsed=0;$('miningProgress').classList.add('hidden');return;}
+ if(gameMode==='survival'&&(inventory[b.type]||0)>=64){resetMining();notify('Pilha cheia: '+BLOCK_LABELS[b.type]);return;}
+ if(gameMode==='creative'){
   removeBlock(b.x,b.y,b.z);
-  if(gameMode==='survival'){inventory[b.type]=Math.min(64,(inventory[b.type]||0)+1);updateInventoryHud();}
- }else if(e.button===2){
-  const n=target.normal;
-  const x=b.x+Math.round(n.x),y=b.y+Math.round(n.y),z=b.z+Math.round(n.z);
-  if(blocks.has(key(x,y,z)))return;
-  if(gameMode==='survival'&&(inventory[selected]||0)<=0){notify('Você não tem '+BLOCK_LABELS[selected]+' no inventário.');return;}
-  if(Math.abs(x+.5-player.x)<.8&&Math.abs(z+.5-player.z)<.8&&y<player.y+1.8&&y+1>player.y)return;
-  putBlock(x,y,z,selected);
-  if(gameMode==='survival'){inventory[selected]--;updateInventoryHud();}
+  resetMining();return;
+ }
+ if(miningBlockKey!==id){miningBlockKey=id;miningElapsed=0;}
+ const duration=MINING_SECONDS[b.type]??1;
+ miningElapsed=Math.min(duration,miningElapsed+dt);
+ $('miningProgress').classList.remove('hidden');
+ $('miningProgressFill').style.width=(miningElapsed/duration*100)+'%';
+ if(miningElapsed>=duration){
+  removeBlock(b.x,b.y,b.z);
+  inventory[b.type]=Math.min(64,(inventory[b.type]||0)+1);
+  updateInventoryHud();miningBlockKey=null;miningElapsed=0;
+  $('miningProgress').classList.add('hidden');$('miningProgressFill').style.width='0%';
  }
 }
 renderer.domElement.addEventListener('mousedown',interact);
+document.addEventListener('mouseup',e=>{if(e.button===0)resetMining();});
+window.addEventListener('blur',resetMining);
 function animate(now){
  requestAnimationFrame(animate);
  const dt=Math.min((now-last)/1000,.04);last=now;
  barrierMaterial.uniforms.uTime.value=now/1000;
  if(locked)updatePlayer(dt);
  if(locked)updateSurvivalNeeds(dt);
+ updateMining(dt);
  const coords=$("coords");
  if(coords){coords.classList.toggle('hidden',!gameSettings.coordinates);coords.textContent=`XYZ: ${player.x.toFixed(1)} / ${player.y.toFixed(1)} / ${player.z.toFixed(1)}`;}
  renderer.render(scene,camera);
