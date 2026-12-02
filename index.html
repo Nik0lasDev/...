@@ -23,7 +23,7 @@
 <div id="hud" class="hidden">
  <div class="topline" id="worldHud">MODO CRIATIVO PRIMITIVO · MUNDO INFINITO</div>
  <div class="coords" id="coords" aria-live="off">XYZ: 0.0 / 0.0 / 0.0</div>
- <div class="stats">WASD mover · Espaço pular · Shift correr<br>Mouse olhar · Clique esquerdo quebrar · Direito colocar</div>
+ <div class="stats">WASD mover · Espaço pular · Shift correr<br>Mouse olhar · Roda selecionar bloco · Clique esquerdo quebrar · Direito colocar</div>
  <div class="blockname" id="blockname">Grama</div>
  <div class="hotbar">
   <div class="slot active" data-slot="1"><small>1</small><span class="swatch grass" title="Grama"></span></div>
@@ -571,6 +571,15 @@ document.addEventListener('keydown',e=>{
  keys.add(k);
  if(k>='1'&&k<='5')selectBlock(BLOCK_TYPES[Number(k)-1]);
 });
+document.addEventListener('wheel',e=>{
+ if(!started||!locked||chatOpen)return;
+ e.preventDefault();
+ if(e.deltaY===0)return;
+ const current=BLOCK_TYPES.indexOf(selected);
+ const direction=e.deltaY>0?1:-1;
+ const next=(current+direction+BLOCK_TYPES.length)%BLOCK_TYPES.length;
+ selectBlock(BLOCK_TYPES[next]);
+},{passive:false});
 document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 document.addEventListener('contextmenu',e=>e.preventDefault());
 
