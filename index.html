@@ -20,7 +20,7 @@ body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:bloc
 .menu-button{width:100%;min-height:43px;padding:9px 14px;border:2px solid #171717;background:linear-gradient(#777,#555);box-shadow:inset 2px 2px #aaa,inset -2px -3px #333,0 2px #111;color:#fff;font: bold 15px Arial,sans-serif;text-shadow:2px 2px #333;cursor:pointer}
 .menu-button:hover,.menu-button:focus-visible{outline:2px solid #fff;background:linear-gradient(#929292,#686868);color:#ffffa0}
 .menu-button:active{transform:translateY(1px);box-shadow:inset 2px 2px #333,inset -2px -2px #aaa}
-.menu-button.primary{background:linear-gradient(#777,#555)}
+.menu-button.primary{background:linear-gradient(#777,#555)}.menu-button.danger-button{background:linear-gradient(#a84a45,#742d2a);border-color:#351614;box-shadow:inset 2px 2px #d27a72,inset -2px -3px #4b1d1b,0 2px #111}.menu-button.danger-button:hover,.menu-button.danger-button:focus-visible{background:linear-gradient(#c45b54,#8c3530);color:#fff}.menu-button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(1)}
 .menu-seed{margin-top:10px;padding:10px 12px;background:#1119;border:1px solid #ffffff55;text-align:left}
 .menu-seed label{display:block;margin-bottom:6px;color:#eee;font-size:10px;font-weight:bold;letter-spacing:1.4px;text-shadow:1px 1px #222}
 .menu-seed .seed-row{display:grid;grid-template-columns:1fr 44px;gap:6px}
@@ -89,7 +89,7 @@ body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:bloc
 <div class="screen hidden" id="worldSelectScreen"><section class="world-panel"><h2>Selecionar mundo</h2><p class="sub">Escolha um mundo salvo para continuar ou crie um novo.</p><div class="world-list" id="worldList"></div><div class="world-actions"><button class="menu-button primary" id="playWorldButton">JOGAR MUNDO SELECIONADO</button><button class="menu-button" id="createWorldButton">CRIAR NOVO MUNDO</button><button class="menu-button" id="renameWorldButton">RENOMEAR</button><button class="menu-button" id="deleteWorldButton">EXCLUIR</button><button class="menu-button wide" id="worldSelectBackButton">VOLTAR</button></div><div class="world-status" id="worldSelectStatus" aria-live="polite"></div></section></div>
 <div class="screen hidden" id="createWorldScreen"><section class="world-panel"><h2>Criar novo mundo</h2><p class="sub">Defina o nome, a seed e o modo de jogo.</p><form class="world-form" id="createWorldForm"><label>Nome do mundo<input id="newWorldName" maxlength="32" value="Meu mundo" required></label><label>Seed<input id="newWorldSeed" maxlength="32" value="BLOCKCRAFT" autocomplete="off"></label><label>Modo de jogo<select id="newWorldMode"><option value="survival" selected>Sobrevivência</option><option value="creative">Criativo</option></select></label><div class="world-actions"><button class="menu-button primary" type="submit">CRIAR E JOGAR</button><button class="menu-button" type="button" id="createWorldBackButton">VOLTAR</button></div></form></section></div>
 <div class="screen hidden" id="pauseScreen">
- <div class="panel"><h2>JOGO PAUSADO</h2><p>O mundo está esperando.</p><button class="start" id="resumeButton">CONTINUAR</button><button class="menu-button" id="saveAndMenuButton">SALVAR E SAIR PARA O MENU</button><p class="hint" id="saveStatus">Salvamento automático ativado</p><p class="hint">Pressione ESC para voltar ao jogo</p></div>
+ <div class="panel"><h2>JOGO PAUSADO</h2><p>O mundo está esperando.</p><button class="start" id="resumeButton">CONTINUAR</button><button class="menu-button" id="saveAndMenuButton">SALVAR E SAIR PARA O MENU</button><button class="menu-button danger-button" id="deleteCurrentWorldButton">APAGAR ESTE MUNDO</button><p class="hint" id="saveStatus">Salvamento automático ativado</p><p class="hint">Pressione ESC para voltar ao jogo</p></div>
 </div>
 <script type="module">
 import * as THREE from 'three';
@@ -662,6 +662,33 @@ $('renameWorldButton').addEventListener('click',async()=>{if(!selectedWorldId)re
 $('deleteWorldButton').addEventListener('click',async()=>{if(!selectedWorldId)return;const worlds=await getSavedWorlds(),world=worlds.find(w=>w.id===selectedWorldId);if(!world||!confirm('Excluir permanentemente o mundo “'+world.name+'”?'))return;await withWorldStore('readwrite',store=>store.delete(selectedWorldId));selectedWorldId=null;await refreshWorldList();});
 $('resumeButton').addEventListener('click',()=>{ $('resumeButton').textContent='CONTINUAR';lock();});
 $('saveAndMenuButton').addEventListener('click',async()=>{await saveWorldNow(true);started=false;chatOpen=false;document.exitPointerLock?.();showScreen('startScreen');await refreshWorldList();});
+$('deleteCurrentWorldButton').addEventListener('click',async()=>{
+ if(!currentWorldId)return;
+ const worldId=currentWorldId,worldName=currentWorldName||'este mundo';
+ if(!confirm('Apagar permanentemente “'+worldName+'”? Todo o progresso e as construções deste mundo serão perdidos. Esta ação não pode ser desfeita.'))return;
+ const button=$('deleteCurrentWorldButton');
+ button.disabled=true;
+ started=false;
+ chatOpen=false;
+ keys.clear();
+ try{
+  await saveInProgress.catch(()=>{});
+  await withWorldStore('readwrite',store=>store.delete(worldId));
+  currentWorldId=null;
+  currentWorldName='';
+  selectedWorldId=null;
+  flying=false;
+  document.exitPointerLock?.();
+  showScreen('worldSelectScreen');
+  await refreshWorldList();
+ }catch(error){
+  console.error('Falha ao apagar mundo:',error);
+  started=true;
+  $('saveStatus').textContent='Não foi possível apagar o mundo. Tente novamente.';
+ }finally{
+  button.disabled=false;
+ }
+});
 document.addEventListener('pointerlockchange',()=>{
  locked=document.pointerLockElement===renderer.domElement;
  if(!locked)resetMining();
