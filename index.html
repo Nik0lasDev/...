@@ -44,8 +44,8 @@
   <h1 class="logo">BLOCKCRAFT</h1>
   <div class="subtitle">O MUNDO COMEÇA AQUI</div>
   <p>Explore um mundo procedural com terrenos variados, árvores e novos blocos para construir.</p>
-  <div class="world-options"><label for="worldPreset">TIPO DE MUNDO</label><select id="worldPreset"><option value="classic">Clássico</option><option value="plains">Planícies</option><option value="mountains">Montanhas</option><option value="valleys">Vales</option></select><label for="seedInput">SEED DO MUNDO</label><div class="seed-row"><input id="seedInput" maxlength="32" value="BLOCKCRAFT" autocomplete="off" spellcheck="false"><button class="random-seed" id="randomSeedButton" type="button">ALEATÓRIA</button></div></div>
-  <button class="start" id="startButton">CRIAR MUNDO</button><div id="worldInfo">SEED: BLOCKCRAFT · CLÁSSICO</div>
+  <div class="world-options"><label for="seedInput">SEED DO MUNDO</label><div class="seed-row"><input id="seedInput" maxlength="32" value="BLOCKCRAFT" autocomplete="off" spellcheck="false"><button class="random-seed" id="randomSeedButton" type="button">ALEATÓRIA</button></div></div>
+  <button class="start" id="startButton">CRIAR MUNDO</button><div id="worldInfo">SEED: BLOCKCRAFT</div>
   <p class="hint">WASD para andar · Mouse para olhar · Teclas 1–5 para selecionar blocos</p>
  </div>
 </div>
@@ -540,10 +540,10 @@ document.addEventListener('keydown',e=>{
 },true);
 $('startButton').addEventListener('click',()=>{
  const seed=$('seedInput').value.trim()||'BLOCKCRAFT';
- generateWorld(seed,$('worldPreset').value);
+ generateWorld(seed);
  $('seedInput').value=worldSeed;
- $('worldInfo').textContent='SEED: '+worldSeed+' · '+WORLD_PRESETS[worldPreset].label.toUpperCase();
- $('worldHud').textContent='SEED '+worldSeed+' · '+WORLD_PRESETS[worldPreset].label.toUpperCase();
+ $('worldInfo').textContent='SEED: '+worldSeed;
+ $('worldHud').textContent='SEED '+worldSeed;
  started=true;lock();
 });
 $('resumeButton').addEventListener('click',lock);
