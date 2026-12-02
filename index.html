@@ -12,7 +12,7 @@
 <body>
 <div id="crosshair" class="hidden"></div>
 <div id="hud" class="hidden">
- <div class="topline">MODO CRIATIVO PRIMITIVO · V 0.2</div>
+ <div class="topline">MODO CRIATIVO PRIMITIVO · MUNDO INFINITO</div>
  <div class="stats">WASD mover · Espaço pular · Shift correr<br>Mouse olhar · Clique esquerdo quebrar · Direito colocar</div>
  <div class="blockname" id="blockname">Grama</div>
  <div class="hotbar">
@@ -25,7 +25,7 @@
  <div class="panel">
   <h1 class="logo">BLOCKCRAFT</h1>
   <div class="subtitle">O MUNDO COMEÇA AQUI</div>
-  <p>Um mundo de blocos, como nos primeiros dias do Minecraft.<br>Por enquanto, só existem <b>grama</b> e <b>pedra</b>.</p>
+  <p>Um mundo de blocos gerado proceduralmente e sem fim.<br>Explore novas regiões com <b>grama</b> e <b>pedra</b>.</p>
   <button class="start" id="startButton">CRIAR MUNDO</button>
   <p class="hint">WASD para andar · Mouse para olhar · 1/2 para selecionar blocos</p>
  </div>
@@ -143,45 +143,137 @@ const materials = {
  stone:new THREE.MeshLambertMaterial({map:stoneTexture})
 };
 const blocks = new Map();
-let grassMesh, stoneMesh, grassInstances=[], stoneInstances=[];
+const chunks = new Map();
+const blockOverrides = new Map();
+const CHUNK_SIZE = 16;
+const RENDER_DISTANCE = 2;
 const key=(x,y,z)=>x+','+y+','+z;
-function putBlock(x,y,z,type){
- if(y<0)return;
- blocks.set(key(x,y,z),{x,y,z,type});
+const chunkKey=(x,z)=>x+','+z;
+const chunkCoord=value=>Math.floor(value/CHUNK_SIZE);
+
+function hash2(x,z){
+ const n=Math.sin(x*127.1+z*311.7+74.7)*43758.5453123;
+ return (n-Math.floor(n))*2-1;
 }
-function removeBlock(x,y,z){blocks.delete(key(x,y,z));}
+function smoothNoise(t){return t*t*(3-2*t);}
+function noise2(x,z,scale){
+ const gx=x/scale,gz=z/scale;
+ const x0=Math.floor(gx),z0=Math.floor(gz);
+ const tx=smoothNoise(gx-x0),tz=smoothNoise(gz-z0);
+ const a=THREE.MathUtils.lerp(hash2(x0,z0),hash2(x0+1,z0),tx);
+ const b=THREE.MathUtils.lerp(hash2(x0,z0+1),hash2(x0+1,z0+1),tx);
+ return THREE.MathUtils.lerp(a,b,tz);
+}
 function terrainHeight(x,z){
- const n=Math.sin(x*.19)*.85+Math.cos(z*.16)*.75+Math.sin((x+z)*.11)*.55+Math.cos((x-z)*.075)*.45;
- return Math.max(1,Math.min(5,Math.floor(2.5+n)));
+ const broad=noise2(x,z,52)*4.2;
+ const medium=noise2(x+193,z-71,23)*2.4;
+ const detail=noise2(x-47,z+311,9)*1.2;
+ return Math.max(2,Math.min(12,Math.floor(6+broad+medium+detail)));
 }
-function generateWorld(){
- blocks.clear();
- const half=24;
- for(let x=-half;x<half;x++)for(let z=-half;z<half;z++){
-  const h=terrainHeight(x,z);
-  for(let y=0;y<=h;y++)putBlock(x,y,z,y===h?'grass':'stone');
+function getChunk(cx,cz){return chunks.get(chunkKey(cx,cz));}
+function addLoadedBlock(chunk,x,y,z,type){
+ const id=key(x,y,z);
+ const block={x,y,z,type};
+ blocks.set(id,block);
+ chunk.blockKeys.add(id);
+}
+function rebuildChunk(chunk){
+ for(const mesh of [chunk.grassMesh,chunk.stoneMesh]){
+  if(mesh){scene.remove(mesh);mesh.dispose();}
  }
- rebuildMeshes();
-}
-function rebuildMeshes(){
- if(grassMesh){scene.remove(grassMesh);grassMesh.dispose?.();}
- if(stoneMesh){scene.remove(stoneMesh);stoneMesh.dispose?.();}
- grassInstances=[];stoneInstances=[];
- for(const b of blocks.values())(b.type==='grass'?grassInstances:stoneInstances).push(b);
+ chunk.grassMesh=chunk.stoneMesh=null;
+ const grass=[],stone=[];
+ for(const id of chunk.blockKeys){
+  const block=blocks.get(id);
+  if(block)(block.type==='grass'?grass:stone).push(block);
+ }
  const dummy=new THREE.Object3D();
- for(const [type,list] of [['grass',grassInstances],['stone',stoneInstances]]){
+ for(const [type,list] of [['grass',grass],['stone',stone]]){
   if(!list.length)continue;
   const mesh=new THREE.InstancedMesh(cube,type==='grass'?materials.grass:materials.stone,list.length);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  list.forEach((b,i)=>{dummy.position.set(b.x+.5,b.y+.5,b.z+.5);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});
-  mesh.instanceMatrix.needsUpdate=true;mesh.userData.blockList=list;
+  for(let i=0;i<list.length;i++){
+   const b=list[i];
+   dummy.position.set(b.x+.5,b.y+.5,b.z+.5);
+   dummy.updateMatrix();
+   mesh.setMatrixAt(i,dummy.matrix);
+  }
+  mesh.instanceMatrix.needsUpdate=true;
+  mesh.userData.blockList=list;
+  mesh.userData.chunkKey=chunk.key;
   scene.add(mesh);
-  if(type==='grass')grassMesh=mesh;else stoneMesh=mesh;
+  if(type==='grass')chunk.grassMesh=mesh;else chunk.stoneMesh=mesh;
  }
 }
-generateWorld();
+function generateChunk(cx,cz){
+ const id=chunkKey(cx,cz);
+ if(chunks.has(id))return chunks.get(id);
+ const chunk={key:id,cx,cz,blockKeys:new Set(),grassMesh:null,stoneMesh:null};
+ chunks.set(id,chunk);
+ const startX=cx*CHUNK_SIZE,startZ=cz*CHUNK_SIZE;
+ for(let x=startX;x<startX+CHUNK_SIZE;x++){
+  for(let z=startZ;z<startZ+CHUNK_SIZE;z++){
+   const height=terrainHeight(x,z);
+   for(let y=0;y<=height;y++)addLoadedBlock(chunk,x,y,z,y===height?'grass':'stone');
+  }
+ }
+ // Reaplica alterações feitas pelo jogador quando o chunk volta a ser carregado.
+ for(const [blockId,type] of blockOverrides){
+  const [x,y,z]=blockId.split(',').map(Number);
+  if(chunkCoord(x)!==cx||chunkCoord(z)!==cz)continue;
+  if(blocks.has(blockId)){blocks.delete(blockId);chunk.blockKeys.delete(blockId);}
+  if(type!==null)addLoadedBlock(chunk,x,y,z,type);
+ }
+ rebuildChunk(chunk);
+ return chunk;
+}
+function unloadChunk(chunk){
+ for(const id of chunk.blockKeys)blocks.delete(id);
+ for(const mesh of [chunk.grassMesh,chunk.stoneMesh]){
+  if(mesh){scene.remove(mesh);mesh.dispose();}
+ }
+ chunks.delete(chunk.key);
+}
+function updateChunkWindow(force=false){
+ const centerX=chunkCoord(player.x),centerZ=chunkCoord(player.z);
+ if(!force&&centerX===lastChunkX&&centerZ===lastChunkZ)return;
+ lastChunkX=centerX;lastChunkZ=centerZ;
+ // Carrega primeiro a nova vizinhança para evitar atravessar uma borda sem terreno.
+ for(let x=centerX-RENDER_DISTANCE;x<=centerX+RENDER_DISTANCE;x++){
+  for(let z=centerZ-RENDER_DISTANCE;z<=centerZ+RENDER_DISTANCE;z++)generateChunk(x,z);
+ }
+ for(const chunk of [...chunks.values()]){
+  if(Math.abs(chunk.cx-centerX)>RENDER_DISTANCE||Math.abs(chunk.cz-centerZ)>RENDER_DISTANCE)unloadChunk(chunk);
+ }
+}
+let lastChunkX=Infinity,lastChunkZ=Infinity;
+function putBlock(x,y,z,type,save=true){
+ if(y<0)return;
+ const id=key(x,y,z),cx=chunkCoord(x),cz=chunkCoord(z);
+ if(save)blockOverrides.set(id,type);
+ let chunk=getChunk(cx,cz);
+ if(!chunk)chunk=generateChunk(cx,cz);
+ const previous=blocks.get(id);
+ if(previous)chunk.blockKeys.delete(id);
+ addLoadedBlock(chunk,x,y,z,type);
+ rebuildChunk(chunk);
+}
+function removeBlock(x,y,z,save=true){
+ const id=key(x,y,z),cx=chunkCoord(x),cz=chunkCoord(z);
+ if(save)blockOverrides.set(id,null);
+ const chunk=getChunk(cx,cz);
+ if(!chunk)return;
+ blocks.delete(id);
+ chunk.blockKeys.delete(id);
+ rebuildChunk(chunk);
+}
+function generateWorld(){
+ blocks.clear();
+ chunks.clear();
+ updateChunkWindow(true);
+}
 
-const player={x:0,z:0,y:4,vx:0,vy:0,grounded:false,yaw:0,pitch:0};
+const player={x:0,z:0,y:terrainHeight(0,0)+1,vx:0,vy:0,grounded:false,yaw:0,pitch:0};
 const eyeHeight=1.62, radius=.29, keys=new Set();
 camera.position.set(player.x,player.y+eyeHeight,player.z);
 const raycaster=new THREE.Raycaster();raycaster.far=6;
@@ -274,10 +366,11 @@ function updatePlayer(dt){
  }else if(!collidesAt(player.x,nextY,player.z)){player.y=nextY;}
  else {player.vy=0;}
  camera.position.set(player.x,player.y+eyeHeight,player.z);
+ updateChunkWindow();
 }
 function getTarget(){
  raycaster.setFromCamera(center,camera);
- const meshes=[grassMesh,stoneMesh].filter(Boolean);
+ const meshes=[...chunks.values()].flatMap(chunk=>[chunk.grassMesh,chunk.stoneMesh]).filter(Boolean);
  const hits=raycaster.intersectObjects(meshes,false);
  if(!hits.length)return null;
  const hit=hits[0],list=hit.object.userData.blockList,b=list?.[hit.instanceId];
@@ -289,13 +382,13 @@ function interact(e){
  const b=target.block;
  if(e.button===0){
   if(b.y===0){notify('A base do mundo não pode ser removida.');return;}
-  removeBlock(b.x,b.y,b.z);rebuildMeshes();
+  removeBlock(b.x,b.y,b.z);
  }else if(e.button===2){
   const n=target.normal;
   const x=b.x+Math.round(n.x),y=b.y+Math.round(n.y),z=b.z+Math.round(n.z);
   if(blocks.has(key(x,y,z)))return;
   if(Math.abs(x+.5-player.x)<.8&&Math.abs(z+.5-player.z)<.8&&y<player.y+1.8&&y+1>player.y)return;
-  putBlock(x,y,z,selected);rebuildMeshes();
+  putBlock(x,y,z,selected);
  }
 }
 renderer.domElement.addEventListener('mousedown',interact);
