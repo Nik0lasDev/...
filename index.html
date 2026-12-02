@@ -76,18 +76,21 @@ body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:bloc
 .inventory-player{display:grid;justify-items:center;gap:6px;padding:8px;background:#aaa8;border:2px solid #eee;border-right-color:#777;border-bottom-color:#777}
 .inventory-player-label{font-size:11px;font-weight:bold;letter-spacing:1px}
 .steve-preview{width:100%;max-width:170px;height:220px;image-rendering:pixelated}
-.inventory-crafting{display:grid;grid-template-columns:repeat(2,42px) 28px 54px;gap:7px;align-items:center;justify-content:center;padding:12px;background:#aaa8;border:2px solid #eee;border-right-color:#777;border-bottom-color:#777}
-.crafting-slot{width:42px;height:42px;position:relative;display:grid;place-items:center;background:#777;border:2px solid #555;border-top-color:#373737;border-left-color:#373737;cursor:pointer}
+.inventory-crafting-wrap{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px;background:#aaa8;border:2px solid #eee;border-right-color:#777;border-bottom-color:#777}
+.inventory-crafting{display:grid;grid-template-columns:repeat(3,38px);grid-template-rows:repeat(3,38px);gap:4px}
+.crafting-slot{width:38px;height:38px;position:relative;display:grid;place-items:center;background:#777;border:2px solid #555;border-top-color:#373737;border-left-color:#373737;cursor:pointer}
 .crafting-slot .swatch{width:70%;height:70%;border:0}
 .crafting-slot .stack-count{font-size:11px}
 .crafting-arrow{font-size:26px;color:#555;text-shadow:none;text-align:center}
-.crafting-result{width:54px;height:54px;display:grid;place-items:center;background:#777;border:2px solid #555;border-top-color:#373737;border-left-color:#373737}
+.crafting-result{width:58px;height:58px;display:grid;place-items:center;background:#777;border:2px solid #555;border-top-color:#373737;border-left-color:#373737;cursor:pointer}
+.crafting-result:disabled{cursor:default;opacity:.7}
+.crafting-result .swatch{width:70%;height:70%;border:0}
 .crafting-result span{font-size:10px;color:#ddd;text-shadow:none;text-align:center}
 .crafting-hint{margin:9px 0 14px;font-size:11px;color:#333;text-align:center}
 .inventory-section-label{margin:14px 0 6px;font-size:11px;font-weight:bold;color:#333}
 .inventory-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;color:#333;font-size:11px}
 .inventory-close{border:2px solid #333;padding:7px 14px;background:#777;color:#fff;font-weight:bold;cursor:pointer}
-@media(max-width:600px){.inventory-layout{grid-template-columns:minmax(0,1fr) 120px;gap:8px}.steve-preview{height:170px}.inventory-player{padding:4px}.inventory-crafting{grid-template-columns:repeat(2,32px) 20px 42px;gap:4px;padding:7px}.crafting-slot{width:32px;height:32px}.crafting-result{width:42px;height:42px}}
+@media(max-width:600px){.inventory-layout{grid-template-columns:minmax(0,1fr) 120px;gap:8px}.steve-preview{height:170px}.inventory-player{padding:4px}.inventory-crafting-wrap{gap:5px;padding:6px}.inventory-crafting{grid-template-columns:repeat(3,27px);grid-template-rows:repeat(3,27px);gap:3px}.crafting-slot{width:27px;height:27px}.crafting-result{width:38px;height:38px}}
 @media(max-width:420px){#inventoryScreen{padding:6px}.inventory-panel{padding:10px}.inventory-grid{gap:3px}.inventory-title{font-size:15px}.inventory-tab{padding:7px 10px;font-size:11px}.inventory-layout{grid-template-columns:minmax(0,1fr) 92px;gap:6px}.steve-preview{height:140px}.inventory-player-label{font-size:9px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
@@ -103,7 +106,7 @@ body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:bloc
  
 </div>
 <div id="toast"></div>
-<div id="inventoryScreen" class="hidden" aria-label="Inventário"><section class="inventory-panel"><h2 class="inventory-title">Inventário <small>Pressione E ou ESC para fechar</small></h2><div class="inventory-tabs"><button class="inventory-tab active" id="inventoryTabButton" type="button">INVENTÁRIO</button><button class="inventory-tab" id="craftingTabButton" type="button">CRIAÇÃO</button></div><div class="inventory-layout"><div class="inventory-main"><div id="inventoryView"><div class="inventory-section-label">ITENS</div><div class="inventory-grid" id="inventoryGrid"></div></div><div id="craftingView" hidden><div class="inventory-section-label">GRADE DE CRIAÇÃO 2 × 2</div><div class="inventory-crafting" id="craftingGrid"><button class="crafting-slot" type="button" data-craft-slot="0" aria-label="Ingrediente 1"></button><button class="crafting-slot" type="button" data-craft-slot="1" aria-label="Ingrediente 2"></button><button class="crafting-slot" type="button" data-craft-slot="2" aria-label="Ingrediente 3"></button><button class="crafting-slot" type="button" data-craft-slot="3" aria-label="Ingrediente 4"></button><span class="crafting-arrow">➜</span><div class="crafting-result"><span>SEM<br>RECEITA</span></div></div><p class="crafting-hint" id="craftingHint">Selecione materiais no inventário para colocá-los na grade.</p><div class="inventory-section-label">MATERIAIS DISPONÍVEIS</div><div class="inventory-grid" id="craftingMaterialsGrid"></div></div></div><aside class="inventory-player"><span class="inventory-player-label">JOGADOR</span><svg class="steve-preview" viewBox="0 0 160 220" role="img" aria-label="Skin clássica do Steve"><g shape-rendering="crispEdges"><polygon points="48,14 62,5 120,5 108,14" fill="#70452e"/><polygon points="108,14 120,5 120,57 108,66" fill="#75452f"/><rect x="48" y="14" width="60" height="52" fill="#bd8058"/><rect x="48" y="14" width="60" height="13" fill="#68432e"/><rect x="48" y="14" width="12" height="19" fill="#68432e"/><rect x="96" y="14" width="12" height="19" fill="#68432e"/><rect x="60" y="34" width="10" height="7" fill="#fff"/><rect x="86" y="34" width="10" height="7" fill="#fff"/><rect x="64" y="36" width="5" height="6" fill="#356b91"/><rect x="90" y="36" width="5" height="6" fill="#356b91"/><rect x="76" y="43" width="8" height="9" fill="#9b6246"/><rect x="69" y="55" width="20" height="5" fill="#603b30"/><polygon points="108,66 120,57 120,132 108,140" fill="#194c78"/><rect x="48" y="66" width="60" height="74" fill="#347db4"/><rect x="48" y="66" width="60" height="9" fill="#245f91"/><polygon points="25,72 35,63 58,63 48,72" fill="#d4976b"/><polygon points="48,72 58,63 58,124 48,133" fill="#945c3e"/><rect x="25" y="72" width="23" height="61" fill="#bd8058"/><rect x="25" y="118" width="23" height="15" fill="#a96c48"/><polygon points="108,72 120,63 143,63 131,72" fill="#d4976b"/><polygon points="131,72 143,63 143,124 131,133" fill="#945c3e"/><rect x="108" y="72" width="23" height="61" fill="#bd8058"/><rect x="108" y="118" width="23" height="15" fill="#a96c48"/><rect x="48" y="140" width="29" height="56" fill="#344c9a"/><rect x="79" y="140" width="29" height="56" fill="#344c9a"/><polygon points="108,140 120,132 120,188 108,196" fill="#27386f"/><rect x="48" y="185" width="29" height="11" fill="#303030"/><rect x="79" y="185" width="29" height="11" fill="#303030"/><polygon points="108,185 120,177 120,188 108,196" fill="#202020"/><rect x="42" y="196" width="39" height="10" fill="#555"/><rect x="75" y="196" width="39" height="10" fill="#555"/></g></svg><span class="inventory-player-label">STEVE</span></aside></div><div class="inventory-footer"><span id="inventoryFooterHint">Clique em um item para colocá-lo na mão.</span><button class="inventory-close" id="inventoryCloseButton" type="button">FECHAR</button></div></section></div>
+<div id="inventoryScreen" class="hidden" aria-label="Inventário"><section class="inventory-panel"><h2 class="inventory-title">Inventário <small>Pressione E ou ESC para fechar</small></h2><div class="inventory-tabs"><button class="inventory-tab active" id="inventoryTabButton" type="button">INVENTÁRIO</button><button class="inventory-tab" id="craftingTabButton" type="button">CRIAÇÃO</button></div><div class="inventory-layout"><div class="inventory-main"><div id="inventoryView"><div class="inventory-section-label">ITENS</div><div class="inventory-grid" id="inventoryGrid"></div></div><div id="craftingView" hidden><div class="inventory-section-label">GRADE DE CRIAÇÃO 3 × 3</div><div class="inventory-crafting-wrap"><div class="inventory-crafting" id="craftingGrid" aria-label="Grade de criação 3 por 3"></div><span class="crafting-arrow">➜</span><button class="crafting-result" id="craftingResultButton" type="button" disabled aria-label="Resultado da criação"><span>SEM<br>RECEITA</span></button></div><p class="crafting-hint" id="craftingHint">Combine materiais na grade 3 × 3 para descobrir receitas.</p><div class="inventory-section-label">MATERIAIS DISPONÍVEIS</div><div class="inventory-grid" id="craftingMaterialsGrid"></div></div></div><aside class="inventory-player"><span class="inventory-player-label">JOGADOR</span><svg class="steve-preview" viewBox="0 0 160 220" role="img" aria-label="Skin clássica do Steve"><g shape-rendering="crispEdges"><polygon points="48,14 62,5 120,5 108,14" fill="#70452e"/><polygon points="108,14 120,5 120,57 108,66" fill="#75452f"/><rect x="48" y="14" width="60" height="52" fill="#bd8058"/><rect x="48" y="14" width="60" height="13" fill="#68432e"/><rect x="48" y="14" width="12" height="19" fill="#68432e"/><rect x="96" y="14" width="12" height="19" fill="#68432e"/><rect x="60" y="34" width="10" height="7" fill="#fff"/><rect x="86" y="34" width="10" height="7" fill="#fff"/><rect x="64" y="36" width="5" height="6" fill="#356b91"/><rect x="90" y="36" width="5" height="6" fill="#356b91"/><rect x="76" y="43" width="8" height="9" fill="#9b6246"/><rect x="69" y="55" width="20" height="5" fill="#603b30"/><polygon points="108,66 120,57 120,132 108,140" fill="#194c78"/><rect x="48" y="66" width="60" height="74" fill="#347db4"/><rect x="48" y="66" width="60" height="9" fill="#245f91"/><polygon points="25,72 35,63 58,63 48,72" fill="#d4976b"/><polygon points="48,72 58,63 58,124 48,133" fill="#945c3e"/><rect x="25" y="72" width="23" height="61" fill="#bd8058"/><rect x="25" y="118" width="23" height="15" fill="#a96c48"/><polygon points="108,72 120,63 143,63 131,72" fill="#d4976b"/><polygon points="131,72 143,63 143,124 131,133" fill="#945c3e"/><rect x="108" y="72" width="23" height="61" fill="#bd8058"/><rect x="108" y="118" width="23" height="15" fill="#a96c48"/><rect x="48" y="140" width="29" height="56" fill="#344c9a"/><rect x="79" y="140" width="29" height="56" fill="#344c9a"/><polygon points="108,140 120,132 120,188 108,196" fill="#27386f"/><rect x="48" y="185" width="29" height="11" fill="#303030"/><rect x="79" y="185" width="29" height="11" fill="#303030"/><polygon points="108,185 120,177 120,188 108,196" fill="#202020"/><rect x="42" y="196" width="39" height="10" fill="#555"/><rect x="75" y="196" width="39" height="10" fill="#555"/></g></svg><span class="inventory-player-label">STEVE</span></aside></div><div class="inventory-footer"><span id="inventoryFooterHint">Clique em um item para colocá-lo na mão.</span><button class="inventory-close" id="inventoryCloseButton" type="button">FECHAR</button></div></section></div>
 <div id="chat" class="hidden">
  <div id="chatLog" aria-live="polite"></div>
  <form id="chatForm" autocomplete="off"><input id="chatInput" maxlength="180" placeholder="Digite um comando... ( /help )" aria-label="Comando"><button type="submit">ENVIAR</button><button id="closeChatButton" type="button" aria-label="Fechar chat">FECHAR</button></form>
@@ -313,11 +316,17 @@ const leavesTexture=pixelTexture(ctx=>{
  ctx.fillStyle='#477f32';ctx.fillRect(0,0,16,16);
  speckle(ctx,['#356b2b','#57963a','#70ad43','#82bd4c','#2f6128'],72);
 });
+const planksTexture=pixelTexture(ctx=>{ctx.fillStyle='#bd8a50';ctx.fillRect(0,0,16,16);for(let y=1;y<16;y+=5){ctx.fillStyle='#8d5d32';ctx.fillRect(0,y,16,1);ctx.fillStyle='#d8aa6c';ctx.fillRect(0,y+1,16,1);}speckle(ctx,['#a87540','#d4a264','#8a592f'],18);});
+const craftingTableTexture=pixelTexture(ctx=>{ctx.fillStyle='#9b6738';ctx.fillRect(0,0,16,16);ctx.fillStyle='#d5a35c';ctx.fillRect(1,1,14,4);ctx.fillStyle='#684426';ctx.fillRect(1,6,14,2);ctx.fillStyle='#b57a3e';ctx.fillRect(2,9,5,6);ctx.fillRect(9,9,5,6);ctx.fillStyle='#e0b16d';ctx.fillRect(3,10,3,3);ctx.fillRect(10,10,3,3);});
+const stoneBricksTexture=pixelTexture(ctx=>{ctx.fillStyle='#777b7d';ctx.fillRect(0,0,16,16);for(const [x,y,w,h] of [[0,0,7,4],[8,0,8,4],[3,5,9,4],[0,10,5,5],[6,10,10,5]]){ctx.fillStyle=['#929799','#686d70','#858a8c','#73787b'][Math.floor((x+y)/3)%4];ctx.fillRect(x,y,w,h);}ctx.fillStyle='#555b5e';ctx.fillRect(0,4,16,1);ctx.fillRect(0,9,16,1);speckle(ctx,['#a3a7a8','#5f6568'],15);});
+const polishedStoneTexture=pixelTexture(ctx=>{ctx.fillStyle='#9a9d9e';ctx.fillRect(0,0,16,16);for(let y=0;y<16;y+=4){ctx.fillStyle='#858a8c';ctx.fillRect(0,y,16,1);ctx.fillStyle='#b0b3b4';ctx.fillRect(0,y+1,16,1);}speckle(ctx,['#777d80','#c0c3c4'],16);});
+const coarseDirtTexture=pixelTexture(ctx=>{ctx.fillStyle='#71502f';ctx.fillRect(0,0,16,16);speckle(ctx,['#543b25','#8b6338','#9a7040','#63472c','#b08048'],70);});
+const crateTexture=pixelTexture(ctx=>{ctx.fillStyle='#a8733e';ctx.fillRect(0,0,16,16);ctx.strokeStyle='#654326';ctx.lineWidth=2;ctx.strokeRect(1,1,14,14);ctx.beginPath();ctx.moveTo(2,2);ctx.lineTo(14,14);ctx.moveTo(14,2);ctx.lineTo(2,14);ctx.stroke();ctx.fillStyle='#d5a267';ctx.fillRect(6,6,4,4);});
 // Reutiliza as mesmas texturas do mundo nos ícones da hotbar.
 const inventoryTextureUrls={};
 function applyInventoryTextures(){
  const icons={
-  grass:grassSide,stone:stoneTexture,dirt:dirtTexture,wood:woodSide,leaves:leavesTexture
+  grass:grassSide,stone:stoneTexture,dirt:dirtTexture,wood:woodSide,leaves:leavesTexture,planks:planksTexture,crafting_table:craftingTableTexture,stone_bricks:stoneBricksTexture,polished_stone:polishedStoneTexture,coarse_dirt:coarseDirtTexture,wood_crate:crateTexture
  };
  // A hotbar é criada dinamicamente; nunca presumir que um ícone já existe.
  for(const swatch of document.querySelectorAll('#hotbar .swatch, #inventoryGrid .swatch, #craftingMaterialsGrid .swatch, #craftingGrid .swatch')){
@@ -354,10 +363,16 @@ const materials = {
   new THREE.MeshLambertMaterial({map:woodEnd}),new THREE.MeshLambertMaterial({map:woodEnd}),
   new THREE.MeshLambertMaterial({map:woodSide}),new THREE.MeshLambertMaterial({map:woodSide})
  ],
- leaves:new THREE.MeshLambertMaterial({map:leavesTexture})
+ leaves:new THREE.MeshLambertMaterial({map:leavesTexture}),
+ planks:new THREE.MeshLambertMaterial({map:planksTexture}),
+ crafting_table:new THREE.MeshLambertMaterial({map:craftingTableTexture}),
+ stone_bricks:new THREE.MeshLambertMaterial({map:stoneBricksTexture}),
+ polished_stone:new THREE.MeshLambertMaterial({map:polishedStoneTexture}),
+ coarse_dirt:new THREE.MeshLambertMaterial({map:coarseDirtTexture}),
+ wood_crate:new THREE.MeshLambertMaterial({map:crateTexture})
 };
-const BLOCK_TYPES=['grass','stone','dirt','wood','leaves'];
-const BLOCK_LABELS={grass:'Grama',stone:'Pedra',dirt:'Terra',wood:'Madeira',leaves:'Folhas'};
+const BLOCK_TYPES=['grass','stone','dirt','wood','leaves','planks','crafting_table','stone_bricks','polished_stone','coarse_dirt','wood_crate'];
+const BLOCK_LABELS={grass:'Grama',stone:'Pedra',dirt:'Terra',wood:'Madeira',leaves:'Folhas',planks:'Tábuas',crafting_table:'Bancada de criação',stone_bricks:'Tijolos de pedra',polished_stone:'Pedra polida',coarse_dirt:'Terra grossa',wood_crate:'Caixote de madeira'};
 const blocks = new Map();
 const chunks = new Map();
 const blockOverrides = new Map();
@@ -610,24 +625,50 @@ function updateInventoryHud(){
  applyInventoryTextures();
 }
 let inventoryTab="inventory";
-const craftingItems=[null,null,null,null];
+const craftingItems=Array(9).fill(null);
+const CRAFTING_RECIPES=[
+ {pattern:[null,null,null,null,"wood",null,null,null,null],output:"planks",count:4,label:"4 tábuas"},
+ {pattern:["planks","planks",null,"planks","planks",null,null,null,null],output:"crafting_table",count:1,label:"1 bancada de criação"},
+ {pattern:["stone","stone",null,"stone","stone",null,null,null,null],output:"stone_bricks",count:4,label:"4 tijolos de pedra"},
+ {pattern:["stone_bricks","stone_bricks",null,"stone_bricks","stone_bricks",null,null,null,null],output:"polished_stone",count:4,label:"4 pedras polidas"},
+ {pattern:["dirt","dirt",null,"dirt","dirt",null,null,null,null],output:"coarse_dirt",count:4,label:"4 terras grossas"},
+ {pattern:["planks","planks","planks",null,null,null,null,null,null],output:"wood_crate",count:2,label:"2 caixotes de madeira"}
+];
+let activeCraftingRecipe=null;
 function setInventoryTab(tab){
  inventoryTab=tab;
  $("inventoryView").hidden=tab!=="inventory";
  $("craftingView").hidden=tab!=="crafting";
  $("inventoryTabButton").classList.toggle("active",tab==="inventory");
  $("craftingTabButton").classList.toggle("active",tab==="crafting");
- $("inventoryFooterHint").textContent=tab==="inventory"?"Clique em um item para colocá-lo na mão.":"Clique nos materiais para adicioná-los à grade 2 × 2.";
+ $("inventoryFooterHint").textContent=tab==="inventory"?"Clique em um item para colocá-lo na mão.":"Clique nos materiais para adicioná-los à grade 3 × 3.";
  renderInventoryGrid();
+}
+function findCraftingRecipe(){
+ return CRAFTING_RECIPES.find(recipe=>recipe.pattern.every((type,index)=>type===craftingItems[index]))||null;
 }
 function renderCraftingSlots(){
  const grid=$("craftingGrid");if(!grid)return;
+ if(!grid.children.length){
+  for(let index=0;index<9;index++){
+   const slot=document.createElement("button");slot.type="button";slot.className="crafting-slot";slot.dataset.craftSlot=String(index);slot.setAttribute("aria-label","Ingrediente "+(index+1));grid.append(slot);
+  }
+ }
  grid.querySelectorAll("[data-craft-slot]").forEach(slot=>{
   const index=Number(slot.dataset.craftSlot),type=craftingItems[index];slot.innerHTML="";
   if(type){const swatch=document.createElement("span");swatch.className="swatch "+type;const count=document.createElement("b");count.className="stack-count";count.textContent="1";slot.append(swatch,count);}
  });
+ activeCraftingRecipe=findCraftingRecipe();
+ const result=$("craftingResultButton");result.innerHTML="";
+ if(activeCraftingRecipe){
+  const swatch=document.createElement("span");swatch.className="swatch "+activeCraftingRecipe.output;swatch.title=BLOCK_LABELS[activeCraftingRecipe.output];
+  const count=document.createElement("b");count.className="stack-count";count.textContent=String(activeCraftingRecipe.count);result.append(swatch,count);result.disabled=false;
+  result.setAttribute("aria-label","Criar "+activeCraftingRecipe.label);
+ }else{
+  const label=document.createElement("span");label.textContent="SEM RECEITA";result.append(label);result.disabled=true;result.setAttribute("aria-label","Nenhuma receita encontrada");
+ }
  const hint=$("craftingHint");
- if(hint)hint.textContent=craftingItems.some(Boolean)?"Materiais posicionados. Ainda não há receitas para estes blocos.":"Selecione materiais abaixo para colocá-los na grade.";
+ if(hint)hint.textContent=activeCraftingRecipe?"Receita encontrada: "+activeCraftingRecipe.label+". Clique no resultado para fabricar.":craftingItems.some(Boolean)?"Combinação sem receita. Remova ou troque os materiais.":"Combine materiais na grade 3 × 3 para descobrir receitas.";
 }
 function renderInventoryGrid(){
  const grid=$(inventoryTab==="crafting"?"craftingMaterialsGrid":"inventoryGrid");if(!grid)return;grid.innerHTML="";
@@ -638,7 +679,8 @@ function renderInventoryGrid(){
   if(type){
    const swatch=document.createElement("span");swatch.className="swatch "+type;swatch.title=BLOCK_LABELS[type];
    const count=document.createElement("b");count.className="stack-count";count.textContent=gameMode==="creative"?"∞":String(inventory[type]||0);
-   slot.append(swatch,count);slot.addEventListener("click",()=>inventoryTab==="crafting"?addCraftingIngredient(type):moveInventoryItemToHotbar(type));
+   slot.append(swatch,count);
+   slot.addEventListener("click",()=>inventoryTab==="crafting"?addCraftingIngredient(type):moveInventoryItemToHotbar(type));
   }else slot.disabled=true;
   grid.append(slot);
  }
@@ -654,6 +696,24 @@ function addCraftingIngredient(type){
 function removeCraftingIngredient(index){
  if(index<0||index>=craftingItems.length||!craftingItems[index])return;
  craftingItems[index]=null;renderInventoryGrid();
+}
+function craftCurrentRecipe(){
+ const recipe=findCraftingRecipe();if(!recipe)return;
+ if(gameMode==="survival"){
+  const required=Object.create(null);
+  for(const type of recipe.pattern)if(type)required[type]=(required[type]||0)+1;
+  for(const [type,amount] of Object.entries(required))if((inventory[type]||0)<amount){notify("Faltam materiais para fabricar.");return;}
+  for(const [type,amount] of Object.entries(required))inventory[type]-=amount;
+  acquireInventoryItem(recipe.output,recipe.count);
+ }else{
+  inventory[recipe.output]=Math.min(64,(inventory[recipe.output]||0)+recipe.count);
+  if(!inventoryOrder.includes(recipe.output))inventoryOrder.push(recipe.output);
+  updateInventoryHud();
+ }
+ craftingItems.fill(null);
+ renderInventoryGrid();
+ saveWorldNow();
+ notify("Fabricado: "+recipe.label);
 }
 function openInventory(){
  if(!started||inventoryOpen||chatOpen||!locked)return;
@@ -795,6 +855,7 @@ $('inventoryCloseButton').addEventListener('click',closeInventory);
 $('inventoryTabButton').addEventListener('click',()=>setInventoryTab("inventory"));
 $('craftingTabButton').addEventListener('click',()=>setInventoryTab("crafting"));
 $('craftingGrid').addEventListener('click',event=>{const slot=event.target.closest("[data-craft-slot]");if(slot)removeCraftingIngredient(Number(slot.dataset.craftSlot));});
+$('craftingResultButton').addEventListener('click',craftCurrentRecipe);
 $('inventoryScreen').addEventListener('click',e=>{if(e.target===$('inventoryScreen'))closeInventory();});
 window.addEventListener('blockcraft:open-worlds',()=>{refreshWorldList().catch(error=>console.error('Falha ao abrir mundos:',error));});
 document.addEventListener('keydown',e=>{
