@@ -598,6 +598,8 @@ function removeDroppedItem(item){
 function clearDroppedItems(){
  for(const item of droppedItems)scene.remove(item.mesh);
  droppedItems.length=0;
+ for(const arrow of arrowProjectiles){scene.remove(arrow.mesh);arrow.mesh.traverse(child=>{child.geometry?.dispose();if(child.material)child.material.dispose();});}
+ arrowProjectiles.length=0;
 }
 function spawnDroppedItem(type,x,y,z,velocity={}){
  if(!BLOCK_TYPES.includes(type))return null;
@@ -1404,6 +1406,7 @@ document.addEventListener('mousemove',e=>{
 });
 document.addEventListener('keydown',e=>{
  const k=e.key.toLowerCase();
+ if(furnaceOpen&&k==='escape'){e.preventDefault();e.stopPropagation();closeFurnace();return;}
  if(inventoryOpen){if(k==='e'||k==='escape'){e.preventDefault();e.stopPropagation();closeInventory();}return;}
  if(chatOpen)return;
  if(k==='e'&&locked&&started){e.preventDefault();openInventory();return;}
