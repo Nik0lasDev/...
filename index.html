@@ -1640,7 +1640,7 @@ function smeltInFurnace(input,output){
  updateInventoryHud();renderFurnaceChoices();saveWorldNow();
 }
 function updateFurnace(dt){
- if(furnaceProcess.remaining<=0)return;
+ if(!started||dead||(!locked&&!inventoryOpen&&!furnaceOpen)||furnaceProcess.remaining<=0)return;
  furnaceProcess.remaining=Math.max(0,furnaceProcess.remaining-dt);
  updateFurnaceProgress();
  if(furnaceProcess.remaining===0){
