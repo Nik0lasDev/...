@@ -1041,7 +1041,6 @@ const center=new THREE.Vector2(0,0);
 let locked=false,started=false,selected='grass',last=performance.now(),toastTimer=0;
 let chatOpen=false,inventoryOpen=false,speedMultiplier=1,jumpMultiplier=1;
 let gameMode="creative",inventory=Object.fromEntries(BLOCK_TYPES.map(type=>[type,0])),inventoryOrder=[...BLOCK_TYPES];
-const equippedArmor={helmet:null,chestplate:null,leggings:null,boots:null};
 const toolDurability={};
 const TOOL_MAX_DURABILITY={wooden_pickaxe:59,wooden_axe:59,wooden_shovel:59,wooden_sword:59,wooden_hoe:59,stone_pickaxe:131,stone_axe:131,stone_shovel:131,stone_sword:131,stone_hoe:131,iron_pickaxe:250,iron_axe:250,iron_shovel:250,iron_sword:250,iron_hoe:250,gold_pickaxe:32,gold_axe:32,gold_shovel:32,gold_sword:32,gold_hoe:32,diamond_pickaxe:1561,diamond_axe:1561,diamond_shovel:1561,diamond_sword:1561,diamond_hoe:1561};
 let hotbarSlots=Array(9).fill(null),selectedHotbarIndex=0;
