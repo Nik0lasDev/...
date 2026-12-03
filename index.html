@@ -256,6 +256,10 @@ import * as THREE from 'three';
 
 // Estado de morte inicializado antes de qualquer callback ou rotina de inicialização.
 let dead=false;
+// Seed e preset disponíveis antes de qualquer cálculo ou geração de terreno.
+let worldSeed='BLOCKCRAFT';
+let worldSeedHash=0;
+let worldPreset='classic';
 // Seed e preset do mundo são estado global básico e devem existir antes de qualquer rotina de terreno.
 const blocks = new Map();
 const chunks = new Map();
@@ -688,9 +692,6 @@ let chatOpen=false,inventoryOpen=false,speedMultiplier=1,jumpMultiplier=1;
 let gameMode="creative",inventory=Object.fromEntries(BLOCK_TYPES.map(type=>[type,0])),inventoryOrder=[...BLOCK_TYPES];
 let hotbarSlots=Array(9).fill(null),selectedHotbarIndex=0;
 let health=20,hunger=20,hungerClock=0,regenClock=0,starveClock=0,fallStartY=null,flying=false;
-let worldSeed='BLOCKCRAFT';
-let worldSeedHash=0;
-let worldPreset='classic';
 const keys=new Set();
 
 for(const type of ITEM_TYPES)materials[type]=new THREE.MeshLambertMaterial({map:itemTextures[type],transparent:true,alphaTest:.08});
