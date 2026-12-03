@@ -258,6 +258,57 @@ import * as THREE from 'three';
 // posterior no renderer não deixe a tela inicial sem resposta.
 const $=id=>document.getElementById(id);
 
+// Registra os controles do menu antes de iniciar Three.js/WebGL. Os callbacks
+// só serão executados após a avaliação do módulo, quando o estado já existe.
+window.addEventListener('blockcraft:open-worlds',()=>{refreshWorldList().catch(error=>console.error('Falha ao abrir mundos:',error));});
+$('fovSetting').addEventListener('input',e=>updateSetting('fov',Number(e.target.value)));
+$('sensitivitySetting').addEventListener('input',e=>updateSetting('sensitivity',Number(e.target.value)));
+$('distanceSetting').addEventListener('input',e=>updateSetting('distance',Number(e.target.value)));
+$('qualitySetting').addEventListener('input',e=>updateSetting('quality',Number(e.target.value)));
+$('invertMouseSetting').addEventListener('change',e=>updateSetting('invertMouse',e.target.checked));
+$('coordinatesSetting').addEventListener('change',e=>updateSetting('coordinates',e.target.checked));
+$('resetOptionsButton').addEventListener('click',()=>{gameSettings={...DEFAULT_SETTINGS};applySettings();$('optionsStatus').textContent='Configurações padrão restauradas.';});
+$('optionsBackButton').addEventListener('click',()=>showScreen('startScreen'));
+$('createWorldButton').addEventListener('click',()=>{$('newWorldName').value='Meu mundo';$('newWorldSeed').value=Math.random().toString(36).slice(2,10).toUpperCase();showScreen('createWorldScreen');});
+$('createWorldForm').addEventListener('submit',async e=>{e.preventDefault();lock();const name=$('newWorldName').value.trim(),seed=$('newWorldSeed').value.trim()||'BLOCKCRAFT',preset='classic',mode=$('newWorldMode').value;if(!name){$('newWorldName').focus();return;}try{await createSavedWorld(name,seed,preset,mode);}catch(error){console.error(error);showScreen('createWorldScreen');alert('Não foi possível criar o mundo. Verifique se o armazenamento do navegador está disponível.');}});
+$('createWorldBackButton').addEventListener('click',()=>showScreen('worldSelectScreen'));
+$('worldSelectBackButton').addEventListener('click',()=>showScreen('startScreen'));
+$('playWorldButton').addEventListener('click',()=>{if(selectedWorldId){lock();loadSavedWorld(selectedWorldId);}});
+$('renameWorldButton').addEventListener('click',async()=>{if(!selectedWorldId)return;const worlds=await getSavedWorlds(),world=worlds.find(w=>w.id===selectedWorldId);if(!world)return;const name=prompt('Novo nome do mundo:',world.name||'Meu mundo');if(name===null)return;world.name=name.trim().slice(0,32)||world.name;await withWorldStore('readwrite',store=>store.put(world));await refreshWorldList();});
+$('deleteWorldButton').addEventListener('click',async()=>{if(!selectedWorldId)return;const worlds=await getSavedWorlds(),world=worlds.find(w=>w.id===selectedWorldId);if(!world||!confirm('Excluir permanentemente o mundo “'+world.name+'”?'))return;await withWorldStore('readwrite',store=>store.delete(selectedWorldId));selectedWorldId=null;await refreshWorldList();});
+$('resumeButton').addEventListener('click',()=>{ $('resumeButton').textContent='CONTINUAR';lock();});
+$('respawnButton').addEventListener('click',async()=>{if(!dead)return;dead=false;health=20;hunger=Math.max(6,hunger);player.x=0;player.z=0;updateChunkWindow(true);player.y=findSpawnHeight(0,0);player.vy=0;player.grounded=true;player.yaw=0;player.pitch=0;fallStartY=null;flying=false;camera.position.set(player.x,player.y+eyeHeight,player.z);camera.rotation.set(0,0,0,'YXZ');updateSurvivalHud();await saveWorldNow();showScreen('pauseScreen');lock();});
+$('deathTitleButton').addEventListener('click',async()=>{if(!dead)return;await saveWorldNow();dead=false;started=false;keys.clear();chatOpen=false;inventoryOpen=false;document.exitPointerLock?.();showScreen('startScreen');await refreshWorldList();});
+$('saveAndMenuButton').addEventListener('click',async()=>{await saveWorldNow(true);dead=false;started=false;chatOpen=false;document.exitPointerLock?.();showScreen('startScreen');await refreshWorldList();});
+$('deleteCurrentWorldButton').addEventListener('click',async()=>{
+ if(!currentWorldId)return;
+ const worldId=currentWorldId,worldName=currentWorldName||'este mundo';
+ dead=false;
+ if(!confirm('Apagar permanentemente “'+worldName+'”? Todo o progresso e as construções deste mundo serão perdidos. Esta ação não pode ser desfeita.'))return;
+ const button=$('deleteCurrentWorldButton');
+ button.disabled=true;
+ started=false;
+ chatOpen=false;
+ keys.clear();
+ try{
+  await saveInProgress.catch(()=>{});
+  await withWorldStore('readwrite',store=>store.delete(worldId));
+  currentWorldId=null;
+  currentWorldName='';
+  selectedWorldId=null;
+  flying=false;
+  document.exitPointerLock?.();
+  showScreen('worldSelectScreen');
+  await refreshWorldList();
+ }catch(error){
+  console.error('Falha ao apagar mundo:',error);
+  started=true;
+  $('saveStatus').textContent='Não foi possível apagar o mundo. Tente novamente.';
+ }finally{
+  button.disabled=false;
+ }
+});
+
 // Limite global do mundo, declarado antes da criação da barreira visual.
 const WORLD_LIMIT=10000;
 
@@ -1439,62 +1490,14 @@ $('craftingGrid').addEventListener('drop',event=>{
 });
 $('craftingResultButton').addEventListener('click',craftCurrentRecipe);
 $('inventoryScreen').addEventListener('click',e=>{if(e.target===$('inventoryScreen'))closeInventory();});
-window.addEventListener('blockcraft:open-worlds',()=>{refreshWorldList().catch(error=>console.error('Falha ao abrir mundos:',error));});
 document.addEventListener('keydown',e=>{
  if(chatOpen&&e.key==='Escape'){
   e.preventDefault();e.stopImmediatePropagation();closeChat();
  }
 },true);
 
-$('fovSetting').addEventListener('input',e=>updateSetting('fov',Number(e.target.value)));
-$('sensitivitySetting').addEventListener('input',e=>updateSetting('sensitivity',Number(e.target.value)));
-$('distanceSetting').addEventListener('input',e=>updateSetting('distance',Number(e.target.value)));
-$('qualitySetting').addEventListener('input',e=>updateSetting('quality',Number(e.target.value)));
-$('invertMouseSetting').addEventListener('change',e=>updateSetting('invertMouse',e.target.checked));
-$('coordinatesSetting').addEventListener('change',e=>updateSetting('coordinates',e.target.checked));
-$('resetOptionsButton').addEventListener('click',()=>{gameSettings={...DEFAULT_SETTINGS};applySettings();$('optionsStatus').textContent='Configurações padrão restauradas.';});
 applySettings();
 
-$('optionsBackButton').addEventListener('click',()=>showScreen('startScreen'));
-$('createWorldButton').addEventListener('click',()=>{$('newWorldName').value='Meu mundo';$('newWorldSeed').value=Math.random().toString(36).slice(2,10).toUpperCase();showScreen('createWorldScreen');});
-$('createWorldForm').addEventListener('submit',async e=>{e.preventDefault();lock();const name=$('newWorldName').value.trim(),seed=$('newWorldSeed').value.trim()||'BLOCKCRAFT',preset='classic',mode=$('newWorldMode').value;if(!name){$('newWorldName').focus();return;}try{await createSavedWorld(name,seed,preset,mode);}catch(error){console.error(error);showScreen('createWorldScreen');alert('Não foi possível criar o mundo. Verifique se o armazenamento do navegador está disponível.');}});
-$('createWorldBackButton').addEventListener('click',()=>showScreen('worldSelectScreen'));
-$('worldSelectBackButton').addEventListener('click',()=>showScreen('startScreen'));
-$('playWorldButton').addEventListener('click',()=>{if(selectedWorldId){lock();loadSavedWorld(selectedWorldId);}});
-$('renameWorldButton').addEventListener('click',async()=>{if(!selectedWorldId)return;const worlds=await getSavedWorlds(),world=worlds.find(w=>w.id===selectedWorldId);if(!world)return;const name=prompt('Novo nome do mundo:',world.name||'Meu mundo');if(name===null)return;world.name=name.trim().slice(0,32)||world.name;await withWorldStore('readwrite',store=>store.put(world));await refreshWorldList();});
-$('deleteWorldButton').addEventListener('click',async()=>{if(!selectedWorldId)return;const worlds=await getSavedWorlds(),world=worlds.find(w=>w.id===selectedWorldId);if(!world||!confirm('Excluir permanentemente o mundo “'+world.name+'”?'))return;await withWorldStore('readwrite',store=>store.delete(selectedWorldId));selectedWorldId=null;await refreshWorldList();});
-$('resumeButton').addEventListener('click',()=>{ $('resumeButton').textContent='CONTINUAR';lock();});
-$('respawnButton').addEventListener('click',async()=>{if(!dead)return;dead=false;health=20;hunger=Math.max(6,hunger);player.x=0;player.z=0;updateChunkWindow(true);player.y=findSpawnHeight(0,0);player.vy=0;player.grounded=true;player.yaw=0;player.pitch=0;fallStartY=null;flying=false;camera.position.set(player.x,player.y+eyeHeight,player.z);camera.rotation.set(0,0,0,'YXZ');updateSurvivalHud();await saveWorldNow();showScreen('pauseScreen');lock();});
-$('deathTitleButton').addEventListener('click',async()=>{if(!dead)return;await saveWorldNow();dead=false;started=false;keys.clear();chatOpen=false;inventoryOpen=false;document.exitPointerLock?.();showScreen('startScreen');await refreshWorldList();});
-$('saveAndMenuButton').addEventListener('click',async()=>{await saveWorldNow(true);dead=false;started=false;chatOpen=false;document.exitPointerLock?.();showScreen('startScreen');await refreshWorldList();});
-$('deleteCurrentWorldButton').addEventListener('click',async()=>{
- if(!currentWorldId)return;
- const worldId=currentWorldId,worldName=currentWorldName||'este mundo';
- dead=false;
- if(!confirm('Apagar permanentemente “'+worldName+'”? Todo o progresso e as construções deste mundo serão perdidos. Esta ação não pode ser desfeita.'))return;
- const button=$('deleteCurrentWorldButton');
- button.disabled=true;
- started=false;
- chatOpen=false;
- keys.clear();
- try{
-  await saveInProgress.catch(()=>{});
-  await withWorldStore('readwrite',store=>store.delete(worldId));
-  currentWorldId=null;
-  currentWorldName='';
-  selectedWorldId=null;
-  flying=false;
-  document.exitPointerLock?.();
-  showScreen('worldSelectScreen');
-  await refreshWorldList();
- }catch(error){
-  console.error('Falha ao apagar mundo:',error);
-  started=true;
-  $('saveStatus').textContent='Não foi possível apagar o mundo. Tente novamente.';
- }finally{
-  button.disabled=false;
- }
-});
 document.addEventListener('pointerlockchange',()=>{
  locked=document.pointerLockElement===renderer.domElement;
  if(!locked)resetMining();
