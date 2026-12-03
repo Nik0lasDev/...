@@ -259,6 +259,9 @@ let dead=false;
 const blocks = new Map();
 const chunks = new Map();
 const blockOverrides = new Map();
+// Coleções de itens e projéteis existem desde o início do módulo, antes de qualquer rotina de mundo.
+const droppedItems=[];
+const arrowProjectiles=[];
 let currentWorldId=null,currentWorldName='',selectedWorldId=null,saveInProgress=Promise.resolve();
 const equippedArmor={helmet:null,chestplate:null,leggings:null,boots:null};
 const toolDurability={};
@@ -776,8 +779,6 @@ function updateMobs(dt){
  }
 }
 
-const droppedItems=[];
-const arrowProjectiles=[];
 const droppedItemGeometry=new THREE.BoxGeometry(.32,.32,.32);
 function removeDroppedItem(item){
  scene.remove(item.mesh);
