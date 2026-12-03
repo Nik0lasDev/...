@@ -260,6 +260,13 @@ let dead=false;
 let worldSeed='BLOCKCRAFT';
 let worldSeedHash=0;
 let worldPreset='classic';
+// Configuração de geração declarada antes de qualquer rotina que consulta presets.
+const WORLD_PRESETS={
+ classic:{label:'Clássico',broad:4.2,medium:2.4,detail:1.2,base:6,min:2,max:12},
+ plains:{label:'Planícies',broad:1.7,medium:1.0,detail:.55,base:5,min:2,max:9},
+ mountains:{label:'Montanhas',broad:7.2,medium:4.1,detail:2.0,base:8,min:2,max:22},
+ valleys:{label:'Vales',broad:5.8,medium:1.5,detail:.65,base:6,min:2,max:16}
+};
 // Seed e preset do mundo são estado global básico e devem existir antes de qualquer rotina de terreno.
 const blocks = new Map();
 const chunks = new Map();
@@ -834,12 +841,6 @@ const chunkKey=(x,z)=>x+','+z;
 const chunkCoord=value=>Math.floor(value/CHUNK_SIZE);
 
 
-const WORLD_PRESETS={
- classic:{label:'Clássico',broad:4.2,medium:2.4,detail:1.2,base:6,min:2,max:12},
- plains:{label:'Planícies',broad:1.7,medium:1.0,detail:.55,base:5,min:2,max:9},
- mountains:{label:'Montanhas',broad:7.2,medium:4.1,detail:2.0,base:8,min:2,max:22},
- valleys:{label:'Vales',broad:5.8,medium:1.5,detail:.65,base:6,min:2,max:16}
-};
 function seedToNumber(seed){
  let hash=2166136261;
  for(let i=0;i<seed.length;i++){hash^=seed.charCodeAt(i);hash=Math.imul(hash,16777619);}
