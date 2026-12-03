@@ -259,6 +259,9 @@ let dead=false;
 const equippedArmor={helmet:null,chestplate:null,leggings:null,boots:null};
 const toolDurability={};
 const TOOL_MAX_DURABILITY={wooden_pickaxe:59,wooden_axe:59,wooden_shovel:59,wooden_sword:59,wooden_hoe:59,stone_pickaxe:131,stone_axe:131,stone_shovel:131,stone_sword:131,stone_hoe:131,iron_pickaxe:250,iron_axe:250,iron_shovel:250,iron_sword:250,iron_hoe:250,gold_pickaxe:32,gold_axe:32,gold_shovel:32,gold_sword:32,gold_hoe:32,diamond_pickaxe:1561,diamond_axe:1561,diamond_shovel:1561,diamond_sword:1561,diamond_hoe:1561};
+const furnaceProcess={input:null,output:null,remaining:0,total:0,count:0};
+let furnaceFuelRemaining=0;
+let furnaceOpen=false;
 
 // Conecta os controles do menu antes da inicialização 3D para que uma falha
 // posterior no renderer não deixe a tela inicial sem resposta.
@@ -680,9 +683,6 @@ let currentWorldId=null,currentWorldName='',selectedWorldId=null,saveInProgress=
 let worldSeed='BLOCKCRAFT';
 let worldSeedHash=0;
 let worldPreset='classic';
-const furnaceProcess={input:null,output:null,remaining:0,total:0,count:0};
-let furnaceFuelRemaining=0;
-let furnaceOpen=false;
 const keys=new Set();
 
 for(const type of ITEM_TYPES)materials[type]=new THREE.MeshLambertMaterial({map:itemTextures[type],transparent:true,alphaTest:.08});
