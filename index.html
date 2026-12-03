@@ -930,7 +930,7 @@ function renderCraftingSlots(){
   const label=document.createElement("span");label.textContent="SEM RECEITA";result.append(label);result.disabled=true;result.setAttribute("aria-label","Nenhuma receita encontrada");
  }
  const hint=$("craftingHint");
- if(hint)hint.textContent=activeCraftingRecipe?"Receita encontrada: "+activeCraftingRecipe.label+". Clique no resultado para fabricar.":craftingItems.some(Boolean)?"Posição incorreta. Organize os materiais conforme a receita.":"Coloque os materiais na posição correta da grade "+craftingGridSize+" × "+craftingGridSize+".";
+ if(hint)hint.textContent=activeCraftingRecipe?"Receita encontrada: "+activeCraftingRecipe.label+". Clique no resultado para fabricar.":"Clique esquerdo pega/coloca a pilha inteira; clique direito pega metade ou coloca 1 item.";
 }
 function renderInventoryGrid(){
  const grid=$(inventoryTab==="crafting"?"craftingMaterialsGrid":"inventoryGrid");if(!grid)return;grid.innerHTML="";
@@ -943,10 +943,10 @@ function renderInventoryGrid(){
    const count=document.createElement("b");count.className="stack-count";count.textContent=gameMode==="creative"?"∞":String(inventory[type]||0);
    slot.append(swatch,count);
    if(inventoryTab==="crafting"){
-    slot.draggable=true;slot.title="Clique para selecionar ou arraste para a grade de criação";
+    slot.draggable=true;slot.title="Clique esquerdo: pegar pilha inteira · clique direito: pegar metade";
     slot.addEventListener("pointerdown",event=>{if(event.button!==0&&event.button!==2)return;event.preventDefault();handleCraftingMaterialPointer(type,event.button);});
     slot.addEventListener("dragstart",event=>{
-     if(gameMode==="survival"&&(inventory[type]||0)<=craftingItems.filter(item=>item===type).length){event.preventDefault();return;}
+     if(gameMode==="survival"&&(inventory[type]||0)<=0){event.preventDefault();return;}
      event.dataTransfer.effectAllowed="copy";event.dataTransfer.setData("text/plain",type);
     });
    }else{slot.draggable=true;slot.title="Arraste para um espaço da hotbar";slot.addEventListener("dragstart",event=>{event.dataTransfer.effectAllowed="copy";event.dataTransfer.setData("text/plain",type);});}
@@ -969,7 +969,7 @@ function craftingReservedCount(type){
 }
 function handleCraftingMaterialPointer(type,button){
  if(!BLOCK_TYPES.includes(type))return;
- const available=gameMode==="creative"?64:Math.max(0,(inventory[type]||0)-craftingReservedCount(type));
+ const available=gameMode==="creative"?64:Math.max(0,inventory[type]||0);
  if(!craftingCursor){
   if(!available)return;
   const amount=button===2?Math.ceil(available/2):available;
@@ -1027,7 +1027,7 @@ function placeCraftingIngredient(index,type,count=1){
  if(!BLOCK_TYPES.includes(type)||!craftingSlotIndices().includes(index))return;
  const existing=craftingItems[index],amount=craftingSlotCounts[index]||0;
  if(existing&&existing!==type)return;
- const available=gameMode==="creative"?count:Math.min(count,Math.max(0,(inventory[type]||0)-craftingReservedCount(type)));
+ const available=gameMode==="creative"?count:Math.min(count,Math.max(0,inventory[type]||0));
  if(available<=0)return;
  if(gameMode==="survival")inventory[type]-=available;
  craftingItems[index]=type;craftingSlotCounts[index]=Math.min(64,amount+available);
