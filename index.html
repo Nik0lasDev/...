@@ -176,7 +176,7 @@ body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:bloc
 <div class="world-status" id="skinStatus" aria-live="polite">As alterações são salvas automaticamente.</div>
 </section></div>
 <div class="screen hidden" id="worldSelectScreen"><section class="world-panel"><h2>Selecionar mundo</h2><p class="sub">Escolha um mundo salvo para continuar ou crie um novo.</p><div class="world-list" id="worldList"></div><div class="world-actions"><button class="menu-button primary" id="playWorldButton">JOGAR MUNDO SELECIONADO</button><button class="menu-button" id="createWorldButton">CRIAR NOVO MUNDO</button><button class="menu-button" id="renameWorldButton">RENOMEAR</button><button class="menu-button" id="deleteWorldButton">EXCLUIR</button><button class="menu-button wide" id="worldSelectBackButton">VOLTAR</button></div><div class="world-status" id="worldSelectStatus" aria-live="polite"></div></section></div>
-<div class="screen hidden" id="createWorldScreen"><section class="world-panel"><h2>Criar novo mundo</h2><p class="sub">Defina o nome, a seed e o modo de jogo.</p><form class="world-form" id="createWorldForm"><label>Nome do mundo<input id="newWorldName" maxlength="32" value="Meu mundo" required></label><label>Seed<input id="newWorldSeed" maxlength="32" value="BLOCKCRAFT" autocomplete="off"></label><label>Modo de jogo<select id="newWorldMode"><option value="survival" selected>Sobrevivência</option><option value="creative">Criativo</option></select></label><div class="world-actions"><button class="menu-button primary" type="submit">CRIAR E JOGAR</button><button class="menu-button" type="button" id="createWorldBackButton">VOLTAR</button></div></form></section></div>
+<div class="screen hidden" id="createWorldScreen"><section class="world-panel"><h2>Criar novo mundo</h2><p class="sub">Defina o nome, a seed e o modo de jogo.</p><form class="world-form" id="createWorldForm"><label>Nome do mundo<input id="newWorldName" maxlength="32" value="Meu mundo" required></label><label>Seed<input id="newWorldSeed" maxlength="32" value="BLOCKCRAFT" autocomplete="off"></label><label>Modo de jogo<select id="newWorldMode"><option value="survival" selected>Sobrevivência</option><option value="creative">Criativo</option></select></label><div class="world-actions"><button class="menu-button primary" type="submit">CRIAR E JOGAR</button><button class="menu-button" type="button" id="createWorldBackButton">VOLTAR</button></div><div class="world-status" id="createWorldStatus" aria-live="polite"></div></form></section></div>
 <div class="screen hidden" id="deathScreen" role="dialog" aria-modal="true" aria-labelledby="deathTitle"><div class="panel"><h2 id="deathTitle">VOCÊ MORREU!</h2><p>Você perdeu esta vida.</p><button type="button" class="start" id="respawnButton">RENASCER</button><button type="button" class="menu-button" id="deathTitleButton">TELA DE TÍTULO</button></div></div>
 <div class="screen hidden" id="pauseScreen">
  <div class="panel"><h2>JOGO PAUSADO</h2><p>O mundo está esperando.</p><button type="button" class="start" id="resumeButton">CONTINUAR</button><button type="button" class="menu-button" id="saveAndMenuButton">SALVAR E SAIR PARA O MENU</button><button type="button" class="menu-button danger-button" id="deleteCurrentWorldButton">APAGAR ESTE MUNDO</button><p class="hint" id="saveStatus">Salvamento automático ativado</p><p class="hint">Pressione ESC para voltar ao jogo</p></div>
@@ -270,7 +270,27 @@ $('coordinatesSetting').addEventListener('change',e=>updateSetting('coordinates'
 $('resetOptionsButton').addEventListener('click',()=>{gameSettings={...DEFAULT_SETTINGS};applySettings();$('optionsStatus').textContent='Configurações padrão restauradas.';});
 $('optionsBackButton').addEventListener('click',()=>showScreen('startScreen'));
 $('createWorldButton').addEventListener('click',()=>{$('newWorldName').value='Meu mundo';$('newWorldSeed').value=Math.random().toString(36).slice(2,10).toUpperCase();showScreen('createWorldScreen');});
-$('createWorldForm').addEventListener('submit',async e=>{e.preventDefault();lock();const name=$('newWorldName').value.trim(),seed=$('newWorldSeed').value.trim()||'BLOCKCRAFT',preset='classic',mode=$('newWorldMode').value;if(!name){$('newWorldName').focus();return;}try{await createSavedWorld(name,seed,preset,mode);}catch(error){console.error(error);showScreen('createWorldScreen');alert('Não foi possível criar o mundo. Verifique se o armazenamento do navegador está disponível.');}});
+$('createWorldForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const form=e.currentTarget,submitButton=form.querySelector('button[type="submit"]');
+ const name=$('newWorldName').value.trim(),seed=$('newWorldSeed').value.trim()||'BLOCKCRAFT',mode=$('newWorldMode').value;
+ if(!name){$('newWorldName').focus();return;}
+ if(submitButton){submitButton.disabled=true;submitButton.textContent='CRIANDO MUNDO...';}
+ try{
+  // Pointer Lock pode ser recusado pelo navegador; isso não deve cancelar a criação.
+  try{const request=renderer.domElement.requestPointerLock?.();if(request?.catch)request.catch(error=>console.warn('Captura do mouse recusada:',error));}
+  catch(error){console.warn('Captura do mouse indisponível:',error);}
+  await createSavedWorld(name,seed,'classic',mode);
+ }catch(error){
+  console.error('Falha ao criar mundo:',error);
+  showScreen('createWorldScreen');
+  const status=$('createWorldStatus');
+  if(status)status.textContent='Falha ao criar o mundo: '+(error?.message||'erro desconhecido')+'. Seus mundos salvos foram preservados.';
+  else alert('Não foi possível criar o mundo. Consulte o console para ver o erro.');
+ }finally{
+  if(submitButton){submitButton.disabled=false;submitButton.textContent='CRIAR E JOGAR';}
+ }
+});
 $('createWorldBackButton').addEventListener('click',()=>showScreen('worldSelectScreen'));
 $('worldSelectBackButton').addEventListener('click',()=>showScreen('startScreen'));
 $('playWorldButton').addEventListener('click',()=>{if(selectedWorldId){lock();loadSavedWorld(selectedWorldId);}});
