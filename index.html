@@ -1062,8 +1062,7 @@ async function generateWorldForCreation(seed,preset,onProgress=()=>{}){
 }
 
 const eyeHeight=1.62, radius=.29;
-generateWorld();
-camera.position.set(player.x,player.y+eyeHeight,player.z);
+// A geração inicial será executada no final do módulo, após todas as declarações.
 const raycaster=new THREE.Raycaster();raycaster.far=6;
 const center=new THREE.Vector2(0,0);
 const SAVE_DB='blockcraft-worlds',SAVE_STORE='worlds',SAVE_VERSION=1;
@@ -1898,6 +1897,9 @@ function animate(now){
  firstPersonItem.position.y=-.38-swing*.09;
  renderer.render(scene,camera);
 }
+// Inicialização adiada: todas as constantes, estados e funções já foram declarados.
+generateWorld();
+camera.position.set(player.x,player.y+eyeHeight,player.z);
 requestAnimationFrame(animate);
 addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
