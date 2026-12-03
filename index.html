@@ -969,7 +969,7 @@ function craftingSlotIndices(){return craftingGridSize===2?[0,1,3,4]:[0,1,2,3,4,
 function findCraftingRecipe(){
  const placedItems=craftingSlotIndices().map(index=>craftingItems[index]).filter(Boolean);
  if(placedItems.length===1&&placedItems[0]==="wood")return {size:craftingGridSize,output:"planks",count:4,label:"4 tábuas"};
- const symbols={W:"wood",P:"planks",S:"stone",B:"stone_bricks",D:"dirt",T:"stick",I:"iron_ingot",G:"gold_ingot",M:"diamond",F:"flint",E:"feather",L:"string"};
+ const symbols={W:"wood",P:"planks",S:"stone",B:"stone_bricks",D:"dirt",T:"stick",I:"iron_ingot",G:"gold_ingot",M:"diamond",F:"flint",E:"feather",L:"string",C:"cobblestone",H:"wheat"};
  return CRAFTING_RECIPES.find(recipe=>{
   if(recipe.size!==craftingGridSize)return false;
   for(let y=0;y<craftingGridSize;y++)for(let x=0;x<craftingGridSize;x++){
@@ -1573,6 +1573,27 @@ function resetMining(){
  miningPointerHeld=false;miningBlockKey=null;miningElapsed=0;miningCrackStage=0;
  crackOverlay.visible=false;
 }
+let furnaceOpen=false;
+function ensureFurnaceUI(){
+ if($('furnaceOverlay'))return;
+ const style=document.createElement('style');style.textContent='#furnaceOverlay{position:fixed;inset:0;z-index:1500;display:grid;place-items:center;background:#0009;font-family:Arial,sans-serif}#furnacePanel{width:min(420px,92vw);padding:22px;background:#c6c6c6;border:4px solid #555;box-shadow:inset 3px 3px #fff,inset -3px -3px #777;color:#222}#furnacePanel h2{font-size:18px;margin:0 0 16px}#furnacePanel .furnace-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}#furnacePanel button{font-weight:bold;padding:9px;border:2px solid #555;background:#aaa;cursor:pointer}#furnacePanel button:disabled{opacity:.45;cursor:not-allowed}#furnacePanel .furnace-status{min-height:36px;font-size:13px}';document.head.append(style);
+ const overlay=document.createElement('div');overlay.id='furnaceOverlay';overlay.className='hidden';overlay.innerHTML='<section id="furnacePanel"><h2>FORNALHA</h2><p>Combustível: carvão (1 unidade funde até 8 minérios)</p><div id="furnaceChoices" class="furnace-row"></div><p id="furnaceStatus" class="furnace-status">Escolha um minério para fundir.</p><button id="furnaceClose" type="button">FECHAR</button></section>';document.body.append(overlay);
+ $('furnaceClose').addEventListener('click',closeFurnace);overlay.addEventListener('click',event=>{if(event.target===overlay)closeFurnace();});
+}
+function openFurnace(){if(!locked||furnaceOpen)return;ensureFurnaceUI();furnaceOpen=true;keys.clear();resetMining();document.exitPointerLock?.();$('furnaceOverlay').classList.remove('hidden');renderFurnaceChoices();}
+function closeFurnace(){if(!furnaceOpen)return;furnaceOpen=false;$('furnaceOverlay').classList.add('hidden');if(started&&!dead)lock();}
+function renderFurnaceChoices(){
+ const root=$('furnaceChoices');root.innerHTML='';
+ for(const [input,output] of [['raw_iron','iron_ingot'],['raw_gold','gold_ingot']]){
+  const count=inventory[input]||0,button=document.createElement('button');button.type='button';button.textContent=BLOCK_LABELS[input]+' → '+BLOCK_LABELS[output]+' ('+Math.min(8,count)+')';button.disabled=gameMode==='survival'&&(count<1||(inventory.coal||0)<1);button.addEventListener('click',()=>smeltInFurnace(input,output));root.append(button);
+ }
+ $('furnaceStatus').textContent='Carvão disponível: '+(gameMode==='creative'?'∞':inventory.coal||0)+' · Minérios: ferro '+(inventory.raw_iron||0)+', ouro '+(inventory.raw_gold||0);
+}
+function smeltInFurnace(input,output){
+ if(gameMode==='survival'){const amount=Math.min(8,inventory[input]||0);if(amount<1||inventory.coal<1){$('furnaceStatus').textContent='Você precisa de minério e carvão.';return;}inventory[input]-=amount;inventory.coal--;acquireInventoryItem(output,amount);}
+ else acquireInventoryItem(output,8);
+ updateInventoryHud();saveWorldNow();renderFurnaceChoices();$('furnaceStatus').textContent='Fundição concluída: '+BLOCK_LABELS[output]+'.';
+}
 function interact(e){
  if(!locked)return;
  if(e.button===0){
@@ -1581,10 +1602,12 @@ function interact(e){
   e.preventDefault();return;
  }
  if(e.button!==2)return;
- if(!PLACEABLE_BLOCK_TYPES.includes(selected))return;
  const target=getTarget();if(!target)return;
  const b=target.block,n=target.normal;
  if(b.type==="crafting_table"){e.preventDefault();openInventory(true);return;}
+ if(b.type==="furnace"){e.preventDefault();openFurnace();return;}
+ if(selected==='apple'||selected==='bread'){if(gameMode==='survival'&&hunger<20&&(inventory[selected]||0)>0){hunger=Math.min(20,hunger+(selected==='apple'?4:5));inventory[selected]--;updateSurvivalHud();updateInventoryHud();saveWorldNow();}return;}
+ if(!PLACEABLE_BLOCK_TYPES.includes(selected))return;
  const x=b.x+Math.round(n.x),y=b.y+Math.round(n.y),z=b.z+Math.round(n.z);
  if(blocks.has(key(x,y,z)))return;
  if(gameMode==='survival'&&(inventory[selected]||0)<=0){notify('Você não tem '+BLOCK_LABELS[selected]+' no inventário.');return;}
@@ -1592,6 +1615,7 @@ function interact(e){
  putBlock(x,y,z,selected);
  if(gameMode==='survival'){inventory[selected]--;updateInventoryHud();}
 }
+function damageHeldTool(){if(gameMode!=='survival'||!TOOL_MAX_DURABILITY[selected])return;const remaining=(Number.isFinite(toolDurability[selected])?toolDurability[selected]:TOOL_MAX_DURABILITY[selected])-1;toolDurability[selected]=remaining;if(remaining<=0){inventory[selected]=0;hotbarSlots=hotbarSlots.map(type=>type===selected?null:type);notify(BLOCK_LABELS[selected]+' quebrou!');updateInventoryHud();}else saveWorldNow();}
 function updateMining(dt){
  if(!locked||!miningPointerHeld){crackOverlay.visible=false;return;}
  const target=getTarget();
@@ -1613,10 +1637,16 @@ function updateMining(dt){
  setMiningCrack(stage,b);
  if(miningElapsed>=duration){
   removeBlock(b.x,b.y,b.z);
-  const oreDrops={coal_ore:'coal',iron_ore:'raw_iron',gold_ore:'raw_gold',redstone_ore:'redstone_dust',lapis_ore:'lapis_lazuli',diamond_ore:'diamond',emerald_ore:'emerald'};
+  const oreDrops={coal_ore:'coal',iron_ore:'raw_iron',gold_ore:'raw_gold',redstone_ore:'redstone_dust',lapis_ore:'lapis_lazuli',diamond_ore:'diamond',emerald_ore:'emerald',gravel:'flint'};
   const dropType=oreDrops[b.type]||b.type;
   const direction=new THREE.Vector3(player.x-(b.x+.5),0,player.z-(b.z+.5)).normalize();
   spawnDroppedItem(dropType,b.x+.5,b.y+.5,b.z+.5,{vx:direction.x*.8,vy:2.1,vz:direction.z*.8});
+  if(b.type==='leaves'&&Math.random()<.08)spawnDroppedItem('apple',b.x+.5,b.y+.7,b.z+.5);
+  if(b.type==='leaves'&&Math.random()<.04)spawnDroppedItem('string',b.x+.5,b.y+.7,b.z+.5);
+  if(b.type==='leaves'&&Math.random()<.025)spawnDroppedItem('feather',b.x+.5,b.y+.7,b.z+.5);
+  if(b.type==='grass'&&Math.random()<.12)spawnDroppedItem('wheat',b.x+.5,b.y+.7,b.z+.5);
+  if(b.type==='gravel'&&Math.random()<.1)spawnDroppedItem('flint',b.x+.5,b.y+.7,b.z+.5);
+  damageHeldTool();
   saveWorldNow();
   miningBlockKey=null;miningElapsed=0;miningCrackStage=0;
   crackOverlay.visible=false;
