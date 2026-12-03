@@ -282,6 +282,8 @@ const TOOL_MAX_DURABILITY={wooden_pickaxe:59,wooden_axe:59,wooden_shovel:59,wood
 const furnaceProcess={input:null,output:null,remaining:0,total:0,count:0};
 // Estado do jogador criado junto aos demais estados globais, antes de callbacks e rotinas do mundo.
 const player={x:0,y:0,z:0,vx:0,vy:0,grounded:false,yaw:0,pitch:0};
+// Cache da última região carregada, inicializado antes de qualquer rotina de chunks.
+let lastChunkX=Infinity,lastChunkZ=Infinity;
 let furnaceFuelRemaining=0;
 let furnaceOpen=false;
 
@@ -991,7 +993,7 @@ function updateChunkWindow(force=false){
   if(Math.abs(chunk.cx-centerX)>RENDER_DISTANCE||Math.abs(chunk.cz-centerZ)>RENDER_DISTANCE)unloadChunk(chunk);
  }
 }
-let lastChunkX=Infinity,lastChunkZ=Infinity;
+
 function putBlock(x,y,z,type,save=true){
  if(y<0||!PLACEABLE_BLOCK_TYPES.includes(type))return;
  const id=key(x,y,z),cx=chunkCoord(x),cz=chunkCoord(z);
