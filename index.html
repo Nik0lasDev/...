@@ -256,6 +256,7 @@ import * as THREE from 'three';
 
 // Estado de morte inicializado antes de qualquer callback ou rotina de inicialização.
 let dead=false;
+const equippedArmor={helmet:null,chestplate:null,leggings:null,boots:null};
 
 // Conecta os controles do menu antes da inicialização 3D para que uma falha
 // posterior no renderer não deixe a tela inicial sem resposta.
@@ -668,7 +669,6 @@ const ITEM_TYPES=['stick','coal','raw_iron','raw_gold','iron_ingot','gold_ingot'
 const BLOCK_TYPES=[...PLACEABLE_BLOCK_TYPES,...ITEM_TYPES];
 
 // Estado compartilhado inicializado antes de qualquer callback de interface.
-const equippedArmor={helmet:null,chestplate:null,leggings:null,boots:null};
 let locked=false,started=false,selected='grass',last=performance.now(),toastTimer=0;
 let chatOpen=false,inventoryOpen=false,speedMultiplier=1,jumpMultiplier=1;
 let gameMode="creative",inventory=Object.fromEntries(BLOCK_TYPES.map(type=>[type,0])),inventoryOrder=[...BLOCK_TYPES];
