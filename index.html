@@ -280,6 +280,8 @@ const equippedArmor={helmet:null,chestplate:null,leggings:null,boots:null};
 const toolDurability={};
 const TOOL_MAX_DURABILITY={wooden_pickaxe:59,wooden_axe:59,wooden_shovel:59,wooden_sword:59,wooden_hoe:59,stone_pickaxe:131,stone_axe:131,stone_shovel:131,stone_sword:131,stone_hoe:131,iron_pickaxe:250,iron_axe:250,iron_shovel:250,iron_sword:250,iron_hoe:250,gold_pickaxe:32,gold_axe:32,gold_shovel:32,gold_sword:32,gold_hoe:32,diamond_pickaxe:1561,diamond_axe:1561,diamond_shovel:1561,diamond_sword:1561,diamond_hoe:1561};
 const furnaceProcess={input:null,output:null,remaining:0,total:0,count:0};
+// Estado do jogador criado junto aos demais estados globais, antes de callbacks e rotinas do mundo.
+const player={x:0,y:0,z:0,vx:0,vy:0,grounded:false,yaw:0,pitch:0};
 let furnaceFuelRemaining=0;
 let furnaceOpen=false;
 
@@ -1010,7 +1012,7 @@ function removeBlock(x,y,z,save=true){
  chunk.blockKeys.delete(id);
  rebuildChunk(chunk);
 }
-const player={x:0,z:0,y:terrainHeight(0,0)+1,vx:0,vy:0,grounded:false,yaw:0,pitch:0};
+// A posição inicial será calculada pela geração do mundo após os chunks serem carregados.
 function generateWorld(seed=worldSeed,preset=worldPreset){
  for(const chunk of [...chunks.values()])unloadChunk(chunk);
  blocks.clear();
