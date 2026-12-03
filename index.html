@@ -893,12 +893,12 @@ function updateMobs(dt){
 
 function removeDroppedItem(item){
  scene.remove(item.mesh);
- item.mesh.material=null;
+ item.mesh.traverse(child=>{if(child.geometry)child.geometry.dispose();});
  const index=droppedItems.indexOf(item);
  if(index>=0)droppedItems.splice(index,1);
 }
 function clearDroppedItems(){
- for(const item of droppedItems)scene.remove(item.mesh);
+ for(const item of droppedItems){scene.remove(item.mesh);item.mesh.traverse(child=>{if(child.geometry)child.geometry.dispose();});}
  droppedItems.length=0;
  for(const arrow of arrowProjectiles){scene.remove(arrow.mesh);arrow.mesh.traverse(child=>{child.geometry?.dispose();if(child.material)child.material.dispose();});}
  arrowProjectiles.length=0;
