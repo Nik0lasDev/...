@@ -258,8 +258,6 @@ import * as THREE from 'three';
 // posterior no renderer não deixe a tela inicial sem resposta.
 const $=id=>document.getElementById(id);
 // Estado de morte precisa existir antes dos callbacks do menu, que são registrados abaixo.
-let dead=false;
-const equippedArmor={helmet:null,chestplate:null,leggings:null,boots:null};
 
 // Registra os controles do menu antes de iniciar Three.js/WebGL. Os callbacks
 // só serão executados após a avaliação do módulo, quando o estado já existe.
@@ -665,6 +663,26 @@ const materials = {
 const PLACEABLE_BLOCK_TYPES=['grass','stone','dirt','wood','leaves','planks','crafting_table','furnace','stone_bricks','polished_stone','coarse_dirt','wood_crate','sand','sandstone','gravel','cobblestone','bedrock','coal_ore','iron_ore','gold_ore','redstone_ore','lapis_ore','diamond_ore','emerald_ore','obsidian','clay','snow','ice','netherrack','glowstone','mossy_cobblestone','bricks','cactus'];
 const ITEM_TYPES=['stick','coal','raw_iron','raw_gold','iron_ingot','gold_ingot','redstone_dust','lapis_lazuli','diamond','emerald','wheat','apple','bread','string','feather','flint','bow','arrow','wooden_pickaxe','stone_pickaxe','wooden_axe','stone_axe','wooden_shovel','stone_shovel','wooden_sword','stone_sword','wooden_hoe','stone_hoe','iron_pickaxe','iron_axe','iron_shovel','iron_sword','iron_hoe','gold_pickaxe','gold_axe','gold_shovel','gold_sword','gold_hoe','diamond_pickaxe','diamond_axe','diamond_shovel','diamond_sword','diamond_hoe','iron_helmet','iron_chestplate','iron_leggings','iron_boots','gold_helmet','gold_chestplate','gold_leggings','gold_boots','diamond_helmet','diamond_chestplate','diamond_leggings','diamond_boots'];
 const BLOCK_TYPES=[...PLACEABLE_BLOCK_TYPES,...ITEM_TYPES];
+
+// Estado compartilhado inicializado antes de qualquer callback de interface.
+let dead=false;
+const equippedArmor={helmet:null,chestplate:null,leggings:null,boots:null};
+let locked=false,started=false,selected='grass',last=performance.now(),toastTimer=0;
+let chatOpen=false,inventoryOpen=false,speedMultiplier=1,jumpMultiplier=1;
+let gameMode="creative",inventory=Object.fromEntries(BLOCK_TYPES.map(type=>[type,0])),inventoryOrder=[...BLOCK_TYPES];
+const toolDurability={};
+const TOOL_MAX_DURABILITY={wooden_pickaxe:59,wooden_axe:59,wooden_shovel:59,wooden_sword:59,wooden_hoe:59,stone_pickaxe:131,stone_axe:131,stone_shovel:131,stone_sword:131,stone_hoe:131,iron_pickaxe:250,iron_axe:250,iron_shovel:250,iron_sword:250,iron_hoe:250,gold_pickaxe:32,gold_axe:32,gold_shovel:32,gold_sword:32,gold_hoe:32,diamond_pickaxe:1561,diamond_axe:1561,diamond_shovel:1561,diamond_sword:1561,diamond_hoe:1561};
+let hotbarSlots=Array(9).fill(null),selectedHotbarIndex=0;
+let health=20,hunger=20,hungerClock=0,regenClock=0,starveClock=0,fallStartY=null,flying=false;
+let currentWorldId=null,currentWorldName='',selectedWorldId=null,saveInProgress=Promise.resolve();
+let worldSeed='BLOCKCRAFT';
+let worldSeedHash=0;
+let worldPreset='classic';
+const furnaceProcess={input:null,output:null,remaining:0,total:0,count:0};
+let furnaceFuelRemaining=0;
+let furnaceOpen=false;
+const keys=new Set();
+
 for(const type of ITEM_TYPES)materials[type]=new THREE.MeshLambertMaterial({map:itemTextures[type],transparent:true,alphaTest:.08});
 const BLOCK_LABELS={grass:'Grama',stone:'Pedra',dirt:'Terra',wood:'Madeira',leaves:'Folhas',planks:'Tábuas',crafting_table:'Bancada de criação',stone_bricks:'Tijolos de pedra',polished_stone:'Pedra polida',coarse_dirt:'Terra grossa',wood_crate:'Caixote de madeira',sand:'Areia',sandstone:'Arenito',gravel:'Cascalho',cobblestone:'Pedregulho',bedrock:'Rocha-mãe',coal_ore:'Minério de carvão',iron_ore:'Minério de ferro',gold_ore:'Minério de ouro',redstone_ore:'Minério de redstone',lapis_ore:'Minério de lápis-lazúli',diamond_ore:'Minério de diamante',emerald_ore:'Minério de esmeralda',obsidian:'Obsidiana',clay:'Argila',snow:'Neve',ice:'Gelo',netherrack:'Netherrack',glowstone:'Pedra luminosa',mossy_cobblestone:'Pedregulho com musgo',bricks:'Tijolos',cactus:'Cacto',furnace:'Fornalha',stick:'Graveto',wooden_pickaxe:'Picareta de madeira',stone_pickaxe:'Picareta de pedra',wooden_axe:'Machado de madeira',stone_axe:'Machado de pedra',wooden_shovel:'Pá de madeira',stone_shovel:'Pá de pedra',wooden_sword:'Espada de madeira',stone_sword:'Espada de pedra',wooden_hoe:'Enxada de madeira',stone_hoe:'Enxada de pedra',iron_pickaxe:'Picareta de ferro',iron_axe:'Machado de ferro',iron_shovel:'Pá de ferro',iron_sword:'Espada de ferro',iron_hoe:'Enxada de ferro',gold_pickaxe:'Picareta de ouro',gold_axe:'Machado de ouro',gold_shovel:'Pá de ouro',gold_sword:'Espada de ouro',gold_hoe:'Enxada de ouro',diamond_pickaxe:'Picareta de diamante',diamond_axe:'Machado de diamante',diamond_shovel:'Pá de diamante',diamond_sword:'Espada de diamante',diamond_hoe:'Enxada de diamante',coal:'Carvão',raw_iron:'Ferro bruto',raw_gold:'Ouro bruto',redstone_dust:'Pó de redstone',lapis_lazuli:'Lápis-lazúli',diamond:'Diamante',emerald:'Esmeralda',iron_ingot:'Barra de ferro',gold_ingot:'Barra de ouro',wheat:'Trigo',apple:'Maçã',bread:'Pão',string:'Linha',feather:'Pena',flint:'Pederneira',bow:'Arco',arrow:'Flecha',iron_helmet:'Capacete de ferro',iron_chestplate:'Peitoral de ferro',iron_leggings:'Calças de ferro',iron_boots:'Botas de ferro',gold_helmet:'Capacete de ouro',gold_chestplate:'Peitoral de ouro',gold_leggings:'Calças de ouro',gold_boots:'Botas de ouro',diamond_helmet:'Capacete de diamante',diamond_chestplate:'Peitoral de diamante',diamond_leggings:'Calças de diamante',diamond_boots:'Botas de diamante'};
 const blocks = new Map();
@@ -810,9 +828,6 @@ const key=(x,y,z)=>x+','+y+','+z;
 const chunkKey=(x,z)=>x+','+z;
 const chunkCoord=value=>Math.floor(value/CHUNK_SIZE);
 
-let worldSeed='BLOCKCRAFT';
-let worldSeedHash=0;
-let worldPreset='classic';
 
 const WORLD_PRESETS={
  classic:{label:'Clássico',broad:4.2,medium:2.4,detail:1.2,base:6,min:2,max:12},
@@ -1033,19 +1048,11 @@ async function generateWorldForCreation(seed,preset,onProgress=()=>{}){
  camera.position.set(player.x,player.y+eyeHeight,player.z);
 }
 
-const eyeHeight=1.62, radius=.29, keys=new Set();
+const eyeHeight=1.62, radius=.29;
 generateWorld();
 camera.position.set(player.x,player.y+eyeHeight,player.z);
 const raycaster=new THREE.Raycaster();raycaster.far=6;
 const center=new THREE.Vector2(0,0);
-let locked=false,started=false,selected='grass',last=performance.now(),toastTimer=0;
-let chatOpen=false,inventoryOpen=false,speedMultiplier=1,jumpMultiplier=1;
-let gameMode="creative",inventory=Object.fromEntries(BLOCK_TYPES.map(type=>[type,0])),inventoryOrder=[...BLOCK_TYPES];
-const toolDurability={};
-const TOOL_MAX_DURABILITY={wooden_pickaxe:59,wooden_axe:59,wooden_shovel:59,wooden_sword:59,wooden_hoe:59,stone_pickaxe:131,stone_axe:131,stone_shovel:131,stone_sword:131,stone_hoe:131,iron_pickaxe:250,iron_axe:250,iron_shovel:250,iron_sword:250,iron_hoe:250,gold_pickaxe:32,gold_axe:32,gold_shovel:32,gold_sword:32,gold_hoe:32,diamond_pickaxe:1561,diamond_axe:1561,diamond_shovel:1561,diamond_sword:1561,diamond_hoe:1561};
-let hotbarSlots=Array(9).fill(null),selectedHotbarIndex=0;
-let health=20,hunger=20,hungerClock=0,regenClock=0,starveClock=0,fallStartY=null,flying=false;
-let currentWorldId=null,currentWorldName='',selectedWorldId=null,saveInProgress=Promise.resolve();
 const SAVE_DB='blockcraft-worlds',SAVE_STORE='worlds',SAVE_VERSION=1;
 function openSaveDatabase(){return new Promise((resolve,reject)=>{const request=indexedDB.open(SAVE_DB,SAVE_VERSION);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(SAVE_STORE))db.createObjectStore(SAVE_STORE,{keyPath:'id'});};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
 async function withWorldStore(mode,operation){const db=await openSaveDatabase();try{return await new Promise((resolve,reject)=>{const tx=db.transaction(SAVE_STORE,mode),store=tx.objectStore(SAVE_STORE);let result;try{result=operation(store);}catch(error){reject(error);return;}tx.oncomplete=()=>resolve(result?.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Transação cancelada'));});}finally{db.close();}}
@@ -1744,9 +1751,6 @@ function resetMining(){
  miningPointerHeld=false;miningBlockKey=null;miningElapsed=0;miningCrackStage=0;
  crackOverlay.visible=false;
 }
-const furnaceProcess={input:null,output:null,remaining:0,total:0,count:0};
-let furnaceFuelRemaining=0;
-let furnaceOpen=false;
 function ensureFurnaceUI(){
  if($('furnaceOverlay'))return;
  const style=document.createElement('style');style.textContent='#furnaceOverlay{position:fixed;inset:0;z-index:1500;display:grid;place-items:center;background:#0009;font-family:Arial,sans-serif}#furnacePanel{width:min(420px,92vw);padding:22px;background:#c6c6c6;border:4px solid #555;box-shadow:inset 3px 3px #fff,inset -3px -3px #777;color:#222}#furnacePanel h2{font-size:18px;margin:0 0 16px}#furnacePanel .furnace-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}#furnacePanel button{font-weight:bold;padding:9px;border:2px solid #555;background:#aaa;cursor:pointer}#furnacePanel button:disabled{opacity:.45;cursor:not-allowed}#furnacePanel .furnace-status{min-height:36px;font-size:13px}#furnaceProgress{height:12px;background:#555;border:2px solid #333;margin:10px 0}#furnaceProgressFill{height:100%;width:0;background:#e69b35;transition:width .1s linear}';document.head.append(style);
