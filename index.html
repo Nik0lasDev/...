@@ -497,7 +497,7 @@ const cactusTexture=makeBlockTexture('#397b35',['#285f2c','#5a9b42','#78b94f','#
 // Reutiliza as mesmas texturas do mundo nos ícones da hotbar.
 const inventoryTextureUrls={};
 function applyInventoryTextures(){
- const icons={...itemTextures,grass:grassSide,stone:stoneTexture,dirt:dirtTexture,wood:woodSide,leaves:leavesTexture,planks:planksTexture,crafting_table:craftingTableTexture,stone_bricks:stoneBricksTexture,polished_stone:polishedStoneTexture,coarse_dirt:coarseDirtTexture,wood_crate:crateTexture,sand:sandTexture,sandstone:sandstoneTexture,gravel:gravelTexture,cobblestone:cobblestoneTexture,bedrock:bedrockTexture,coal_ore:coalOreTexture,iron_ore:ironOreTexture,gold_ore:goldOreTexture,redstone_ore:redstoneOreTexture,lapis_ore:lapisOreTexture,diamond_ore:diamondOreTexture,emerald_ore:emeraldOreTexture,obsidian:obsidianTexture,clay:clayTexture,snow:snowTexture,ice:iceTexture,netherrack:netherrackTexture,glowstone:glowstoneTexture,mossy_cobblestone:mossyCobbleTexture,bricks:brickTexture,cactus:cactusTexture};
+ const icons={...itemTextures,grass:grassSide,stone:stoneTexture,dirt:dirtTexture,wood:woodSide,leaves:leavesTexture,planks:planksTexture,crafting_table:craftingTableTexture,stone_bricks:stoneBricksTexture,polished_stone:polishedStoneTexture,coarse_dirt:coarseDirtTexture,wood_crate:crateTexture,sand:sandTexture,sandstone:sandstoneTexture,gravel:gravelTexture,cobblestone:cobblestoneTexture,bedrock:bedrockTexture,coal_ore:coalOreTexture,iron_ore:ironOreTexture,gold_ore:goldOreTexture,redstone_ore:redstoneOreTexture,lapis_ore:lapisOreTexture,diamond_ore:diamondOreTexture,emerald_ore:emeraldOreTexture,obsidian:obsidianTexture,clay:clayTexture,snow:snowTexture,ice:iceTexture,netherrack:netherrackTexture,glowstone:glowstoneTexture,mossy_cobblestone:mossyCobbleTexture,bricks:brickTexture,cactus:cactusTexture,furnace:furnaceTexture};
  // A hotbar é criada dinamicamente; nunca presumir que um ícone já existe.
  for(const swatch of document.querySelectorAll('#hotbar .swatch, #inventoryGrid .swatch, #inventoryHotbar .swatch, #craftingMaterialsGrid .swatch, #craftingGrid .swatch, #craftingResultButton .swatch')){
   if(!swatch?.style)continue;
@@ -587,6 +587,7 @@ const blocks = new Map();
 const chunks = new Map();
 const blockOverrides = new Map();
 const droppedItems=[];
+const arrowProjectiles=[];
 const droppedItemGeometry=new THREE.BoxGeometry(.32,.32,.32);
 function removeDroppedItem(item){
  scene.remove(item.mesh);
@@ -609,6 +610,8 @@ function spawnDroppedItem(type,x,y,z,velocity={}){
  droppedItems.push(item);
  return item;
 }
+function shootArrow(){if(gameMode==='survival'&&(inventory.arrow||0)<1){notify('Você precisa de flechas para usar o arco.');return;}if(gameMode==='survival'){inventory.arrow--;updateInventoryHud();}const direction=new THREE.Vector3();camera.getWorldDirection(direction);const group=new THREE.Group();const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.62,5),new THREE.MeshBasicMaterial({color:0x8b6338}));shaft.rotation.x=Math.PI/2;shaft.position.z=-.12;const tip=new THREE.Mesh(new THREE.ConeGeometry(.045,.15,5),new THREE.MeshBasicMaterial({color:0xbfc5c8}));tip.rotation.x=-Math.PI/2;tip.position.z=-.48;group.add(shaft,tip);group.position.copy(camera.position).addScaledVector(direction,.65);group.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,-1),direction);scene.add(group);arrowProjectiles.push({mesh:group,velocity:direction.multiplyScalar(24),age:0});saveWorldNow();}
+function updateArrowProjectiles(dt){for(let i=arrowProjectiles.length-1;i>=0;i--){const arrow=arrowProjectiles[i];arrow.age+=dt;arrow.velocity.y-=3.5*dt;arrow.mesh.position.addScaledVector(arrow.velocity,dt);const p=arrow.mesh.position,block=blocks.get(key(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z)));if(block||arrow.age>3){scene.remove(arrow.mesh);arrow.mesh.traverse(child=>{child.geometry?.dispose();if(child.material)child.material.dispose();});arrowProjectiles.splice(i,1);continue;}arrow.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,-1),arrow.velocity.clone().normalize());}}
 function updateDroppedItems(dt){
  for(let i=droppedItems.length-1;i>=0;i--){
   const item=droppedItems[i],p=item.mesh.position;
@@ -953,9 +956,8 @@ const CRAFTING_RECIPES=[
  {size:3,pattern:["MMM","M.M","M.M"],output:"diamond_leggings",count:1,label:"1 calças de diamante"},
  {size:3,pattern:["...","M.M","M.M"],output:"diamond_boots",count:1,label:"1 botas de diamante"},
  {size:3,pattern:["WWW","...","..."],output:"bread",count:1,label:"1 pão"},
- {size:3,pattern:[".T.","T.T",".T."],output:"bow",count:1,label:"1 arco"},
+ {size:3,pattern:[".TL","T.L",".TL"],output:"bow",count:1,label:"1 arco"},
  {size:3,pattern:["F..","T..","E.."],output:"arrow",count:4,label:"4 flechas"},
- {size:3,pattern:[".L.","L.L",".L."],output:"string",count:1,label:"1 linha"}
 ];
 let activeCraftingRecipe=null;
 let craftingCursor=null;
@@ -1167,7 +1169,7 @@ function acquireInventoryItem(type,amount=1){
  if(!BLOCK_TYPES.includes(type)||amount<=0)return;
  if(!(inventory[type]>0)&&!inventoryOrder.includes(type))inventoryOrder.push(type);
  inventory[type]=Math.min(64,(inventory[type]||0)+amount);
- if(TOOL_MAX_DURABILITY[type]&&!Number.isFinite(toolDurability[type]))toolDurability[type]=TOOL_MAX_DURABILITY[type];
+ if(TOOL_MAX_DURABILITY[type]&&(!Number.isFinite(toolDurability[type])||toolDurability[type]<=0))toolDurability[type]=TOOL_MAX_DURABILITY[type];
  if(!hotbarSlots.includes(type)){
   const emptySlot=hotbarSlots.indexOf(null);
   if(emptySlot>=0)hotbarSlots[emptySlot]=type;
@@ -1600,6 +1602,7 @@ function smeltInFurnace(input,output){
 }
 function interact(e){
  if(!locked)return;
+ if(e.button===0&&selected==='bow'){shootArrow();e.preventDefault();return;}
  if(e.button===0){
   miningPointerHeld=true;miningBlockKey=null;miningElapsed=0;
   firstPersonSwing=1;
@@ -1667,6 +1670,7 @@ function animate(now){
  if(locked)updateSurvivalNeeds(dt);
  updateMining(dt);
  updateDroppedItems(dt);
+ updateArrowProjectiles(dt);
  // Câmera cinematográfica do menu: enquadra o terreno 3D atrás das telas.
  // Ao entrar no jogo, lock() restaura a posição e a direção em primeira pessoa.
  if(!started&&!locked){
