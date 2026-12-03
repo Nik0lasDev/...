@@ -287,6 +287,10 @@ let lastChunkX=Infinity,lastChunkZ=Infinity;
 // Configuração espacial declarada junto ao estado global, antes de qualquer rotina de chunks.
 const CHUNK_SIZE=16;
 const RENDER_DISTANCE=6;
+// Utilitários de coordenadas como declarações de função: hoisted e livres de TDZ.
+function key(x,y,z){return x+','+y+','+z;}
+function chunkKey(x,z){return x+','+z;}
+function chunkCoord(value){return Math.floor(value/CHUNK_SIZE);}
 let furnaceFuelRemaining=0;
 let furnaceOpen=false;
 
@@ -843,9 +847,7 @@ function updateDroppedItems(dt){
 }
 
 
-const key=(x,y,z)=>x+','+y+','+z;
-const chunkKey=(x,z)=>x+','+z;
-const chunkCoord=value=>Math.floor(value/CHUNK_SIZE);
+
 
 
 function seedToNumber(seed){
