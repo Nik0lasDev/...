@@ -303,7 +303,8 @@ function updateFirstPersonHeldItem(){
  const source=materials[type];
  const toBasic=material=>new THREE.MeshBasicMaterial({
   map:material.map||null,
-  color:material.color||0xffffff
+  color:material.color||0xffffff,
+  transparent:!PLACEABLE_BLOCK_TYPES.includes(type),alphaTest:.08,side:THREE.DoubleSide
  });
  const itemMaterials=Array.isArray(source)?source.map(toBasic):toBasic(source);
  const geometry=PLACEABLE_BLOCK_TYPES.includes(type)?new THREE.BoxGeometry(.38,.38,.38):new THREE.PlaneGeometry(.46,.46);
@@ -567,7 +568,7 @@ const materials = {
  coarse_dirt:new THREE.MeshLambertMaterial({map:coarseDirtTexture}),
  wood_crate:new THREE.MeshLambertMaterial({map:crateTexture}),sand:new THREE.MeshLambertMaterial({map:sandTexture}),sandstone:new THREE.MeshLambertMaterial({map:sandstoneTexture}),gravel:new THREE.MeshLambertMaterial({map:gravelTexture}),cobblestone:new THREE.MeshLambertMaterial({map:cobblestoneTexture}),bedrock:new THREE.MeshLambertMaterial({map:bedrockTexture}),coal_ore:new THREE.MeshLambertMaterial({map:coalOreTexture}),iron_ore:new THREE.MeshLambertMaterial({map:ironOreTexture}),gold_ore:new THREE.MeshLambertMaterial({map:goldOreTexture}),redstone_ore:new THREE.MeshLambertMaterial({map:redstoneOreTexture}),lapis_ore:new THREE.MeshLambertMaterial({map:lapisOreTexture}),diamond_ore:new THREE.MeshLambertMaterial({map:diamondOreTexture}),emerald_ore:new THREE.MeshLambertMaterial({map:emeraldOreTexture}),obsidian:new THREE.MeshLambertMaterial({map:obsidianTexture}),clay:new THREE.MeshLambertMaterial({map:clayTexture}),snow:new THREE.MeshLambertMaterial({map:snowTexture}),ice:new THREE.MeshLambertMaterial({map:iceTexture}),netherrack:new THREE.MeshLambertMaterial({map:netherrackTexture}),glowstone:new THREE.MeshLambertMaterial({map:glowstoneTexture}),mossy_cobblestone:new THREE.MeshLambertMaterial({map:mossyCobbleTexture}),bricks:new THREE.MeshLambertMaterial({map:brickTexture}),cactus:new THREE.MeshLambertMaterial({map:cactusTexture})
 };
-for(const type of ITEM_TYPES)materials[type]=new THREE.MeshLambertMaterial({map:itemTextures[type]});
+for(const type of ITEM_TYPES)materials[type]=new THREE.MeshLambertMaterial({map:itemTextures[type],transparent:true,alphaTest:.08});
 const PLACEABLE_BLOCK_TYPES=['grass','stone','dirt','wood','leaves','planks','crafting_table','stone_bricks','polished_stone','coarse_dirt','wood_crate','sand','sandstone','gravel','cobblestone','bedrock','coal_ore','iron_ore','gold_ore','redstone_ore','lapis_ore','diamond_ore','emerald_ore','obsidian','clay','snow','ice','netherrack','glowstone','mossy_cobblestone','bricks','cactus'];
 const ITEM_TYPES=['stick','wooden_pickaxe','stone_pickaxe','wooden_axe','stone_axe','wooden_shovel','stone_shovel','wooden_sword','stone_sword','wooden_hoe','stone_hoe'];
 const BLOCK_TYPES=[...PLACEABLE_BLOCK_TYPES,...ITEM_TYPES];
@@ -912,7 +913,7 @@ const CRAFTING_RECIPES=[
  {size:2,pattern:["DD","DD"],output:"coarse_dirt",count:4,label:"4 terras grossas"},
  {size:3,pattern:["PPP","P.P","PPP"],output:"wood_crate",count:1,label:"1 caixote de madeira"},
  {size:2,pattern:["P.","P."],output:"stick",count:4,label:"4 gravetos"},
- {size:3,pattern:["PPP",".S.",".S."],output:"wooden_pickaxe",count:1,label:"1 picareta de madeira"},
+ {size:3,pattern:["PPP",".T.",".T."],output:"wooden_pickaxe",count:1,label:"1 picareta de madeira"},
  {size:3,pattern:["SSS",".T.",".T."],output:"stone_pickaxe",count:1,label:"1 picareta de pedra"},
  {size:3,pattern:["PP.","PT.",".T."],output:"wooden_axe",count:1,label:"1 machado de madeira"},
  {size:3,pattern:["SS.","ST.",".T."],output:"stone_axe",count:1,label:"1 machado de pedra"},
