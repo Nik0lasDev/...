@@ -287,6 +287,11 @@ let lastChunkX=Infinity,lastChunkZ=Infinity;
 // Configuração espacial declarada junto ao estado global, antes de qualquer rotina de chunks.
 const CHUNK_SIZE=16;
 const RENDER_DISTANCE=6;
+
+// Catálogos de itens declarados antes de qualquer rotina que possa consultá-los.
+const PLACEABLE_BLOCK_TYPES=['grass','stone','dirt','wood','leaves','planks','crafting_table','furnace','stone_bricks','polished_stone','coarse_dirt','wood_crate','sand','sandstone','gravel','cobblestone','bedrock','coal_ore','iron_ore','gold_ore','redstone_ore','lapis_ore','diamond_ore','emerald_ore','obsidian','clay','snow','ice','netherrack','glowstone','mossy_cobblestone','bricks','cactus'];
+const ITEM_TYPES=['stick','coal','raw_iron','raw_gold','iron_ingot','gold_ingot','redstone_dust','lapis_lazuli','diamond','emerald','wheat','apple','bread','string','feather','flint','bow','arrow','wooden_pickaxe','stone_pickaxe','wooden_axe','stone_axe','wooden_shovel','stone_shovel','wooden_sword','stone_sword','wooden_hoe','stone_hoe','iron_pickaxe','iron_axe','iron_shovel','iron_sword','iron_hoe','gold_pickaxe','gold_axe','gold_shovel','gold_sword','gold_hoe','diamond_pickaxe','diamond_axe','diamond_shovel','diamond_sword','diamond_hoe','iron_helmet','iron_chestplate','iron_leggings','iron_boots','gold_helmet','gold_chestplate','gold_leggings','gold_boots','diamond_helmet','diamond_chestplate','diamond_leggings','diamond_boots'];
+const BLOCK_TYPES=[...PLACEABLE_BLOCK_TYPES,...ITEM_TYPES];
 // Utilitários de coordenadas como declarações de função: hoisted e livres de TDZ.
 function key(x,y,z){return x+','+y+','+z;}
 function chunkKey(x,z){return x+','+z;}
@@ -700,9 +705,7 @@ const materials = {
  coarse_dirt:new THREE.MeshLambertMaterial({map:coarseDirtTexture}),
  wood_crate:new THREE.MeshLambertMaterial({map:crateTexture}),furnace:new THREE.MeshLambertMaterial({map:furnaceTexture}),sand:new THREE.MeshLambertMaterial({map:sandTexture}),sandstone:new THREE.MeshLambertMaterial({map:sandstoneTexture}),gravel:new THREE.MeshLambertMaterial({map:gravelTexture}),cobblestone:new THREE.MeshLambertMaterial({map:cobblestoneTexture}),bedrock:new THREE.MeshLambertMaterial({map:bedrockTexture}),coal_ore:new THREE.MeshLambertMaterial({map:coalOreTexture}),iron_ore:new THREE.MeshLambertMaterial({map:ironOreTexture}),gold_ore:new THREE.MeshLambertMaterial({map:goldOreTexture}),redstone_ore:new THREE.MeshLambertMaterial({map:redstoneOreTexture}),lapis_ore:new THREE.MeshLambertMaterial({map:lapisOreTexture}),diamond_ore:new THREE.MeshLambertMaterial({map:diamondOreTexture}),emerald_ore:new THREE.MeshLambertMaterial({map:emeraldOreTexture}),obsidian:new THREE.MeshLambertMaterial({map:obsidianTexture}),clay:new THREE.MeshLambertMaterial({map:clayTexture}),snow:new THREE.MeshLambertMaterial({map:snowTexture}),ice:new THREE.MeshLambertMaterial({map:iceTexture}),netherrack:new THREE.MeshLambertMaterial({map:netherrackTexture}),glowstone:new THREE.MeshLambertMaterial({map:glowstoneTexture}),mossy_cobblestone:new THREE.MeshLambertMaterial({map:mossyCobbleTexture}),bricks:new THREE.MeshLambertMaterial({map:brickTexture}),cactus:new THREE.MeshLambertMaterial({map:cactusTexture})
 };
-const PLACEABLE_BLOCK_TYPES=['grass','stone','dirt','wood','leaves','planks','crafting_table','furnace','stone_bricks','polished_stone','coarse_dirt','wood_crate','sand','sandstone','gravel','cobblestone','bedrock','coal_ore','iron_ore','gold_ore','redstone_ore','lapis_ore','diamond_ore','emerald_ore','obsidian','clay','snow','ice','netherrack','glowstone','mossy_cobblestone','bricks','cactus'];
-const ITEM_TYPES=['stick','coal','raw_iron','raw_gold','iron_ingot','gold_ingot','redstone_dust','lapis_lazuli','diamond','emerald','wheat','apple','bread','string','feather','flint','bow','arrow','wooden_pickaxe','stone_pickaxe','wooden_axe','stone_axe','wooden_shovel','stone_shovel','wooden_sword','stone_sword','wooden_hoe','stone_hoe','iron_pickaxe','iron_axe','iron_shovel','iron_sword','iron_hoe','gold_pickaxe','gold_axe','gold_shovel','gold_sword','gold_hoe','diamond_pickaxe','diamond_axe','diamond_shovel','diamond_sword','diamond_hoe','iron_helmet','iron_chestplate','iron_leggings','iron_boots','gold_helmet','gold_chestplate','gold_leggings','gold_boots','diamond_helmet','diamond_chestplate','diamond_leggings','diamond_boots'];
-const BLOCK_TYPES=[...PLACEABLE_BLOCK_TYPES,...ITEM_TYPES];
+
 
 // Estado compartilhado inicializado antes de qualquer callback de interface.
 let locked=false,started=false,selected='grass',last=performance.now(),toastTimer=0;
