@@ -1615,7 +1615,7 @@ function ensureFurnaceUI(){
  $('furnaceClose').addEventListener('click',closeFurnace);overlay.addEventListener('click',event=>{if(event.target===overlay)closeFurnace();});
 }
 function openFurnace(){if(!locked||furnaceOpen)return;ensureFurnaceUI();furnaceOpen=true;keys.clear();resetMining();document.exitPointerLock?.();$('furnaceOverlay').classList.remove('hidden');renderFurnaceChoices();}
-function closeFurnace(){if(!furnaceOpen)return;furnaceOpen=false;$('furnaceOverlay').classList.add('hidden');if(started&&!dead)lock();}
+function closeFurnace(){if(!furnaceOpen)return;furnaceOpen=false;$('furnaceOverlay').classList.add('hidden');saveWorldNow();if(started&&!dead)lock();}
 function renderFurnaceChoices(){
  const root=$('furnaceChoices');root.innerHTML='';
  for(const [input,output] of [['raw_iron','iron_ingot'],['raw_gold','gold_ingot']]){
