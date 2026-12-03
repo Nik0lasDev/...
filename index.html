@@ -944,7 +944,7 @@ const CRAFTING_RECIPES=[
  {size:3,pattern:["S..","S..","T.."],output:"stone_sword",count:1,label:"1 espada de pedra"},
  {size:3,pattern:["PP.","T..","T.."],output:"wooden_hoe",count:1,label:"1 enxada de madeira"},
  {size:3,pattern:["SS.","T..","T.."],output:"stone_hoe",count:1,label:"1 enxada de pedra"},
- {size:2,pattern:["CC","CC"],output:"furnace",count:1,label:"1 fornalha"},
+ {size:3,pattern:["CCC","C.C","CCC"],output:"furnace",count:1,label:"1 fornalha"},
  {size:3,pattern:["III","I.I","..."],output:"iron_helmet",count:1,label:"1 capacete de ferro"},
  {size:3,pattern:["I.I","III","III"],output:"iron_chestplate",count:1,label:"1 peitoral de ferro"},
  {size:3,pattern:["III","I.I","I.I"],output:"iron_leggings",count:1,label:"1 calças de ferro"},
@@ -1613,11 +1613,11 @@ function interact(e){
   e.preventDefault();return;
  }
  if(e.button!==2)return;
+ if(selected==='apple'||selected==='bread'){if(gameMode==='survival'&&hunger<20&&(inventory[selected]||0)>0){hunger=Math.min(20,hunger+(selected==='apple'?4:5));inventory[selected]--;updateSurvivalHud();updateInventoryHud();saveWorldNow();}return;}
  const target=getTarget();if(!target)return;
  const b=target.block,n=target.normal;
  if(b.type==="crafting_table"){e.preventDefault();openInventory(true);return;}
  if(b.type==="furnace"){e.preventDefault();openFurnace();return;}
- if(selected==='apple'||selected==='bread'){if(gameMode==='survival'&&hunger<20&&(inventory[selected]||0)>0){hunger=Math.min(20,hunger+(selected==='apple'?4:5));inventory[selected]--;updateSurvivalHud();updateInventoryHud();saveWorldNow();}return;}
  if(!PLACEABLE_BLOCK_TYPES.includes(selected))return;
  const x=b.x+Math.round(n.x),y=b.y+Math.round(n.y),z=b.z+Math.round(n.z);
  if(blocks.has(key(x,y,z)))return;
