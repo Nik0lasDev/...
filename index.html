@@ -259,6 +259,7 @@ import * as THREE from 'three';
 const $=id=>document.getElementById(id);
 // Estado de morte precisa existir antes dos callbacks do menu, que são registrados abaixo.
 let dead=false;
+const equippedArmor={helmet:null,chestplate:null,leggings:null,boots:null};
 
 // Registra os controles do menu antes de iniciar Three.js/WebGL. Os callbacks
 // só serão executados após a avaliação do módulo, quando o estado já existe.
