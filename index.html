@@ -257,6 +257,8 @@ import * as THREE from 'three';
 // Conecta os controles do menu antes da inicialização 3D para que uma falha
 // posterior no renderer não deixe a tela inicial sem resposta.
 const $=id=>document.getElementById(id);
+// Estado de morte precisa existir antes dos callbacks do menu, que são registrados abaixo.
+let dead=false;
 
 // Registra os controles do menu antes de iniciar Three.js/WebGL. Os callbacks
 // só serão executados após a avaliação do módulo, quando o estado já existe.
@@ -1035,7 +1037,7 @@ generateWorld();
 camera.position.set(player.x,player.y+eyeHeight,player.z);
 const raycaster=new THREE.Raycaster();raycaster.far=6;
 const center=new THREE.Vector2(0,0);
-let locked=false,started=false,dead=false,selected='grass',last=performance.now(),toastTimer=0;
+let locked=false,started=false,selected='grass',last=performance.now(),toastTimer=0;
 let chatOpen=false,inventoryOpen=false,speedMultiplier=1,jumpMultiplier=1;
 let gameMode="creative",inventory=Object.fromEntries(BLOCK_TYPES.map(type=>[type,0])),inventoryOrder=[...BLOCK_TYPES];
 const equippedArmor={helmet:null,chestplate:null,leggings:null,boots:null};
