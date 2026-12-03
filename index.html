@@ -496,7 +496,7 @@ const inventoryTextureUrls={};
 function applyInventoryTextures(){
  const icons={grass:grassSide,stone:stoneTexture,dirt:dirtTexture,wood:woodSide,leaves:leavesTexture,planks:planksTexture,crafting_table:craftingTableTexture,stone_bricks:stoneBricksTexture,polished_stone:polishedStoneTexture,coarse_dirt:coarseDirtTexture,wood_crate:crateTexture,sand:sandTexture,sandstone:sandstoneTexture,gravel:gravelTexture,cobblestone:cobblestoneTexture,bedrock:bedrockTexture,coal_ore:coalOreTexture,iron_ore:ironOreTexture,gold_ore:goldOreTexture,redstone_ore:redstoneOreTexture,lapis_ore:lapisOreTexture,diamond_ore:diamondOreTexture,emerald_ore:emeraldOreTexture,obsidian:obsidianTexture,clay:clayTexture,snow:snowTexture,ice:iceTexture,netherrack:netherrackTexture,glowstone:glowstoneTexture,mossy_cobblestone:mossyCobbleTexture,bricks:brickTexture,cactus:cactusTexture};
  // A hotbar é criada dinamicamente; nunca presumir que um ícone já existe.
- for(const swatch of document.querySelectorAll('#hotbar .swatch, #inventoryGrid .swatch, #inventoryHotbar .swatch, #craftingMaterialsGrid .swatch, #craftingGrid .swatch')){
+ for(const swatch of document.querySelectorAll('#hotbar .swatch, #inventoryGrid .swatch, #inventoryHotbar .swatch, #craftingMaterialsGrid .swatch, #craftingGrid .swatch, #craftingResultButton .swatch')){
   if(!swatch?.style)continue;
   const type=BLOCK_TYPES.find(name=>swatch.classList.contains(name));
   const texture=icons[type];
@@ -871,6 +871,7 @@ function updateInventoryHud(){
 let inventoryTab="inventory";
 let craftingGridSize=2;
 const craftingItems=Array(9).fill(null);
+const craftingSlotCounts=Array(9).fill(0);
 const CRAFTING_RECIPES=[
  {size:2,pattern:["W.",".."],output:"planks",count:4,label:"4 tábuas"},
  {size:2,pattern:["PP","PP"],output:"crafting_table",count:1,label:"1 bancada de criação"},
@@ -882,7 +883,7 @@ const CRAFTING_RECIPES=[
 let activeCraftingRecipe=null;
 let craftingCursor=null;
 function setInventoryTab(tab){
- inventoryTab=tab;craftingCursor=null;
+ inventoryTab=tab;returnCraftingCursor();
  $("inventoryView").hidden=tab!=="inventory";
  $("craftingView").hidden=tab!=="crafting";
  $("inventoryTabButton").classList.toggle("active",tab==="inventory");
@@ -914,9 +915,9 @@ function renderCraftingSlots(){
  grid.innerHTML="";
  const indices=craftingSlotIndices();
  for(const index of indices){
-  const slot=document.createElement("button");slot.type="button";slot.className="crafting-slot"+(craftingCursor&&!craftingItems[index]?" crafting-slot-target":"");slot.dataset.craftSlot=String(index);slot.setAttribute("aria-label","Ingrediente "+(indices.indexOf(index)+1));
-  const type=craftingItems[index];
-  if(type){const swatch=document.createElement("span");swatch.className="swatch "+type;const count=document.createElement("b");count.className="stack-count";count.textContent="1";slot.append(swatch,count);}
+  const slot=document.createElement("button");slot.type="button";slot.className="crafting-slot"+(craftingCursor&&(!craftingItems[index]||craftingItems[index]===craftingCursor.type)?" crafting-slot-target":"");slot.dataset.craftSlot=String(index);slot.setAttribute("aria-label","Ingrediente "+(indices.indexOf(index)+1));
+  const type=craftingItems[index],amount=craftingSlotCounts[index]||0;
+  if(type){const swatch=document.createElement("span");swatch.className="swatch "+type;const count=document.createElement("b");count.className="stack-count";count.textContent=String(amount);slot.append(swatch,count);}
   grid.append(slot);
  }
  activeCraftingRecipe=findCraftingRecipe();
@@ -943,7 +944,7 @@ function renderInventoryGrid(){
    slot.append(swatch,count);
    if(inventoryTab==="crafting"){
     slot.draggable=true;slot.title="Clique para selecionar ou arraste para a grade de criação";
-    slot.addEventListener("click",()=>{craftingCursor=type;renderCraftingSlots();notify("Selecionado: "+BLOCK_LABELS[type]+". Clique em um espaço da grade.");});
+    slot.addEventListener("pointerdown",event=>{if(event.button!==0&&event.button!==2)return;event.preventDefault();handleCraftingMaterialPointer(type,event.button);});
     slot.addEventListener("dragstart",event=>{
      if(gameMode==="survival"&&(inventory[type]||0)<=craftingItems.filter(item=>item===type).length){event.preventDefault();return;}
      event.dataTransfer.effectAllowed="copy";event.dataTransfer.setData("text/plain",type);
@@ -955,15 +956,90 @@ function renderInventoryGrid(){
  if(inventoryTab==="crafting")renderCraftingSlots();
  applyInventoryTextures();
 }
-function placeCraftingIngredient(index,type){
+function returnCraftingCursor(){
+ if(!craftingCursor)return;
+ if(gameMode==="survival"){
+  inventory[craftingCursor.type]=Math.min(64,(inventory[craftingCursor.type]||0)+craftingCursor.count);
+  if(!inventoryOrder.includes(craftingCursor.type))inventoryOrder.push(craftingCursor.type);
+ }
+ craftingCursor=null;updateInventoryHud();
+}
+function craftingReservedCount(type){
+ return craftingSlotIndices().reduce((total,index)=>total+(craftingItems[index]===type?(craftingSlotCounts[index]||0):0),0);
+}
+function handleCraftingMaterialPointer(type,button){
+ if(!BLOCK_TYPES.includes(type))return;
+ const available=gameMode==="creative"?64:Math.max(0,(inventory[type]||0)-craftingReservedCount(type));
+ if(!craftingCursor){
+  if(!available)return;
+  const amount=button===2?Math.ceil(available/2):available;
+  craftingCursor={type,count:amount};
+  if(gameMode==="survival")inventory[type]-=amount;
+  renderInventoryGrid();return;
+ }
+ if(craftingCursor.type===type){
+  if(gameMode==="survival"){
+   inventory[type]=Math.min(64,(inventory[type]||0)+craftingCursor.count);
+   if(!inventoryOrder.includes(type))inventoryOrder.push(type);
+  }
+  craftingCursor=null;renderInventoryGrid();return;
+ }
+ if(!available)return;
+ const amount=button===2?Math.ceil(available/2):available,previous=craftingCursor;
+ craftingCursor={type,count:amount};
+ if(gameMode==="survival"){
+  inventory[type]-=amount;
+  inventory[previous.type]=Math.min(64,(inventory[previous.type]||0)+previous.count);
+  if(!inventoryOrder.includes(previous.type))inventoryOrder.push(previous.type);
+ }
+ renderInventoryGrid();
+}
+function handleCraftingGridPointer(index,button){
+ if(!craftingSlotIndices().includes(index))return;
+ const type=craftingItems[index],amount=craftingSlotCounts[index]||0;
+ if(!craftingCursor){
+  if(!type)return;
+  const take=button===2?Math.ceil(amount/2):amount;
+  craftingCursor={type,count:take};craftingSlotCounts[index]-=take;
+  if(craftingSlotCounts[index]<=0){craftingItems[index]=null;craftingSlotCounts[index]=0;}
+  renderInventoryGrid();return;
+ }
+ if(!type){
+  const put=button===2?1:craftingCursor.count;
+  craftingItems[index]=craftingCursor.type;craftingSlotCounts[index]=put;
+  craftingCursor.count-=put;if(craftingCursor.count<=0)craftingCursor=null;
+  renderInventoryGrid();return;
+ }
+ if(type===craftingCursor.type){
+  const put=Math.min(64-amount,button===2?1:craftingCursor.count);
+  if(put<=0)return;
+  craftingSlotCounts[index]+=put;craftingCursor.count-=put;
+  if(craftingCursor.count<=0)craftingCursor=null;
+  renderInventoryGrid();return;
+ }
+ if(button===0){
+  const previous={type,count:amount};
+  craftingItems[index]=craftingCursor.type;craftingSlotCounts[index]=Math.min(64,craftingCursor.count);
+  craftingCursor=previous;renderInventoryGrid();
+ }
+}
+function placeCraftingIngredient(index,type,count=1){
  if(!BLOCK_TYPES.includes(type)||!craftingSlotIndices().includes(index))return;
- if(gameMode==="survival"&&(inventory[type]||0)<=craftingItems.filter(item=>item===type).length){notify("Você não tem mais unidades desse item disponíveis.");return;}
- if(craftingItems[index]){notify("Retire o item deste espaço antes de colocar outro.");return;}
- craftingItems[index]=type;renderInventoryGrid();
+ const existing=craftingItems[index],amount=craftingSlotCounts[index]||0;
+ if(existing&&existing!==type)return;
+ const available=gameMode==="creative"?count:Math.min(count,Math.max(0,(inventory[type]||0)-craftingReservedCount(type)));
+ if(available<=0)return;
+ if(gameMode==="survival")inventory[type]-=available;
+ craftingItems[index]=type;craftingSlotCounts[index]=Math.min(64,amount+available);
+ renderInventoryGrid();
 }
 function removeCraftingIngredient(index){
  if(index<0||index>=craftingItems.length||!craftingItems[index])return;
- craftingItems[index]=null;renderInventoryGrid();
+ if(gameMode==="survival"){
+  const type=craftingItems[index];inventory[type]=Math.min(64,(inventory[type]||0)+(craftingSlotCounts[index]||0));
+  if(!inventoryOrder.includes(type))inventoryOrder.push(type);
+ }
+ craftingItems[index]=null;craftingSlotCounts[index]=0;renderInventoryGrid();
 }
 function craftCurrentRecipe(){
  const recipe=findCraftingRecipe();if(!recipe)return;
@@ -978,19 +1054,32 @@ function craftCurrentRecipe(){
   if(!inventoryOrder.includes(recipe.output))inventoryOrder.push(recipe.output);
   updateInventoryHud();
  }
- craftingItems.fill(null);craftingCursor=null;
+ if(gameMode==="survival"){
+  const leftovers=Object.create(null);
+  for(const index of craftingSlotIndices()){
+   const type=craftingItems[index];if(!type)continue;
+   const remaining=Math.max(0,(craftingSlotCounts[index]||0)-1);
+   if(remaining)leftovers[type]=(leftovers[type]||0)+remaining;
+  }
+  for(const [type,amount] of Object.entries(leftovers)){
+   inventory[type]=Math.min(64,(inventory[type]||0)+amount);
+   if(!inventoryOrder.includes(type))inventoryOrder.push(type);
+  }
+ }
+ craftingItems.fill(null);craftingSlotCounts.fill(0);returnCraftingCursor();
  renderInventoryGrid();
  saveWorldNow();
  notify("Fabricado: "+recipe.label);
 }
 function openInventory(fromCraftingTable=false){
  if(!started||inventoryOpen||chatOpen||!locked)return;
- craftingGridSize=fromCraftingTable?3:2;craftingItems.fill(null);
+ craftingGridSize=fromCraftingTable?3:2;craftingItems.fill(null);craftingSlotCounts.fill(0);craftingCursor=null;
  inventoryOpen=true;$("hotbar").classList.add("inventory-open");keys.clear();resetMining();setInventoryTab("inventory");
  $("inventoryScreen").classList.remove("hidden");document.exitPointerLock?.();
 }
 function closeInventory(){
  if(!inventoryOpen)return;
+ returnCraftingCursor();
  inventoryOpen=false;$("hotbar").classList.remove("inventory-open");$("inventoryScreen").classList.add("hidden");
  if(started)lock();
 }
@@ -1146,7 +1235,7 @@ $('hotbar').addEventListener('contextmenu',event=>{
  event.preventDefault();const index=Number(slot.dataset.slot)-1;hotbarSlots[index]=null;
  if(selectedHotbarIndex===index)selected=null;updateInventoryHud();saveWorldNow();
 });
-$('craftingGrid').addEventListener('click',event=>{const slot=event.target.closest("[data-craft-slot]");if(!slot)return;const index=Number(slot.dataset.craftSlot);if(craftingCursor){placeCraftingIngredient(index,craftingCursor);craftingCursor=null;}else if(craftingItems[index])removeCraftingIngredient(index);});
+$('craftingGrid').addEventListener('pointerdown',event=>{const slot=event.target.closest("[data-craft-slot]");if(!slot||(event.button!==0&&event.button!==2))return;event.preventDefault();handleCraftingGridPointer(Number(slot.dataset.craftSlot),event.button);});
 $('craftingGrid').addEventListener('dragover',event=>{if(event.target.closest("[data-craft-slot]")){event.preventDefault();event.dataTransfer.dropEffect="copy";}});
 $('craftingGrid').addEventListener('drop',event=>{
  const slot=event.target.closest("[data-craft-slot]");if(!slot)return;
