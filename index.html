@@ -413,27 +413,48 @@ function updateFirstPersonHeldItem(){
  firstPersonArm.visible=started&&!dead&&!type;
  firstPersonItem.visible=started&&!dead&&!!type;
  if(type===firstPersonItemType)return;
- for(const child of firstPersonItem.children){
+ for(const child of [...firstPersonItem.children]){
   firstPersonItem.remove(child);
-  child.geometry?.dispose();
-  for(const material of Array.isArray(child.material)?child.material:[child.material])material?.dispose();
+  child.traverse(node=>{if(node.geometry)node.geometry.dispose();});
  }
  firstPersonItemType=type;
  if(!type)return;
- const source=materials[type];
- const toBasic=material=>new THREE.MeshBasicMaterial({
-  map:material.map||null,
-  color:material.color||0xffffff,
-  transparent:!PLACEABLE_BLOCK_TYPES.includes(type),alphaTest:.08,side:THREE.DoubleSide
+
+ // Reutiliza o mesmo modelo 3D completo dos itens do inventário e dos drops.
+ const model=createItemModel(type);
+ model.traverse(node=>{
+  if(!node.isMesh)return;
+  const toBasic=material=>new THREE.MeshBasicMaterial({
+   map:material.map||null,
+   color:material.color||0xffffff,
+   transparent:!!material.transparent,
+   alphaTest:material.alphaTest||0,
+   side:THREE.DoubleSide
+  });
+  node.material=Array.isArray(node.material)?node.material.map(toBasic):toBasic(node.material);
+  node.frustumCulled=false;
+  node.renderOrder=1000;
+  node.castShadow=false;
+  node.receiveShadow=false;
  });
- const itemMaterials=Array.isArray(source)?source.map(toBasic):toBasic(source);
- const geometry=PLACEABLE_BLOCK_TYPES.includes(type)?new THREE.BoxGeometry(.38,.38,.38):new THREE.PlaneGeometry(.46,.46);
- const mesh=new THREE.Mesh(geometry,itemMaterials);
- mesh.frustumCulled=false;
- mesh.renderOrder=1000;
- mesh.castShadow=false;
- mesh.receiveShadow=false;
- firstPersonItem.add(mesh);
+ // Ajusta escala e orientação por família para a silhueta ficar legível na mão.
+ if(PLACEABLE_BLOCK_TYPES.includes(type)){
+  model.scale.setScalar(.39);
+  model.rotation.set(.12,.62,0);
+ }else if(/_(pickaxe|axe|shovel|hoe|sword)$/.test(type)){
+  model.scale.set(.72,.72,.72);
+  model.rotation.set(.12,0,-.28);
+ }else if(type==='bow'||type==='arrow'){
+  model.scale.setScalar(.72);
+  model.rotation.set(0,0,-.18);
+ }else if(/_(helmet|chestplate|leggings|boots)$/.test(type)){
+  model.scale.setScalar(.7);
+  model.rotation.set(.15,.35,0);
+ }else{
+  model.scale.setScalar(.62);
+  model.rotation.set(.18,.4,.1);
+ }
+ firstPersonItem.add(model);
 }
 function updateFirstPersonArm(){
  updateFirstPersonHeldItem();
