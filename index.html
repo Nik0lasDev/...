@@ -256,6 +256,7 @@ import * as THREE from 'three';
 
 // Estado de morte inicializado antes de qualquer callback ou rotina de inicialização.
 let dead=false;
+// Seed e preset do mundo são estado global básico e devem existir antes de qualquer rotina de terreno.
 const blocks = new Map();
 const chunks = new Map();
 const blockOverrides = new Map();
