@@ -306,7 +306,8 @@ function updateFirstPersonHeldItem(){
   color:material.color||0xffffff
  });
  const itemMaterials=Array.isArray(source)?source.map(toBasic):toBasic(source);
- const mesh=new THREE.Mesh(new THREE.BoxGeometry(.38,.38,.38),itemMaterials);
+ const geometry=PLACEABLE_BLOCK_TYPES.includes(type)?new THREE.BoxGeometry(.38,.38,.38):new THREE.PlaneGeometry(.46,.46);
+ const mesh=new THREE.Mesh(geometry,itemMaterials);
  mesh.frustumCulled=false;
  mesh.renderOrder=1000;
  mesh.castShadow=false;
@@ -388,8 +389,9 @@ sun.position.set(-25,45,18); scene.add(sun);
 const cube = new THREE.BoxGeometry(1,1,1);
 function pixelTexture(draw){
  const canvas=document.createElement('canvas');
- canvas.width=canvas.height=16;
+ canvas.width=canvas.height=32;
  const ctx=canvas.getContext('2d');
+ ctx.scale(2,2);
  draw(ctx);
  const texture=new THREE.CanvasTexture(canvas);
  texture.magFilter=THREE.NearestFilter;
@@ -399,7 +401,7 @@ function pixelTexture(draw){
  return texture;
 }
 function speckle(ctx,colors,count){
- for(let i=0;i<count;i++){
+ for(let i=0;i<count*3;i++){
   ctx.fillStyle=colors[Math.floor(Math.random()*colors.length)];
   const x=Math.floor(Math.random()*16),y=Math.floor(Math.random()*16);
   const size=Math.random()<.18?2:1;
@@ -494,12 +496,12 @@ const cactusTexture=makeBlockTexture('#397b35',['#285f2c','#5a9b42','#78b94f','#
 // Reutiliza as mesmas texturas do mundo nos ícones da hotbar.
 const inventoryTextureUrls={};
 function applyInventoryTextures(){
- const icons={grass:grassSide,stone:stoneTexture,dirt:dirtTexture,wood:woodSide,leaves:leavesTexture,planks:planksTexture,crafting_table:craftingTableTexture,stone_bricks:stoneBricksTexture,polished_stone:polishedStoneTexture,coarse_dirt:coarseDirtTexture,wood_crate:crateTexture,sand:sandTexture,sandstone:sandstoneTexture,gravel:gravelTexture,cobblestone:cobblestoneTexture,bedrock:bedrockTexture,coal_ore:coalOreTexture,iron_ore:ironOreTexture,gold_ore:goldOreTexture,redstone_ore:redstoneOreTexture,lapis_ore:lapisOreTexture,diamond_ore:diamondOreTexture,emerald_ore:emeraldOreTexture,obsidian:obsidianTexture,clay:clayTexture,snow:snowTexture,ice:iceTexture,netherrack:netherrackTexture,glowstone:glowstoneTexture,mossy_cobblestone:mossyCobbleTexture,bricks:brickTexture,cactus:cactusTexture};
+ const icons={...itemTextures,grass:grassSide,stone:stoneTexture,dirt:dirtTexture,wood:woodSide,leaves:leavesTexture,planks:planksTexture,crafting_table:craftingTableTexture,stone_bricks:stoneBricksTexture,polished_stone:polishedStoneTexture,coarse_dirt:coarseDirtTexture,wood_crate:crateTexture,sand:sandTexture,sandstone:sandstoneTexture,gravel:gravelTexture,cobblestone:cobblestoneTexture,bedrock:bedrockTexture,coal_ore:coalOreTexture,iron_ore:ironOreTexture,gold_ore:goldOreTexture,redstone_ore:redstoneOreTexture,lapis_ore:lapisOreTexture,diamond_ore:diamondOreTexture,emerald_ore:emeraldOreTexture,obsidian:obsidianTexture,clay:clayTexture,snow:snowTexture,ice:iceTexture,netherrack:netherrackTexture,glowstone:glowstoneTexture,mossy_cobblestone:mossyCobbleTexture,bricks:brickTexture,cactus:cactusTexture};
  // A hotbar é criada dinamicamente; nunca presumir que um ícone já existe.
  for(const swatch of document.querySelectorAll('#hotbar .swatch, #inventoryGrid .swatch, #inventoryHotbar .swatch, #craftingMaterialsGrid .swatch, #craftingGrid .swatch, #craftingResultButton .swatch')){
   if(!swatch?.style)continue;
   const type=BLOCK_TYPES.find(name=>swatch.classList.contains(name));
-  const texture=icons[type];
+  const texture=icons[type]||itemTextures[type];
   if(!type||!texture)continue;
   if(!inventoryTextureUrls[type]){
    const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
@@ -514,6 +516,33 @@ function applyInventoryTextures(){
   swatch.style.backgroundImage=inventoryTextureUrls[type];
  }
 }
+const itemTextures={};
+function createItemTexture(type){
+ const wooden=type.startsWith('wooden_'),palette=wooden?['#8c5b32','#c18a4b','#e0b16d']:['#62686b','#9ba2a4','#d0d4d5'];
+ return pixelTexture(ctx=>{
+  ctx.clearRect(0,0,16,16);
+  const handle=wooden?'#80502d':'#777f83',edge=wooden?'#50351f':'#3e4549',head=wooden?'#c18a4b':'#aeb5b8',tool=type.split('_')[1];
+  if(type==='stick'){ctx.fillStyle='#80502d';ctx.fillRect(7,1,3,14);ctx.fillStyle='#c18a4b';ctx.fillRect(8,2,1,12);return;}
+  ctx.fillStyle=edge;
+  if(tool==='pickaxe'){ctx.fillRect(2,2,12,3);ctx.fillRect(2,4,3,3);ctx.fillRect(11,4,3,3);ctx.fillRect(7,4,3,11);}
+  else if(tool==='axe'){ctx.fillRect(7,4,3,11);ctx.fillRect(3,1,8,6);ctx.fillRect(2,3,3,4);}
+  else if(tool==='shovel'){ctx.fillRect(7,5,3,10);ctx.fillRect(5,1,7,6);ctx.fillRect(4,3,9,3);}
+  else if(tool==='sword'){ctx.fillRect(7,1,3,10);ctx.fillRect(5,3,7,2);ctx.fillRect(6,10,5,2);ctx.fillRect(7,12,3,3);}
+  else if(tool==='hoe'){ctx.fillRect(7,5,3,10);ctx.fillRect(4,2,9,3);ctx.fillRect(4,4,3,3);}
+  ctx.fillStyle=handle;
+  if(tool==='pickaxe'){ctx.fillRect(8,5,1,9);ctx.fillRect(7,14,3,1);}
+  else if(tool==='axe'||tool==='shovel'||tool==='hoe'){ctx.fillRect(8,5,1,10);ctx.fillRect(7,14,3,1);}
+  else if(tool==='sword'){ctx.fillRect(7,11,3,4);}
+  ctx.fillStyle=head;
+  if(tool==='pickaxe'){ctx.fillRect(3,2,9,1);ctx.fillRect(2,3,2,2);ctx.fillRect(12,3,2,2);}
+  else if(tool==='axe'){ctx.fillRect(4,2,6,3);}
+  else if(tool==='shovel'){ctx.fillRect(6,2,5,3);}
+  else if(tool==='sword'){ctx.fillRect(8,1,1,8);ctx.fillRect(6,4,1,3);}
+  else if(tool==='hoe'){ctx.fillRect(5,2,6,1);}
+  speckle(ctx,palette,5);
+ });
+}
+for(const type of ITEM_TYPES)itemTextures[type]=createItemTexture(type);
 const materials = {
  grass:[
   new THREE.MeshLambertMaterial({map:grassSide}),
@@ -538,8 +567,11 @@ const materials = {
  coarse_dirt:new THREE.MeshLambertMaterial({map:coarseDirtTexture}),
  wood_crate:new THREE.MeshLambertMaterial({map:crateTexture}),sand:new THREE.MeshLambertMaterial({map:sandTexture}),sandstone:new THREE.MeshLambertMaterial({map:sandstoneTexture}),gravel:new THREE.MeshLambertMaterial({map:gravelTexture}),cobblestone:new THREE.MeshLambertMaterial({map:cobblestoneTexture}),bedrock:new THREE.MeshLambertMaterial({map:bedrockTexture}),coal_ore:new THREE.MeshLambertMaterial({map:coalOreTexture}),iron_ore:new THREE.MeshLambertMaterial({map:ironOreTexture}),gold_ore:new THREE.MeshLambertMaterial({map:goldOreTexture}),redstone_ore:new THREE.MeshLambertMaterial({map:redstoneOreTexture}),lapis_ore:new THREE.MeshLambertMaterial({map:lapisOreTexture}),diamond_ore:new THREE.MeshLambertMaterial({map:diamondOreTexture}),emerald_ore:new THREE.MeshLambertMaterial({map:emeraldOreTexture}),obsidian:new THREE.MeshLambertMaterial({map:obsidianTexture}),clay:new THREE.MeshLambertMaterial({map:clayTexture}),snow:new THREE.MeshLambertMaterial({map:snowTexture}),ice:new THREE.MeshLambertMaterial({map:iceTexture}),netherrack:new THREE.MeshLambertMaterial({map:netherrackTexture}),glowstone:new THREE.MeshLambertMaterial({map:glowstoneTexture}),mossy_cobblestone:new THREE.MeshLambertMaterial({map:mossyCobbleTexture}),bricks:new THREE.MeshLambertMaterial({map:brickTexture}),cactus:new THREE.MeshLambertMaterial({map:cactusTexture})
 };
-const BLOCK_TYPES=['grass','stone','dirt','wood','leaves','planks','crafting_table','stone_bricks','polished_stone','coarse_dirt','wood_crate','sand','sandstone','gravel','cobblestone','bedrock','coal_ore','iron_ore','gold_ore','redstone_ore','lapis_ore','diamond_ore','emerald_ore','obsidian','clay','snow','ice','netherrack','glowstone','mossy_cobblestone','bricks','cactus'];
-const BLOCK_LABELS={grass:'Grama',stone:'Pedra',dirt:'Terra',wood:'Madeira',leaves:'Folhas',planks:'Tábuas',crafting_table:'Bancada de criação',stone_bricks:'Tijolos de pedra',polished_stone:'Pedra polida',coarse_dirt:'Terra grossa',wood_crate:'Caixote de madeira',sand:'Areia',sandstone:'Arenito',gravel:'Cascalho',cobblestone:'Pedregulho',bedrock:'Rocha-mãe',coal_ore:'Minério de carvão',iron_ore:'Minério de ferro',gold_ore:'Minério de ouro',redstone_ore:'Minério de redstone',lapis_ore:'Minério de lápis-lazúli',diamond_ore:'Minério de diamante',emerald_ore:'Minério de esmeralda',obsidian:'Obsidiana',clay:'Argila',snow:'Neve',ice:'Gelo',netherrack:'Netherrack',glowstone:'Pedra luminosa',mossy_cobblestone:'Pedregulho com musgo',bricks:'Tijolos',cactus:'Cacto'};
+for(const type of ITEM_TYPES)materials[type]=new THREE.MeshLambertMaterial({map:itemTextures[type]});
+const PLACEABLE_BLOCK_TYPES=['grass','stone','dirt','wood','leaves','planks','crafting_table','stone_bricks','polished_stone','coarse_dirt','wood_crate','sand','sandstone','gravel','cobblestone','bedrock','coal_ore','iron_ore','gold_ore','redstone_ore','lapis_ore','diamond_ore','emerald_ore','obsidian','clay','snow','ice','netherrack','glowstone','mossy_cobblestone','bricks','cactus'];
+const ITEM_TYPES=['stick','wooden_pickaxe','stone_pickaxe','wooden_axe','stone_axe','wooden_shovel','stone_shovel','wooden_sword','stone_sword','wooden_hoe','stone_hoe'];
+const BLOCK_TYPES=[...PLACEABLE_BLOCK_TYPES,...ITEM_TYPES];
+const BLOCK_LABELS={grass:'Grama',stone:'Pedra',dirt:'Terra',wood:'Madeira',leaves:'Folhas',planks:'Tábuas',crafting_table:'Bancada de criação',stone_bricks:'Tijolos de pedra',polished_stone:'Pedra polida',coarse_dirt:'Terra grossa',wood_crate:'Caixote de madeira',sand:'Areia',sandstone:'Arenito',gravel:'Cascalho',cobblestone:'Pedregulho',bedrock:'Rocha-mãe',coal_ore:'Minério de carvão',iron_ore:'Minério de ferro',gold_ore:'Minério de ouro',redstone_ore:'Minério de redstone',lapis_ore:'Minério de lápis-lazúli',diamond_ore:'Minério de diamante',emerald_ore:'Minério de esmeralda',obsidian:'Obsidiana',clay:'Argila',snow:'Neve',ice:'Gelo',netherrack:'Netherrack',glowstone:'Pedra luminosa',mossy_cobblestone:'Pedregulho com musgo',bricks:'Tijolos',cactus:'Cacto',stick:'Graveto',wooden_pickaxe:'Picareta de madeira',stone_pickaxe:'Picareta de pedra',wooden_axe:'Machado de madeira',stone_axe:'Machado de pedra',wooden_shovel:'Pá de madeira',stone_shovel:'Pá de pedra',wooden_sword:'Espada de madeira',stone_sword:'Espada de pedra',wooden_hoe:'Enxada de madeira',stone_hoe:'Enxada de pedra'};
 const blocks = new Map();
 const chunks = new Map();
 const blockOverrides = new Map();
@@ -752,7 +784,7 @@ function updateChunkWindow(force=false){
 }
 let lastChunkX=Infinity,lastChunkZ=Infinity;
 function putBlock(x,y,z,type,save=true){
- if(y<0)return;
+ if(y<0||!PLACEABLE_BLOCK_TYPES.includes(type))return;
  const id=key(x,y,z),cx=chunkCoord(x),cz=chunkCoord(z);
  if(save)blockOverrides.set(id,type);
  let chunk=getChunk(cx,cz);
@@ -878,7 +910,18 @@ const CRAFTING_RECIPES=[
  {size:2,pattern:["SS","SS"],output:"stone_bricks",count:4,label:"4 tijolos de pedra"},
  {size:2,pattern:["BB","BB"],output:"polished_stone",count:4,label:"4 pedras polidas"},
  {size:2,pattern:["DD","DD"],output:"coarse_dirt",count:4,label:"4 terras grossas"},
- {size:3,pattern:["PPP","P.P","PPP"],output:"wood_crate",count:1,label:"1 caixote de madeira"}
+ {size:3,pattern:["PPP","P.P","PPP"],output:"wood_crate",count:1,label:"1 caixote de madeira"},
+ {size:2,pattern:["P.","P."],output:"stick",count:4,label:"4 gravetos"},
+ {size:3,pattern:["PPP",".S.",".S."],output:"wooden_pickaxe",count:1,label:"1 picareta de madeira"},
+ {size:3,pattern:["SSS",".T.",".T."],output:"stone_pickaxe",count:1,label:"1 picareta de pedra"},
+ {size:3,pattern:["PP.","PT.",".T."],output:"wooden_axe",count:1,label:"1 machado de madeira"},
+ {size:3,pattern:["SS.","ST.",".T."],output:"stone_axe",count:1,label:"1 machado de pedra"},
+ {size:3,pattern:["P..","T..","T.."],output:"wooden_shovel",count:1,label:"1 pá de madeira"},
+ {size:3,pattern:["S..","T..","T.."],output:"stone_shovel",count:1,label:"1 pá de pedra"},
+ {size:3,pattern:["P..","P..","T.."],output:"wooden_sword",count:1,label:"1 espada de madeira"},
+ {size:3,pattern:["S..","S..","T.."],output:"stone_sword",count:1,label:"1 espada de pedra"},
+ {size:3,pattern:["PP.","T..","T.."],output:"wooden_hoe",count:1,label:"1 enxada de madeira"},
+ {size:3,pattern:["SS.","T..","T.."],output:"stone_hoe",count:1,label:"1 enxada de pedra"}
 ];
 let activeCraftingRecipe=null;
 let craftingCursor=null;
@@ -895,7 +938,7 @@ function craftingSlotIndices(){return craftingGridSize===2?[0,1,3,4]:[0,1,2,3,4,
 function findCraftingRecipe(){
  const placedItems=craftingSlotIndices().map(index=>craftingItems[index]).filter(Boolean);
  if(placedItems.length===1&&placedItems[0]==="wood")return {size:craftingGridSize,output:"planks",count:4,label:"4 tábuas"};
- const symbols={W:"wood",P:"planks",S:"stone",B:"stone_bricks",D:"dirt"};
+ const symbols={W:"wood",P:"planks",S:"stone",B:"stone_bricks",D:"dirt",T:"stick"};
  return CRAFTING_RECIPES.find(recipe=>{
   if(recipe.size!==craftingGridSize)return false;
   for(let y=0;y<craftingGridSize;y++)for(let x=0;x<craftingGridSize;x++){
@@ -1127,7 +1170,7 @@ function closeChat(){
  chatOpen=false;$('chat').classList.add('hidden');if(started)lock();
 }
 function commandHelp(){
- addChatLine('BLOCOS: grama, pedra, terra, madeira e folhas. Selecione com 1–5.');
+ addChatLine('BLOCOS: grama, pedra, terra, madeira e folhas. ITENS: gravetos, picaretas, machados, pás, espadas e enxadas.');
  addChatLine('MUNDO: /seed | /world seed <texto> | /world preset <classic|plains|mountains|valleys> | /world info');
  addChatLine('JOGADOR: /player spawn | /player tp <x> <y> <z> | /player speed <multiplicador> | /player jump <multiplicador>');
  addChatLine('MODO: /gamemode survival | /gamemode creative');
@@ -1506,6 +1549,7 @@ function interact(e){
   e.preventDefault();return;
  }
  if(e.button!==2)return;
+ if(!PLACEABLE_BLOCK_TYPES.includes(selected))return;
  const target=getTarget();if(!target)return;
  const b=target.block,n=target.normal;
  if(b.type==="crafting_table"){e.preventDefault();openInventory(true);return;}
@@ -1528,7 +1572,10 @@ function updateMining(dt){
   resetMining();return;
  }
  if(miningBlockKey!==id){miningBlockKey=id;miningElapsed=0;miningCrackStage=0;}
- const duration=MINING_SECONDS[b.type]??1;
+ let duration=MINING_SECONDS[b.type]??1;
+ const tool=selected||'';
+ const effectiveTool=(b.type==='stone'||b.type.endsWith('_ore')||b.type==='cobblestone'||b.type==='obsidian')?tool.endsWith('_pickaxe'):(b.type==='wood'||b.type==='planks'||b.type==='crafting_table'||b.type==='wood_crate'||b.type==='leaves')?tool.endsWith('_axe'):(b.type==='dirt'||b.type==='sand'||b.type==='gravel'||b.type==='clay'||b.type==='snow')?tool.endsWith('_shovel'):false;
+ if(effectiveTool)duration*=tool.startsWith('stone_')?.48:.72;
  miningElapsed=Math.min(duration,miningElapsed+dt);
  const stage=Math.min(5,Math.max(1,Math.ceil(miningElapsed/duration*5)));
  setMiningCrack(stage,b);
