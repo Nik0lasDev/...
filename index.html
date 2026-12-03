@@ -284,6 +284,9 @@ const furnaceProcess={input:null,output:null,remaining:0,total:0,count:0};
 const player={x:0,y:0,z:0,vx:0,vy:0,grounded:false,yaw:0,pitch:0};
 // Cache da última região carregada, inicializado antes de qualquer rotina de chunks.
 let lastChunkX=Infinity,lastChunkZ=Infinity;
+// Configuração espacial declarada junto ao estado global, antes de qualquer rotina de chunks.
+const CHUNK_SIZE=16;
+const RENDER_DISTANCE=6;
 let furnaceFuelRemaining=0;
 let furnaceOpen=false;
 
@@ -838,8 +841,8 @@ function updateDroppedItems(dt){
   }
  }
 }
-const CHUNK_SIZE = 16;
-const RENDER_DISTANCE = 6; // 13 x 13 chunks: 208 x 208 blocos carregados.
+
+
 const key=(x,y,z)=>x+','+y+','+z;
 const chunkKey=(x,z)=>x+','+z;
 const chunkCoord=value=>Math.floor(value/CHUNK_SIZE);
