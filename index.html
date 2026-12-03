@@ -490,10 +490,11 @@ const netherrackTexture=makeBlockTexture('#713b3b',['#8e4944','#552d34','#a15a50
 const glowstoneTexture=makeBlockTexture('#b99a52',['#e4c66e','#f4df91','#92743d','#d8b75d'],54);
 const mossyCobbleTexture=makeBlockTexture('#6f7770',['#536d4b','#8a9185','#53605a','#a0a18c'],42);
 const brickTexture=makeBlockTexture('#925b4b',['#754538','#b1765d','#824d42'],25);
+const cactusTexture=makeBlockTexture('#397b35',['#285f2c','#5a9b42','#78b94f','#2f6c30'],38,ctx=>{ctx.fillStyle='#b4d66b';ctx.fillRect(3,0,1,16);ctx.fillRect(11,0,1,16);ctx.fillStyle='#24552a';ctx.fillRect(7,0,1,16);});
 // Reutiliza as mesmas texturas do mundo nos ícones da hotbar.
 const inventoryTextureUrls={};
 function applyInventoryTextures(){
- const icons={grass:grassSide,stone:stoneTexture,dirt:dirtTexture,wood:woodSide,leaves:leavesTexture,planks:planksTexture,crafting_table:craftingTableTexture,stone_bricks:stoneBricksTexture,polished_stone:polishedStoneTexture,coarse_dirt:coarseDirtTexture,wood_crate:crateTexture,sand:sandTexture,sandstone:sandstoneTexture,gravel:gravelTexture,cobblestone:cobblestoneTexture,bedrock:bedrockTexture,coal_ore:coalOreTexture,iron_ore:ironOreTexture,gold_ore:goldOreTexture,redstone_ore:redstoneOreTexture,lapis_ore:lapisOreTexture,diamond_ore:diamondOreTexture,emerald_ore:emeraldOreTexture,obsidian:obsidianTexture,clay:clayTexture,snow:snowTexture,ice:iceTexture,netherrack:netherrackTexture,glowstone:glowstoneTexture,mossy_cobblestone:mossyCobbleTexture,bricks:brickTexture};
+ const icons={grass:grassSide,stone:stoneTexture,dirt:dirtTexture,wood:woodSide,leaves:leavesTexture,planks:planksTexture,crafting_table:craftingTableTexture,stone_bricks:stoneBricksTexture,polished_stone:polishedStoneTexture,coarse_dirt:coarseDirtTexture,wood_crate:crateTexture,sand:sandTexture,sandstone:sandstoneTexture,gravel:gravelTexture,cobblestone:cobblestoneTexture,bedrock:bedrockTexture,coal_ore:coalOreTexture,iron_ore:ironOreTexture,gold_ore:goldOreTexture,redstone_ore:redstoneOreTexture,lapis_ore:lapisOreTexture,diamond_ore:diamondOreTexture,emerald_ore:emeraldOreTexture,obsidian:obsidianTexture,clay:clayTexture,snow:snowTexture,ice:iceTexture,netherrack:netherrackTexture,glowstone:glowstoneTexture,mossy_cobblestone:mossyCobbleTexture,bricks:brickTexture,cactus:cactusTexture};
  // A hotbar é criada dinamicamente; nunca presumir que um ícone já existe.
  for(const swatch of document.querySelectorAll('#hotbar .swatch, #inventoryGrid .swatch, #inventoryHotbar .swatch, #craftingMaterialsGrid .swatch, #craftingGrid .swatch')){
   if(!swatch?.style)continue;
@@ -535,10 +536,10 @@ const materials = {
  stone_bricks:new THREE.MeshLambertMaterial({map:stoneBricksTexture}),
  polished_stone:new THREE.MeshLambertMaterial({map:polishedStoneTexture}),
  coarse_dirt:new THREE.MeshLambertMaterial({map:coarseDirtTexture}),
- wood_crate:new THREE.MeshLambertMaterial({map:crateTexture}),sand:new THREE.MeshLambertMaterial({map:sandTexture}),sandstone:new THREE.MeshLambertMaterial({map:sandstoneTexture}),gravel:new THREE.MeshLambertMaterial({map:gravelTexture}),cobblestone:new THREE.MeshLambertMaterial({map:cobblestoneTexture}),bedrock:new THREE.MeshLambertMaterial({map:bedrockTexture}),coal_ore:new THREE.MeshLambertMaterial({map:coalOreTexture}),iron_ore:new THREE.MeshLambertMaterial({map:ironOreTexture}),gold_ore:new THREE.MeshLambertMaterial({map:goldOreTexture}),redstone_ore:new THREE.MeshLambertMaterial({map:redstoneOreTexture}),lapis_ore:new THREE.MeshLambertMaterial({map:lapisOreTexture}),diamond_ore:new THREE.MeshLambertMaterial({map:diamondOreTexture}),emerald_ore:new THREE.MeshLambertMaterial({map:emeraldOreTexture}),obsidian:new THREE.MeshLambertMaterial({map:obsidianTexture}),clay:new THREE.MeshLambertMaterial({map:clayTexture}),snow:new THREE.MeshLambertMaterial({map:snowTexture}),ice:new THREE.MeshLambertMaterial({map:iceTexture}),netherrack:new THREE.MeshLambertMaterial({map:netherrackTexture}),glowstone:new THREE.MeshLambertMaterial({map:glowstoneTexture}),mossy_cobblestone:new THREE.MeshLambertMaterial({map:mossyCobbleTexture}),bricks:new THREE.MeshLambertMaterial({map:brickTexture})
+ wood_crate:new THREE.MeshLambertMaterial({map:crateTexture}),sand:new THREE.MeshLambertMaterial({map:sandTexture}),sandstone:new THREE.MeshLambertMaterial({map:sandstoneTexture}),gravel:new THREE.MeshLambertMaterial({map:gravelTexture}),cobblestone:new THREE.MeshLambertMaterial({map:cobblestoneTexture}),bedrock:new THREE.MeshLambertMaterial({map:bedrockTexture}),coal_ore:new THREE.MeshLambertMaterial({map:coalOreTexture}),iron_ore:new THREE.MeshLambertMaterial({map:ironOreTexture}),gold_ore:new THREE.MeshLambertMaterial({map:goldOreTexture}),redstone_ore:new THREE.MeshLambertMaterial({map:redstoneOreTexture}),lapis_ore:new THREE.MeshLambertMaterial({map:lapisOreTexture}),diamond_ore:new THREE.MeshLambertMaterial({map:diamondOreTexture}),emerald_ore:new THREE.MeshLambertMaterial({map:emeraldOreTexture}),obsidian:new THREE.MeshLambertMaterial({map:obsidianTexture}),clay:new THREE.MeshLambertMaterial({map:clayTexture}),snow:new THREE.MeshLambertMaterial({map:snowTexture}),ice:new THREE.MeshLambertMaterial({map:iceTexture}),netherrack:new THREE.MeshLambertMaterial({map:netherrackTexture}),glowstone:new THREE.MeshLambertMaterial({map:glowstoneTexture}),mossy_cobblestone:new THREE.MeshLambertMaterial({map:mossyCobbleTexture}),bricks:new THREE.MeshLambertMaterial({map:brickTexture}),cactus:new THREE.MeshLambertMaterial({map:cactusTexture})
 };
-const BLOCK_TYPES=['grass','stone','dirt','wood','leaves','planks','crafting_table','stone_bricks','polished_stone','coarse_dirt','wood_crate','sand','sandstone','gravel','cobblestone','bedrock','coal_ore','iron_ore','gold_ore','redstone_ore','lapis_ore','diamond_ore','emerald_ore','obsidian','clay','snow','ice','netherrack','glowstone','mossy_cobblestone','bricks'];
-const BLOCK_LABELS={grass:'Grama',stone:'Pedra',dirt:'Terra',wood:'Madeira',leaves:'Folhas',planks:'Tábuas',crafting_table:'Bancada de criação',stone_bricks:'Tijolos de pedra',polished_stone:'Pedra polida',coarse_dirt:'Terra grossa',wood_crate:'Caixote de madeira',sand:'Areia',sandstone:'Arenito',gravel:'Cascalho',cobblestone:'Pedregulho',bedrock:'Rocha-mãe',coal_ore:'Minério de carvão',iron_ore:'Minério de ferro',gold_ore:'Minério de ouro',redstone_ore:'Minério de redstone',lapis_ore:'Minério de lápis-lazúli',diamond_ore:'Minério de diamante',emerald_ore:'Minério de esmeralda',obsidian:'Obsidiana',clay:'Argila',snow:'Neve',ice:'Gelo',netherrack:'Netherrack',glowstone:'Pedra luminosa',mossy_cobblestone:'Pedregulho com musgo',bricks:'Tijolos'};
+const BLOCK_TYPES=['grass','stone','dirt','wood','leaves','planks','crafting_table','stone_bricks','polished_stone','coarse_dirt','wood_crate','sand','sandstone','gravel','cobblestone','bedrock','coal_ore','iron_ore','gold_ore','redstone_ore','lapis_ore','diamond_ore','emerald_ore','obsidian','clay','snow','ice','netherrack','glowstone','mossy_cobblestone','bricks','cactus'];
+const BLOCK_LABELS={grass:'Grama',stone:'Pedra',dirt:'Terra',wood:'Madeira',leaves:'Folhas',planks:'Tábuas',crafting_table:'Bancada de criação',stone_bricks:'Tijolos de pedra',polished_stone:'Pedra polida',coarse_dirt:'Terra grossa',wood_crate:'Caixote de madeira',sand:'Areia',sandstone:'Arenito',gravel:'Cascalho',cobblestone:'Pedregulho',bedrock:'Rocha-mãe',coal_ore:'Minério de carvão',iron_ore:'Minério de ferro',gold_ore:'Minério de ouro',redstone_ore:'Minério de redstone',lapis_ore:'Minério de lápis-lazúli',diamond_ore:'Minério de diamante',emerald_ore:'Minério de esmeralda',obsidian:'Obsidiana',clay:'Argila',snow:'Neve',ice:'Gelo',netherrack:'Netherrack',glowstone:'Pedra luminosa',mossy_cobblestone:'Pedregulho com musgo',bricks:'Tijolos',cactus:'Cacto'};
 const blocks = new Map();
 const chunks = new Map();
 const blockOverrides = new Map();
@@ -698,7 +699,7 @@ function generateChunk(cx,cz){
    }
    if(biome==="snowy"&&height>0&&hash2(x+71,z-93)>.25)addLoadedBlock(chunk,x,height+1,z,"snow");
    if(biome==="desert"&&hash2(x-517,z+211)>.985){
-    for(let h=1;h<=2+(Math.abs(Math.floor(hash2(x,z)*1000))%2);h++)addLoadedBlock(chunk,x,height+h,z,"netherrack");
+    for(let h=1;h<=2+(Math.abs(Math.floor(hash2(x,z)*1000))%2);h++)addLoadedBlock(chunk,x,height+h,z,"cactus");
    }
   }
  }
@@ -1264,7 +1265,7 @@ function collidesAt(x,y,z){
 function findSpawnHeight(x,z){
  const minX=Math.floor(x-radius),maxX=Math.floor(x+radius);
  const minZ=Math.floor(z-radius),maxZ=Math.floor(z+radius);
- const maxBlockY=Math.max(...Object.values(WORLD_PRESETS).map(p=>p.max))+2;
+ const maxBlockY=Math.max(...Object.values(WORLD_PRESETS).map(p=>p.max))+10;
  let highestTop=0;
  for(let bx=minX;bx<=maxX;bx++)for(let bz=minZ;bz<=maxZ;bz++){
   for(let by=maxBlockY;by>=0;by--){
