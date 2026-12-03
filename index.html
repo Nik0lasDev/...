@@ -256,6 +256,9 @@ import * as THREE from 'three';
 
 // Estado de morte inicializado antes de qualquer callback ou rotina de inicialização.
 let dead=false;
+const blocks = new Map();
+const chunks = new Map();
+const blockOverrides = new Map();
 let currentWorldId=null,currentWorldName='',selectedWorldId=null,saveInProgress=Promise.resolve();
 const equippedArmor={helmet:null,chestplate:null,leggings:null,boots:null};
 const toolDurability={};
@@ -687,9 +690,6 @@ const keys=new Set();
 
 for(const type of ITEM_TYPES)materials[type]=new THREE.MeshLambertMaterial({map:itemTextures[type],transparent:true,alphaTest:.08});
 const BLOCK_LABELS={grass:'Grama',stone:'Pedra',dirt:'Terra',wood:'Madeira',leaves:'Folhas',planks:'Tábuas',crafting_table:'Bancada de criação',stone_bricks:'Tijolos de pedra',polished_stone:'Pedra polida',coarse_dirt:'Terra grossa',wood_crate:'Caixote de madeira',sand:'Areia',sandstone:'Arenito',gravel:'Cascalho',cobblestone:'Pedregulho',bedrock:'Rocha-mãe',coal_ore:'Minério de carvão',iron_ore:'Minério de ferro',gold_ore:'Minério de ouro',redstone_ore:'Minério de redstone',lapis_ore:'Minério de lápis-lazúli',diamond_ore:'Minério de diamante',emerald_ore:'Minério de esmeralda',obsidian:'Obsidiana',clay:'Argila',snow:'Neve',ice:'Gelo',netherrack:'Netherrack',glowstone:'Pedra luminosa',mossy_cobblestone:'Pedregulho com musgo',bricks:'Tijolos',cactus:'Cacto',furnace:'Fornalha',stick:'Graveto',wooden_pickaxe:'Picareta de madeira',stone_pickaxe:'Picareta de pedra',wooden_axe:'Machado de madeira',stone_axe:'Machado de pedra',wooden_shovel:'Pá de madeira',stone_shovel:'Pá de pedra',wooden_sword:'Espada de madeira',stone_sword:'Espada de pedra',wooden_hoe:'Enxada de madeira',stone_hoe:'Enxada de pedra',iron_pickaxe:'Picareta de ferro',iron_axe:'Machado de ferro',iron_shovel:'Pá de ferro',iron_sword:'Espada de ferro',iron_hoe:'Enxada de ferro',gold_pickaxe:'Picareta de ouro',gold_axe:'Machado de ouro',gold_shovel:'Pá de ouro',gold_sword:'Espada de ouro',gold_hoe:'Enxada de ouro',diamond_pickaxe:'Picareta de diamante',diamond_axe:'Machado de diamante',diamond_shovel:'Pá de diamante',diamond_sword:'Espada de diamante',diamond_hoe:'Enxada de diamante',coal:'Carvão',raw_iron:'Ferro bruto',raw_gold:'Ouro bruto',redstone_dust:'Pó de redstone',lapis_lazuli:'Lápis-lazúli',diamond:'Diamante',emerald:'Esmeralda',iron_ingot:'Barra de ferro',gold_ingot:'Barra de ouro',wheat:'Trigo',apple:'Maçã',bread:'Pão',string:'Linha',feather:'Pena',flint:'Pederneira',bow:'Arco',arrow:'Flecha',iron_helmet:'Capacete de ferro',iron_chestplate:'Peitoral de ferro',iron_leggings:'Calças de ferro',iron_boots:'Botas de ferro',gold_helmet:'Capacete de ouro',gold_chestplate:'Peitoral de ouro',gold_leggings:'Calças de ouro',gold_boots:'Botas de ouro',diamond_helmet:'Capacete de diamante',diamond_chestplate:'Peitoral de diamante',diamond_leggings:'Calças de diamante',diamond_boots:'Botas de diamante'};
-const blocks = new Map();
-const chunks = new Map();
-const blockOverrides = new Map();
 
 const mobs=[];
 const mobMaterials={
