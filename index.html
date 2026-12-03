@@ -524,13 +524,15 @@ function createItemTexture(type){
   ctx.clearRect(0,0,16,16);
   const handle=wooden?'#80502d':'#777f83',edge=wooden?'#50351f':'#3e4549',head=wooden?'#c18a4b':'#aeb5b8',tool=type.split('_')[1];
   if(type==='stick'){ctx.fillStyle='#80502d';ctx.fillRect(7,1,3,14);ctx.fillStyle='#c18a4b';ctx.fillRect(8,2,1,12);return;}
-  const gems={coal:['#17191a','#45494b'],raw_iron:['#9b8170','#d0b6a3'],raw_gold:['#b28a2e','#f3d45c'],redstone_dust:['#8c1717','#f04b3f'],lapis_lazuli:['#183d91','#4c80df'],diamond:['#39bfc0','#b4ffff'],emerald:['#168b49','#6ce89a']};
+  const gems={coal:['#17191a','#45494b'],raw_iron:['#9b8170','#d0b6a3'],raw_gold:['#b28a2e','#f3d45c'],iron_ingot:['#858f94','#d8e0e2'],gold_ingot:['#b28a2e','#ffe16b'],redstone_dust:['#8c1717','#f04b3f'],lapis_lazuli:['#183d91','#4c80df'],diamond:['#39bfc0','#b4ffff'],emerald:['#168b49','#6ce89a'],wheat:['#9b742b','#f0d36b'],apple:['#8d1e19','#ed4b35'],bread:['#95602d','#e6b96e'],string:['#c5bca7','#f3eee0'],feather:['#b8b9b3','#f4f0e5'],flint:['#34383b','#777e82'],arrow:['#80502d','#d8d8d0']};
   if(gems[type]){
    const [dark,light]=gems[type];ctx.fillStyle=dark;
    ctx.fillRect(4,5,8,6);ctx.fillRect(6,3,5,2);ctx.fillRect(6,11,4,2);
    ctx.fillStyle=light;ctx.fillRect(6,5,4,2);ctx.fillRect(5,7,2,2);ctx.fillRect(9,8,2,2);
    speckle(ctx,[dark,light],4);return;
   }
+  if(type.endsWith('_helmet')||type.endsWith('_chestplate')||type.endsWith('_leggings')||type.endsWith('_boots')){const tier=type.startsWith('iron_')?'#aeb8bd':type.startsWith('gold_')?'#e5bf48':'#46d2d0';ctx.fillStyle='#343a3d';if(type.endsWith('_helmet')){ctx.fillRect(3,3,10,3);ctx.fillRect(2,6,12,4);ctx.fillRect(4,10,8,2);}else if(type.endsWith('_chestplate')){ctx.fillRect(3,2,10,12);ctx.fillRect(1,3,3,5);ctx.fillRect(12,3,3,5);}else if(type.endsWith('_leggings')){ctx.fillRect(3,2,10,5);ctx.fillRect(3,7,4,8);ctx.fillRect(9,7,4,8);}else{ctx.fillRect(3,8,4,6);ctx.fillRect(9,8,4,6);ctx.fillRect(2,13,6,2);ctx.fillRect(8,13,6,2);}ctx.fillStyle=tier;ctx.fillRect(4,4,8,2);ctx.fillRect(4,7,2,3);ctx.fillRect(10,7,2,3);return;}
+  if(type==='bow'){ctx.fillStyle='#80502d';ctx.fillRect(4,1,2,2);ctx.fillRect(7,3,2,2);ctx.fillRect(9,6,2,4);ctx.fillRect(7,11,2,2);ctx.fillRect(4,13,2,2);ctx.fillStyle='#e5ddc8';ctx.fillRect(6,3,1,10);return;}
   ctx.fillStyle=edge;
   if(tool==='pickaxe'){ctx.fillRect(2,2,12,3);ctx.fillRect(2,4,3,3);ctx.fillRect(11,4,3,3);ctx.fillRect(7,4,3,11);}
   else if(tool==='axe'){ctx.fillRect(7,4,3,11);ctx.fillRect(3,1,8,6);ctx.fillRect(2,3,3,4);}
@@ -551,6 +553,7 @@ function createItemTexture(type){
  });
 }
 for(const type of ITEM_TYPES)itemTextures[type]=createItemTexture(type);
+const furnaceTexture=pixelTexture(ctx=>{ctx.fillStyle='#77736c';ctx.fillRect(0,0,16,16);speckle(ctx,['#5e5b55','#aaa49a','#858078'],22);ctx.fillStyle='#292a2a';ctx.fillRect(3,5,10,8);ctx.fillStyle='#48433b';ctx.fillRect(4,6,8,6);ctx.fillStyle='#c45b20';ctx.fillRect(6,9,4,3);ctx.fillStyle='#f4a33b';ctx.fillRect(7,8,2,3);});
 const materials = {
  grass:[
   new THREE.MeshLambertMaterial({map:grassSide}),
@@ -573,13 +576,13 @@ const materials = {
  stone_bricks:new THREE.MeshLambertMaterial({map:stoneBricksTexture}),
  polished_stone:new THREE.MeshLambertMaterial({map:polishedStoneTexture}),
  coarse_dirt:new THREE.MeshLambertMaterial({map:coarseDirtTexture}),
- wood_crate:new THREE.MeshLambertMaterial({map:crateTexture}),sand:new THREE.MeshLambertMaterial({map:sandTexture}),sandstone:new THREE.MeshLambertMaterial({map:sandstoneTexture}),gravel:new THREE.MeshLambertMaterial({map:gravelTexture}),cobblestone:new THREE.MeshLambertMaterial({map:cobblestoneTexture}),bedrock:new THREE.MeshLambertMaterial({map:bedrockTexture}),coal_ore:new THREE.MeshLambertMaterial({map:coalOreTexture}),iron_ore:new THREE.MeshLambertMaterial({map:ironOreTexture}),gold_ore:new THREE.MeshLambertMaterial({map:goldOreTexture}),redstone_ore:new THREE.MeshLambertMaterial({map:redstoneOreTexture}),lapis_ore:new THREE.MeshLambertMaterial({map:lapisOreTexture}),diamond_ore:new THREE.MeshLambertMaterial({map:diamondOreTexture}),emerald_ore:new THREE.MeshLambertMaterial({map:emeraldOreTexture}),obsidian:new THREE.MeshLambertMaterial({map:obsidianTexture}),clay:new THREE.MeshLambertMaterial({map:clayTexture}),snow:new THREE.MeshLambertMaterial({map:snowTexture}),ice:new THREE.MeshLambertMaterial({map:iceTexture}),netherrack:new THREE.MeshLambertMaterial({map:netherrackTexture}),glowstone:new THREE.MeshLambertMaterial({map:glowstoneTexture}),mossy_cobblestone:new THREE.MeshLambertMaterial({map:mossyCobbleTexture}),bricks:new THREE.MeshLambertMaterial({map:brickTexture}),cactus:new THREE.MeshLambertMaterial({map:cactusTexture})
+ wood_crate:new THREE.MeshLambertMaterial({map:crateTexture}),furnace:new THREE.MeshLambertMaterial({map:furnaceTexture}),sand:new THREE.MeshLambertMaterial({map:sandTexture}),sandstone:new THREE.MeshLambertMaterial({map:sandstoneTexture}),gravel:new THREE.MeshLambertMaterial({map:gravelTexture}),cobblestone:new THREE.MeshLambertMaterial({map:cobblestoneTexture}),bedrock:new THREE.MeshLambertMaterial({map:bedrockTexture}),coal_ore:new THREE.MeshLambertMaterial({map:coalOreTexture}),iron_ore:new THREE.MeshLambertMaterial({map:ironOreTexture}),gold_ore:new THREE.MeshLambertMaterial({map:goldOreTexture}),redstone_ore:new THREE.MeshLambertMaterial({map:redstoneOreTexture}),lapis_ore:new THREE.MeshLambertMaterial({map:lapisOreTexture}),diamond_ore:new THREE.MeshLambertMaterial({map:diamondOreTexture}),emerald_ore:new THREE.MeshLambertMaterial({map:emeraldOreTexture}),obsidian:new THREE.MeshLambertMaterial({map:obsidianTexture}),clay:new THREE.MeshLambertMaterial({map:clayTexture}),snow:new THREE.MeshLambertMaterial({map:snowTexture}),ice:new THREE.MeshLambertMaterial({map:iceTexture}),netherrack:new THREE.MeshLambertMaterial({map:netherrackTexture}),glowstone:new THREE.MeshLambertMaterial({map:glowstoneTexture}),mossy_cobblestone:new THREE.MeshLambertMaterial({map:mossyCobbleTexture}),bricks:new THREE.MeshLambertMaterial({map:brickTexture}),cactus:new THREE.MeshLambertMaterial({map:cactusTexture})
 };
 for(const type of ITEM_TYPES)materials[type]=new THREE.MeshLambertMaterial({map:itemTextures[type],transparent:true,alphaTest:.08});
-const PLACEABLE_BLOCK_TYPES=['grass','stone','dirt','wood','leaves','planks','crafting_table','stone_bricks','polished_stone','coarse_dirt','wood_crate','sand','sandstone','gravel','cobblestone','bedrock','coal_ore','iron_ore','gold_ore','redstone_ore','lapis_ore','diamond_ore','emerald_ore','obsidian','clay','snow','ice','netherrack','glowstone','mossy_cobblestone','bricks','cactus'];
-const ITEM_TYPES=['stick','coal','raw_iron','raw_gold','redstone_dust','lapis_lazuli','diamond','emerald','wooden_pickaxe','stone_pickaxe','wooden_axe','stone_axe','wooden_shovel','stone_shovel','wooden_sword','stone_sword','wooden_hoe','stone_hoe'];
+const PLACEABLE_BLOCK_TYPES=['grass','stone','dirt','wood','leaves','planks','crafting_table','furnace','stone_bricks','polished_stone','coarse_dirt','wood_crate','sand','sandstone','gravel','cobblestone','bedrock','coal_ore','iron_ore','gold_ore','redstone_ore','lapis_ore','diamond_ore','emerald_ore','obsidian','clay','snow','ice','netherrack','glowstone','mossy_cobblestone','bricks','cactus'];
+const ITEM_TYPES=['stick','coal','raw_iron','raw_gold','iron_ingot','gold_ingot','redstone_dust','lapis_lazuli','diamond','emerald','wheat','apple','bread','string','feather','flint','bow','arrow','wooden_pickaxe','stone_pickaxe','wooden_axe','stone_axe','wooden_shovel','stone_shovel','wooden_sword','stone_sword','wooden_hoe','stone_hoe','iron_helmet','iron_chestplate','iron_leggings','iron_boots','gold_helmet','gold_chestplate','gold_leggings','gold_boots','diamond_helmet','diamond_chestplate','diamond_leggings','diamond_boots'];
 const BLOCK_TYPES=[...PLACEABLE_BLOCK_TYPES,...ITEM_TYPES];
-const BLOCK_LABELS={grass:'Grama',stone:'Pedra',dirt:'Terra',wood:'Madeira',leaves:'Folhas',planks:'Tábuas',crafting_table:'Bancada de criação',stone_bricks:'Tijolos de pedra',polished_stone:'Pedra polida',coarse_dirt:'Terra grossa',wood_crate:'Caixote de madeira',sand:'Areia',sandstone:'Arenito',gravel:'Cascalho',cobblestone:'Pedregulho',bedrock:'Rocha-mãe',coal_ore:'Minério de carvão',iron_ore:'Minério de ferro',gold_ore:'Minério de ouro',redstone_ore:'Minério de redstone',lapis_ore:'Minério de lápis-lazúli',diamond_ore:'Minério de diamante',emerald_ore:'Minério de esmeralda',obsidian:'Obsidiana',clay:'Argila',snow:'Neve',ice:'Gelo',netherrack:'Netherrack',glowstone:'Pedra luminosa',mossy_cobblestone:'Pedregulho com musgo',bricks:'Tijolos',cactus:'Cacto',stick:'Graveto',wooden_pickaxe:'Picareta de madeira',stone_pickaxe:'Picareta de pedra',wooden_axe:'Machado de madeira',stone_axe:'Machado de pedra',wooden_shovel:'Pá de madeira',stone_shovel:'Pá de pedra',wooden_sword:'Espada de madeira',stone_sword:'Espada de pedra',wooden_hoe:'Enxada de madeira',stone_hoe:'Enxada de pedra',coal:'Carvão',raw_iron:'Ferro bruto',raw_gold:'Ouro bruto',redstone_dust:'Pó de redstone',lapis_lazuli:'Lápis-lazúli',diamond:'Diamante',emerald:'Esmeralda'};
+const BLOCK_LABELS={grass:'Grama',stone:'Pedra',dirt:'Terra',wood:'Madeira',leaves:'Folhas',planks:'Tábuas',crafting_table:'Bancada de criação',stone_bricks:'Tijolos de pedra',polished_stone:'Pedra polida',coarse_dirt:'Terra grossa',wood_crate:'Caixote de madeira',sand:'Areia',sandstone:'Arenito',gravel:'Cascalho',cobblestone:'Pedregulho',bedrock:'Rocha-mãe',coal_ore:'Minério de carvão',iron_ore:'Minério de ferro',gold_ore:'Minério de ouro',redstone_ore:'Minério de redstone',lapis_ore:'Minério de lápis-lazúli',diamond_ore:'Minério de diamante',emerald_ore:'Minério de esmeralda',obsidian:'Obsidiana',clay:'Argila',snow:'Neve',ice:'Gelo',netherrack:'Netherrack',glowstone:'Pedra luminosa',mossy_cobblestone:'Pedregulho com musgo',bricks:'Tijolos',cactus:'Cacto',furnace:'Fornalha',stick:'Graveto',wooden_pickaxe:'Picareta de madeira',stone_pickaxe:'Picareta de pedra',wooden_axe:'Machado de madeira',stone_axe:'Machado de pedra',wooden_shovel:'Pá de madeira',stone_shovel:'Pá de pedra',wooden_sword:'Espada de madeira',stone_sword:'Espada de pedra',wooden_hoe:'Enxada de madeira',stone_hoe:'Enxada de pedra',coal:'Carvão',raw_iron:'Ferro bruto',raw_gold:'Ouro bruto',redstone_dust:'Pó de redstone',lapis_lazuli:'Lápis-lazúli',diamond:'Diamante',emerald:'Esmeralda',iron_ingot:'Barra de ferro',gold_ingot:'Barra de ouro',wheat:'Trigo',apple:'Maçã',bread:'Pão',string:'Linha',feather:'Pena',flint:'Pederneira',bow:'Arco',arrow:'Flecha',iron_helmet:'Capacete de ferro',iron_chestplate:'Peitoral de ferro',iron_leggings:'Calças de ferro',iron_boots:'Botas de ferro',gold_helmet:'Capacete de ouro',gold_chestplate:'Peitoral de ouro',gold_leggings:'Calças de ouro',gold_boots:'Botas de ouro',diamond_helmet:'Capacete de diamante',diamond_chestplate:'Peitoral de diamante',diamond_leggings:'Calças de diamante',diamond_boots:'Botas de diamante'};
 const blocks = new Map();
 const chunks = new Map();
 const blockOverrides = new Map();
@@ -929,7 +932,24 @@ const CRAFTING_RECIPES=[
  {size:3,pattern:["P..","P..","T.."],output:"wooden_sword",count:1,label:"1 espada de madeira"},
  {size:3,pattern:["S..","S..","T.."],output:"stone_sword",count:1,label:"1 espada de pedra"},
  {size:3,pattern:["PP.","T..","T.."],output:"wooden_hoe",count:1,label:"1 enxada de madeira"},
- {size:3,pattern:["SS.","T..","T.."],output:"stone_hoe",count:1,label:"1 enxada de pedra"}
+ {size:3,pattern:["SS.","T..","T.."],output:"stone_hoe",count:1,label:"1 enxada de pedra"},
+ {size:2,pattern:["CC","CC"],output:"furnace",count:1,label:"1 fornalha"},
+ {size:3,pattern:["III","I.I","..."],output:"iron_helmet",count:1,label:"1 capacete de ferro"},
+ {size:3,pattern:["I.I","III","III"],output:"iron_chestplate",count:1,label:"1 peitoral de ferro"},
+ {size:3,pattern:["III","I.I","I.I"],output:"iron_leggings",count:1,label:"1 calças de ferro"},
+ {size:3,pattern:["...","I.I","I.I"],output:"iron_boots",count:1,label:"1 botas de ferro"},
+ {size:3,pattern:["GGG","G.G","..."],output:"gold_helmet",count:1,label:"1 capacete de ouro"},
+ {size:3,pattern:["G.G","GGG","GGG"],output:"gold_chestplate",count:1,label:"1 peitoral de ouro"},
+ {size:3,pattern:["GGG","G.G","G.G"],output:"gold_leggings",count:1,label:"1 calças de ouro"},
+ {size:3,pattern:["...","G.G","G.G"],output:"gold_boots",count:1,label:"1 botas de ouro"},
+ {size:3,pattern:["MMM","M.M","..."],output:"diamond_helmet",count:1,label:"1 capacete de diamante"},
+ {size:3,pattern:["M.M","MMM","MMM"],output:"diamond_chestplate",count:1,label:"1 peitoral de diamante"},
+ {size:3,pattern:["MMM","M.M","M.M"],output:"diamond_leggings",count:1,label:"1 calças de diamante"},
+ {size:3,pattern:["...","M.M","M.M"],output:"diamond_boots",count:1,label:"1 botas de diamante"},
+ {size:3,pattern:["WWW","...","..."],output:"bread",count:1,label:"1 pão"},
+ {size:3,pattern:[".T.","T.T",".T."],output:"bow",count:1,label:"1 arco"},
+ {size:3,pattern:["F..","T..","E.."],output:"arrow",count:4,label:"4 flechas"},
+ {size:3,pattern:[".L.","L.L",".L."],output:"string",count:1,label:"1 linha"}
 ];
 let activeCraftingRecipe=null;
 let craftingCursor=null;
@@ -946,7 +966,7 @@ function craftingSlotIndices(){return craftingGridSize===2?[0,1,3,4]:[0,1,2,3,4,
 function findCraftingRecipe(){
  const placedItems=craftingSlotIndices().map(index=>craftingItems[index]).filter(Boolean);
  if(placedItems.length===1&&placedItems[0]==="wood")return {size:craftingGridSize,output:"planks",count:4,label:"4 tábuas"};
- const symbols={W:"wood",P:"planks",S:"stone",B:"stone_bricks",D:"dirt",T:"stick"};
+ const symbols={W:"wood",P:"planks",S:"stone",B:"stone_bricks",D:"dirt",T:"stick",I:"iron_ingot",G:"gold_ingot",M:"diamond",F:"flint",E:"feather",L:"string"};
  return CRAFTING_RECIPES.find(recipe=>{
   if(recipe.size!==craftingGridSize)return false;
   for(let y=0;y<craftingGridSize;y++)for(let x=0;x<craftingGridSize;x++){
