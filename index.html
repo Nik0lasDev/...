@@ -1217,7 +1217,7 @@ function generateChunk(cx,cz){
     if(y>=2&&y<=5&&hash2(x+811,z-199)>.997)type='lava';
    if(type)addLoadedBlock(chunk,x,y,z,type);
    }
-   if(height<=44&&biome!=='desert'&&noise2(x+113,z-271,38)>.28){for(let waterY=height+1;waterY<=44;waterY++)if(!blocks.has(key(x,waterY,z)))addLoadedBlock(chunk,x,waterY,z,'water');}
+   if(height<=44&&biome!=='desert'&&biome!=='snowy'&&noise2(x+113,z-271,38)>.28){for(let waterY=height+1;waterY<=44;waterY++)if(!blocks.has(key(x,waterY,z)))addLoadedBlock(chunk,x,waterY,z,'water');}
    if(biome==="snowy"&&height>0&&hash2(x+71,z-93)>.25)addLoadedBlock(chunk,x,height+1,z,"snow");
    if(biome==="desert"&&hash2(x-517,z+211)>.985){
     for(let h=1;h<=2+(Math.abs(Math.floor(hash2(x,z)*1000))%2);h++)addLoadedBlock(chunk,x,height+h,z,"cactus");
@@ -2225,9 +2225,9 @@ document.addEventListener('mouseup',e=>{if(e.button===0)resetMining();});
 window.addEventListener('blur',resetMining);
 function updateFluids(dt){
  fluidTickClock+=dt;if(fluidTickClock<.45)return;fluidTickClock=0;
- const fluidBlocks=[...blocks.values()].filter(block=>block.type==='water'||block.type==='lava');
- for(const block of fluidBlocks){
-  const id=key(block.x,block.y,block.z),level=fluidLevels.get(id)||0,max=block.type==='water'?4:2,below=key(block.x,block.y-1,block.z);
+ const fluidBlocks=[];for(const [id,level] of fluidLevels){const block=blocks.get(id);if(block&&(block.type==='water'||block.type==='lava'))fluidBlocks.push({block,id,level});}
+ for(const entry of fluidBlocks){
+  const block=entry.block,id=entry.id,level=entry.level,max=block.type==='water'?4:2,below=key(block.x,block.y-1,block.z);
   if(block.y>1&&!blocks.has(below)){putBlock(block.x,block.y-1,block.z,block.type);fluidLevels.set(below,level);continue;}
   if(level>=max)continue;
   for(const dir of [[1,0],[-1,0],[0,1],[0,-1]]){
@@ -2255,7 +2255,7 @@ function updateFire(dt){
    }
   }
  }
- for(const lava of [...blocks.values()].filter(block=>block.type==='lava')){if(Math.random()>.035)continue;for(const dir of [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]){const x=lava.x+dir[0],z=lava.z+dir[1],near=blocks.get(key(x,lava.y,z));if(near&&['wood','planks','leaves','wood_crate','crafting_table'].includes(near.type)&&!blocks.has(key(x,lava.y+1,z)))putBlock(x,lava.y+1,z,'fire');}}
+ for(const [id] of fluidLevels){const lava=blocks.get(id);if(!lava||lava.type!=='lava'||Math.random()>.035)continue;for(const dir of [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]){const x=lava.x+dir[0],z=lava.z+dir[1],near=blocks.get(key(x,lava.y,z));if(near&&['wood','planks','leaves','wood_crate','crafting_table'].includes(near.type)&&!blocks.has(key(x,lava.y+1,z)))putBlock(x,lava.y+1,z,'fire');}}
  const feet=blocks.get(key(Math.floor(player.x),Math.floor(player.y),Math.floor(player.z)));
  if(feet&&feet.type==='fire'&&gameMode==='survival')damagePlayer(1,'Fogo');
 }
