@@ -872,11 +872,73 @@ function createMob(type,x,y,z){
    }
   }
  }else{
-  makeMobPart(group,mobPartsGeometry.body,material,0,.88,0);
-  makeMobPart(group,mobPartsGeometry.head,material,0,1.42,-.42);
-  if(type==='cow'){for(const side of [-1,1])makeMobPart(group,new THREE.BoxGeometry(.12,.34,.13),new THREE.MeshLambertMaterial({color:0xe8e3d7}),side*.27,1.58,-.42);}
-  if(type==='chicken')makeMobPart(group,new THREE.BoxGeometry(.13,.12,.2),new THREE.MeshLambertMaterial({color:0xd94c32}),0,1.37,-.69);
-  for(const side of [-1,1])for(const front of [-1,1])legs.push(makeMobPart(group,mobPartsGeometry.leg,material,side*.23,.27,front*.31));
+  const part=(parent,w,h,d,mat,x=0,y=0,z=0)=>makeMobPart(parent,new THREE.BoxGeometry(w,h,d),mat,x,y,z);
+  const mat=color=>new THREE.MeshLambertMaterial({color});
+  const pivot=(px,py,pz)=>{const p=new THREE.Group();p.position.set(px,py,pz);group.add(p);return p;};
+  const dark=mat(0x37312b),hoof=mat(0x403b36),eye=mat(0x171717),white=mat(0xf0eee5);
+  if(type==='chicken'){
+   const feather=mat(0xf4f1e8),wing=mat(0xe3dfd4),beak=mat(0xe5a52d),comb=mat(0xc83b32),legMat=mat(0xd58a32);
+   part(group,.48,.48,.58,feather,0,.72,0);
+   part(group,.34,.36,.34,feather,0,1.02,-.25);
+   part(group,.22,.12,.16,beak,0,.94,-.49);
+   part(group,.12,.13,.1,comb,0,1.24,-.24);
+   for(const side of [-1,1]){
+    part(group,.045,.07,.025,eye,side*.1,1.07,-.405);
+    part(group,.16,.27,.38,wing,side*.25,.75,-.015);
+    const leg=pivot(side*.12,.34,-.02);part(leg,.065,.3,.07,legMat,0,-.15,0);part(leg,.16,.055,.14,legMat,0,-.29,-.055);legs.push(leg);
+   }
+   part(group,.16,.18,.2,feather,0,.76,.34);
+  }else{
+   const isSheep=type==='sheep',isPig=type==='pig',isCow=type==='cow';
+   const coat=isSheep?mat(0xe9e5dc):isPig?mat(0xe58b9a):white;
+   const bodyW=isCow?.86:.78,bodyH=isSheep?.78:.68,bodyD=isCow?1.12:1.02;
+   part(group,bodyW,bodyH,bodyD,coat,0,.88,0);
+   if(isSheep){
+    const wool=mat(0xf4f1e9),face=mat(0xc6a99a),muzzle=mat(0x806d66);
+    part(group,.5,.48,.48,face,0,1.35,-.48);
+    part(group,.38,.28,.18,muzzle,0,1.22,-.75);
+    for(const side of [-1,1]){
+     part(group,.18,.13,.24,face,side*.31,1.43,-.47);
+     part(group,.1,.07,.035,eye,side*.11,1.39,-.72);
+    }
+    const tufts=[[-.29,1.18,-.28],[.29,1.18,-.28],[-.3,1.17,.22],[.3,1.17,.22],[0,1.25,.05],[0,.64,-.28],[0,.64,.28]];
+    for(const [tx,ty,tz] of tufts)part(group,.3,.3,.3,wool,tx,ty,tz);
+   }else if(isPig){
+    const pink=mat(0xf0a0aa),nostril=mat(0x713f48);
+    part(group,.48,.43,.45,pink,0,1.27,-.5);
+    part(group,.34,.25,.18,pink,0,1.16,-.79);
+    part(group,.28,.2,.12,pink,0,1.19,-.89);
+    for(const side of [-1,1]){
+     part(group,.045,.085,.025,nostril,side*.085,1.2,-.956);
+     part(group,.11,.2,.12,pink,side*.23,1.49,-.43);
+     part(group,.075,.06,.025,eye,side*.13,1.34,-.72);
+    }
+    const tail=pivot(0,1.02,.54);part(tail,.07,.3,.07,pink,0,.13,.12).rotation.x=-.7;
+   }else if(isCow){
+    const patch=mat(0x49372d),muzzle=mat(0xe8c9b8),horn=mat(0xe5dfc9);
+    part(group,.54,.53,.48,white,0,1.38,-.48);
+    part(group,.42,.25,.22,muzzle,0,1.16,-.76);
+    for(const side of [-1,1]){
+     part(group,.27,.32,.035,patch,side*.27,.9,-.22);
+     part(group,.22,.28,.035,patch,side*.3,.9,.31);
+     part(group,.17,.1,.17,white,side*.34,1.37,-.49);
+     part(group,.075,.22,.075,horn,side*.19,1.67,-.43);
+     part(group,.07,.07,.025,eye,side*.13,1.43,-.72);
+    }
+   }
+   for(const side of [-1,1])for(const front of [-1,1]){
+    const leg=pivot(side*.25,.55,front*.34);
+    const legMaterial=isCow?white:isSheep?mat(0xd8d2c8):pink;
+    part(leg,.2,.52,.21,legMaterial,0,-.26,0);
+    part(leg,.21,.12,.23,hoof,0,-.55,-.025);
+    legs.push(leg);
+   }
+   if(isCow||isSheep){
+    const tail=pivot(0,1.05,.52);
+    part(tail,.09,.38,.09,isCow?white:coat,0,.17,.12).rotation.x=-.55;
+    if(isCow)part(tail,.13,.16,.13,dark,0,.34,.2);
+   }
+  }
  }
  const groundOffset=hostile?.22:0;group.position.set(x,y+groundOffset,z);scene.add(group);
  const mob={type,mesh:group,legs,arms,groundOffset,health:hostile?20:10,hostile,speed:hostile?1.55:.65,dir:Math.random()*Math.PI*2,wander:1+Math.random()*3,attackCooldown:0,age:0,hitTimer:0,dead:false};
