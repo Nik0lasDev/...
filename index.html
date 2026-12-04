@@ -909,7 +909,7 @@ const mobPartsGeometry={body:new THREE.BoxGeometry(.72,.62,1.05),head:new THREE.
 function makeMobPart(group,geometry,material,x,y,z){const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;}
 function createMob(type,x,y,z){
  const group=new THREE.Group(),hostile=type==='zombie'||type==='skeleton',material=mobMaterials[type];
- const legs=[],arms=[];
+ const legs=[],arms=[],woolParts=[];
  if(hostile){
   const pivot=(x,y,z)=>{const p=new THREE.Group();p.position.set(x,y,z);group.add(p);return p;};
   const part=(parent,w,h,d,mat,x=0,y=0,z=0)=>makeMobPart(parent,new THREE.BoxGeometry(w,h,d),mat,x,y,z);
@@ -951,7 +951,7 @@ function createMob(type,x,y,z){
    part(group,.2,.2,.2,coat,0,.98,.4);
   }else{
    const face=sheep?mat(0xbda397):coat;
-   if(sheep){const wool=mat(0xf5f2eb),muzzle=mat(0x806d66);for(const [x,y,z] of [[-.28,1.14,-.2],[.28,1.14,-.2],[-.28,1.14,.2],[.28,1.14,.2],[0,1.29,0],[0,.7,-.3],[0,.7,.3]])part(group,.3,.3,.3,wool,x,y,z);part(group,.48,.48,.46,face,0,1.38,-.48);part(group,.34,.2,.16,muzzle,0,1.24,-.75);}
+   if(sheep){const wool=mat(0xf5f2eb),muzzle=mat(0x806d66);for(const [x,y,z] of [[-.28,1.14,-.2],[.28,1.14,-.2],[-.28,1.14,.2],[.28,1.14,.2],[0,1.29,0],[0,.7,-.3],[0,.7,.3]])woolParts.push(part(group,.3,.3,.3,wool,x,y,z));part(group,.48,.48,.46,face,0,1.38,-.48);part(group,.34,.2,.16,muzzle,0,1.24,-.75);}
    else if(pig){const snout=mat(0xf0a0aa),nostril=mat(0x713f48);part(group,.52,.48,.48,coat,0,1.36,-.48);part(group,.4,.28,.18,snout,0,1.25,-.78);part(group,.07,.09,.025,nostril,-.1,1.25,-.88);part(group,.07,.09,.025,nostril,.1,1.25,-.88);part(group,.16,.22,.12,coat,-.22,1.67,-.42);part(group,.16,.22,.12,coat,.22,1.67,-.42);part(group,.07,.07,.24,coat,0,1.05,.59);}
    else{const patch=mat(0x6d4932),muzzle=mat(0xd8c9b8),horn=mat(0xd8c9a8),nostril=mat(0x493b34);part(group,.5,.5,.48,coat,0,1.38,-.5);part(group,.4,.25,.2,muzzle,0,1.23,-.79);part(group,.08,.09,.025,nostril,-.1,1.23,-.895);part(group,.08,.09,.025,nostril,.1,1.23,-.895);part(group,.12,.2,.12,horn,-.24,1.73,-.43);part(group,.12,.2,.12,horn,.24,1.73,-.43);part(group,.22,.22,.035,patch,-.34,1.1,-.56);part(group,.2,.25,.035,patch,.34,.94,.24);part(group,.22,.18,.035,patch,-.3,.91,.45);}
    for(const side of [-1,1]){part(group,.065,.085,.035,eye,side*.13,1.43,-.725);part(group,.025,.025,.018,white,side*.14,1.46,-.75);if(sheep)part(group,.2,.12,.22,face,side*.32,1.45,-.45);}
@@ -960,7 +960,7 @@ function createMob(type,x,y,z){
   }
  }
  const groundOffset=hostile?.22:0;group.position.set(x,y+groundOffset,z);scene.add(group);
- const mob={type,mesh:group,legs,arms,groundOffset,health:hostile?20:10,hostile,speed:hostile?1.55:.65,dir:Math.random()*Math.PI*2,wander:1+Math.random()*3,attackCooldown:0,turnCooldown:0,shootCooldown:1+Math.random()*1.5,age:0,hitTimer:0,dead:false};
+ const mob={type,mesh:group,legs,arms,woolParts,woolSheared:false,woolRegrowTimer:0,groundOffset,health:hostile?20:10,hostile,speed:hostile?1.55:.65,dir:Math.random()*Math.PI*2,wander:1+Math.random()*3,attackCooldown:0,turnCooldown:0,shootCooldown:1+Math.random()*1.5,age:0,hitTimer:0,dead:false};
  mobs.push(mob);return mob;
 }
 function clearMobs(){for(const mob of mobs)scene.remove(mob.mesh);mobs.length=0;}
@@ -986,7 +986,7 @@ function killMob(mob){
  const x=mob.mesh.position.x,y=mob.mesh.position.y+.5,z=mob.mesh.position.z;
  const drop=type=>spawnDroppedItem(type,x+(Math.random()-.5)*.3,y,z+(Math.random()-.5)*.3);
  if(mob.type==='chicken'){drop('raw_chicken');drop('feather');}
- else if(mob.type==='sheep')drop('raw_mutton');
+ else if(mob.type==='sheep'){drop('raw_mutton');if(!mob.woolSheared)drop('wool');}
  else if(mob.type==='cow')drop('raw_beef');
  else if(mob.type==='pig')drop('raw_porkchop');
  else if(mob.type==='zombie')drop('rotten_flesh');
@@ -1006,7 +1006,7 @@ function getMobTarget(){
 }
 function updateMobs(dt){
  for(const mob of [...mobs]){
-  mob.age+=dt;mob.attackCooldown=Math.max(0,mob.attackCooldown-dt);mob.turnCooldown=Math.max(0,mob.turnCooldown-dt);mob.hitTimer=Math.max(0,mob.hitTimer-dt);
+  mob.age+=dt;if(mob.type==='sheep'&&mob.woolSheared){const ground=blocks.get(key(Math.floor(p.x),Math.floor(p.y-.05),Math.floor(p.z)));if(ground?.type==='grass')mob.woolRegrowTimer+=dt;if(mob.woolRegrowTimer>=24){mob.woolSheared=false;mob.woolRegrowTimer=0;for(const part of mob.woolParts)part.visible=true;}}mob.attackCooldown=Math.max(0,mob.attackCooldown-dt);mob.turnCooldown=Math.max(0,mob.turnCooldown-dt);mob.hitTimer=Math.max(0,mob.hitTimer-dt);
   const p=mob.mesh.position,dx=player.x-p.x,dz=player.z-p.z,distance=Math.hypot(dx,dz);
   let moving=false;
   if(mob.hostile&&started&&gameMode==='survival'&&distance<15){
@@ -2144,6 +2144,19 @@ function interact(e){
   e.preventDefault();return;
  }
  if(e.button!==2)return;
+ const aimed=getTarget();
+ if(selected==='shears'){
+  const dir=new THREE.Vector3();camera.getWorldDirection(dir);const origin=camera.position.clone();
+  const sheep=mobs.find(m=>m.type==='sheep'&&!m.dead&&!m.woolSheared&&(()=>{const to=m.mesh.position.clone().add(new THREE.Vector3(0,1,0)).sub(origin);return to.length()<4.5&&dir.dot(to.normalize())>.94;})());
+  if(sheep){sheep.woolSheared=true;sheep.woolRegrowTimer=0;for(const part of sheep.woolParts)part.visible=false;const count=1+Math.floor(Math.random()*3);for(let n=0;n<count;n++)spawnDroppedItem('wool',sheep.mesh.position.x+(Math.random()-.5)*.4,sheep.mesh.position.y+1,sheep.mesh.position.z+(Math.random()-.5)*.4);triggerFirstPersonAction('use',.3);notify('Ovelha tosquiada: '+count+' lã');if(gameMode==='survival'){toolDurability.shears=(toolDurability.shears??238)-1;if(toolDurability.shears<=0)inventory.shears=Math.max(0,inventory.shears-1);}updateInventoryHud();saveWorldNow();e.preventDefault();return;}
+ }
+ if(aimed&&(selected==='bucket'||selected==='water_bucket'||selected==='lava_bucket')){
+  const b=aimed.block,n=aimed.normal;
+  if(selected==='bucket'&&(b.type==='water'||b.type==='lava')){const filled=b.type==='water'?'water_bucket':'lava_bucket';removeBlock(b.x,b.y,b.z);if(gameMode==='survival')inventory.bucket=Math.max(0,inventory.bucket-1);acquireInventoryItem(filled,1);triggerFirstPersonAction('use',.3);updateInventoryHud();saveWorldNow();e.preventDefault();return;}
+  if(selected==='water_bucket'||selected==='lava_bucket'){const x=b.x+Math.round(n.x),y=b.y+Math.round(n.y),z=b.z+Math.round(n.z);if(!blocks.has(key(x,y,z))){putBlock(x,y,z,selected==='water_bucket'?'water':'lava');if(gameMode==='survival'){inventory[selected]=Math.max(0,inventory[selected]-1);acquireInventoryItem('bucket',1);}triggerFirstPersonAction('use',.3);updateInventoryHud();saveWorldNow();e.preventDefault();return;}}
+ }
+ if(selected==='flint_and_steel'&&aimed){const b=aimed.block,n=aimed.normal,x=b.x+Math.round(n.x),y=b.y+Math.round(n.y),z=b.z+Math.round(n.z);if(!blocks.has(key(x,y,z))){putBlock(x,y,z,'fire');triggerFirstPersonAction('use',.3);saveWorldNow();e.preventDefault();return;}}
+
  if(selected?.endsWith('_spawn_egg')){const target=getTarget();if(!target){notify('Aponte para um bloco para criar a criatura.');return;}const b=target.block,n=target.normal,x=b.x+Math.round(n.x),z=b.z+Math.round(n.z),groundY=surfaceY(x+.5,z+.5);if(groundY===null||blocks.has(key(x,groundY,z))||blocks.has(key(x,groundY+1,z))){notify('Não há espaço para criar essa criatura.');return;}const mobType=selected.replace('_spawn_egg','');createMob(mobType,x+.5,groundY,z+.5);triggerFirstPersonAction('use',.3);notify(BLOCK_LABELS[selected].replace('Ovo de invocação: ','')+' criado!');saveWorldNow();e.preventDefault();return;}
  if(['apple','bread','raw_mutton','raw_porkchop','raw_beef','raw_chicken','rotten_flesh'].includes(selected)){if(gameMode==='survival'&&hunger<20&&(inventory[selected]||0)>0){triggerFirstPersonAction('use',.42);const food={apple:4,bread:5,raw_mutton:2,raw_porkchop:3,raw_beef:3,raw_chicken:2,rotten_flesh:2};hunger=Math.min(20,hunger+food[selected]);inventory[selected]--;updateSurvivalHud();updateInventoryHud();saveWorldNow();}return;}
  const target=getTarget();if(!target)return;
