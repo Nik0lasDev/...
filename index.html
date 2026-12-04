@@ -1387,19 +1387,36 @@ function setInventoryTab(tab){
 }
 function craftingSlotIndices(){return craftingGridSize===2?[0,1,3,4]:[0,1,2,3,4,5,6,7,8];}
 function findCraftingRecipe(){
- const placedItems=craftingSlotIndices().map(index=>craftingItems[index]).filter(Boolean);
- if(placedItems.length===1&&placedItems[0]==="wood")return {size:craftingGridSize,output:"planks",count:4,label:"4 tábuas"};
- const symbols={W:"wood",P:"planks",S:"stone",B:"stone_bricks",D:"dirt",T:"stick",I:"iron_ingot",G:"gold_ingot",M:"diamond",F:"flint",E:"feather",L:"string",C:"cobblestone",H:"wheat"};
- return CRAFTING_RECIPES.find(recipe=>{
-  if(recipe.size!==craftingGridSize)return false;
-  for(let y=0;y<craftingGridSize;y++)for(let x=0;x<craftingGridSize;x++){
-   const index=craftingGridSize===2?[0,1,3,4][y*2+x]:y*3+x;
-   const symbol=recipe.pattern[y]?.[x]||".";
-   const expected=symbol==="."?null:symbols[symbol];
-   if((craftingItems[index]||null)!==expected)return false;
+ const gridSize=craftingGridSize;
+ const indices=craftingSlotIndices();
+ for(const recipe of CRAFTING_RECIPES){
+  // Receitas 2x2 também podem ser feitas em qualquer região da bancada 3x3.
+  if(recipe.size>gridSize)continue;
+  const maxOffset=gridSize-recipe.size;
+  for(let offsetY=0;offsetY<=maxOffset;offsetY++){
+   for(let offsetX=0;offsetX<=maxOffset;offsetX++){
+    // Receitas espelhadas horizontalmente são válidas, como no Minecraft.
+    for(const mirrored of [false,true]){
+     let matches=true;
+     for(let y=0;y<gridSize&&matches;y++){
+      for(let x=0;x<gridSize;x++){
+       const localX=x-offsetX,localY=y-offsetY;
+       let expected=null;
+       if(localX>=0&&localX<recipe.size&&localY>=0&&localY<recipe.size){
+        const patternX=mirrored?recipe.size-1-localX:localX;
+        const symbol=recipe.pattern[localY]?.[patternX]||".";
+        expected=symbol==="."?null:RECIPE_SYMBOLS[symbol]||null;
+       }
+       const index=gridSize===2?[0,1,3,4][y*2+x]:y*3+x;
+       if((craftingItems[index]||null)!==expected){matches=false;break;}
+      }
+     }
+     if(matches)return recipe;
+    }
+   }
   }
-  return true;
- })||null;
+ }
+ return null;
 }
 function renderCraftingSlots(){
  const grid=$("craftingGrid");if(!grid)return;
