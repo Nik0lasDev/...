@@ -72,7 +72,7 @@ body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:bloc
 .inventory-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}.creative-category-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:7px 0}.creative-category-tabs[hidden]{display:none}.creative-category-tab{padding:5px 8px;border:2px solid #666;border-top-color:#eee;border-left-color:#eee;background:#999;color:#222;font-size:10px;font-weight:bold;cursor:pointer}.creative-category-tab.active{background:#eee;border-color:#555;border-bottom-color:#fff}.inventory-grid.creative-items{max-height:min(42vh,360px);overflow-y:auto;align-content:start;padding:2px}
 .inventory-hotbar-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;margin:5px 0 0;padding-top:6px;border-top:2px solid #666}.inventory-hotbar-slot{min-width:0;background:#777}.inventory-hotbar-slot small{position:absolute;left:3px;top:1px;color:#eee;font-size:10px}.inventory-hotbar-label{display:none}
 .inventory-slot{aspect-ratio:1;min-width:0;position:relative;display:grid;place-items:center;background:#8b8b8b;border:2px solid #555;border-top-color:#373737;border-left-color:#373737;cursor:pointer}
-.inventory-slot:hover{background:#aaa;outline:2px solid #fff;z-index:1}
+.inventory-slot:hover{background:#aaa;outline:2px solid #fff;z-index:1} .inventory-slot.is-dragging{opacity:.45;cursor:grabbing}
 .inventory-slot .swatch{width:82%;height:82%;border:0;box-shadow:none;background-size:contain;background-repeat:no-repeat;background-position:center;image-rendering:auto}.slot .swatch{background-size:contain;background-repeat:no-repeat;background-position:center;image-rendering:auto}.crafting-slot .swatch,.crafting-result .swatch{background-size:contain;background-repeat:no-repeat;background-position:center;image-rendering:auto}
 .inventory-slot .stack-count{right:2px;bottom:0;font-size:12px}.durability-bar{position:absolute;left:5%;right:20%;bottom:3px;height:3px;background:#333;z-index:2;pointer-events:none}.durability-bar i{display:block;height:100%;background:#79c45a}
 .inventory-slot.empty{cursor:default;background:#999}
@@ -1484,12 +1484,14 @@ function renderInventoryGrid(){
    const count=document.createElement("b");count.className="stack-count";count.textContent=gameMode==="creative"?"∞":String(inventory[type]||0);
    slot.append(swatch,count);appendDurabilityBar(slot,type);
    if(inventoryTab==="crafting"){
-    slot.draggable=true;slot.title="Clique esquerdo: pegar tudo · clique direito: pegar 1 item";
-    slot.addEventListener("pointerdown",event=>{if(event.button!==0&&event.button!==2)return;event.preventDefault();handleCraftingMaterialPointer(type,event.button);});
+    slot.draggable=true;slot.title="Segure o botão esquerdo e arraste até a grade para mover 1 item";
     slot.addEventListener("dragstart",event=>{
      if(gameMode==="survival"&&(inventory[type]||0)<=0){event.preventDefault();return;}
-     event.dataTransfer.effectAllowed="copy";event.dataTransfer.setData("text/plain",type);
+     event.dataTransfer.effectAllowed="copy";
+     event.dataTransfer.setData("text/plain",type);
+     slot.classList.add("is-dragging");
     });
+    slot.addEventListener("dragend",()=>slot.classList.remove("is-dragging"));
    }else{const armorSlot=armorSlotFor(type);if(armorSlot){slot.title='Clique direito para equipar '+BLOCK_LABELS[type];slot.addEventListener('contextmenu',event=>{event.preventDefault();equipArmor(type);});}slot.draggable=true;slot.title=armorSlot?'Clique direito para equipar · arraste para a hotbar':'Arraste para um espaço da hotbar';slot.addEventListener("dragstart",event=>{event.dataTransfer.effectAllowed="copy";event.dataTransfer.setData("text/plain",type);});}
   }else slot.disabled=true;
   grid.append(slot);
