@@ -2233,7 +2233,7 @@ function updateFluids(dt){
   for(const dir of [[1,0],[-1,0],[0,1],[0,-1]]){
    const x=block.x+dir[0],z=block.z+dir[1],id2=key(x,block.y,z),other=blocks.get(id2);
    if(other){if(other.type==='fire'&&block.type==='water')removeBlock(x,block.y,z);else if((other.type==='water'&&block.type==='lava')||(other.type==='lava'&&block.type==='water'))putBlock(x,block.y,z,block.type==='lava'?'obsidian':'cobblestone');continue;}
-   const support=blocks.get(key(x,block.y-1,z));if(!support||['water','lava','fire'].includes(support.type))continue;
+   const support=blocks.get(key(x,block.y-1,z));if(!support){const dropId=key(x,block.y-1,z);if(block.y>1&&!blocks.has(dropId)){putBlock(x,block.y-1,z,block.type);fluidLevels.set(dropId,level+1);}continue;}if(['water','lava','fire'].includes(support.type))continue;
    putBlock(x,block.y,z,block.type);fluidLevels.set(id2,level+1);
   }
  }
@@ -2255,6 +2255,7 @@ function updateFire(dt){
    }
   }
  }
+ for(const lava of [...blocks.values()].filter(block=>block.type==='lava')){if(Math.random()>.035)continue;for(const dir of [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]){const x=lava.x+dir[0],z=lava.z+dir[1],near=blocks.get(key(x,lava.y,z));if(near&&['wood','planks','leaves','wood_crate','crafting_table'].includes(near.type)&&!blocks.has(key(x,lava.y+1,z)))putBlock(x,lava.y+1,z,'fire');}}
  const feet=blocks.get(key(Math.floor(player.x),Math.floor(player.y),Math.floor(player.z)));
  if(feet&&feet.type==='fire'&&gameMode==='survival')damagePlayer(1,'Fogo');
 }
