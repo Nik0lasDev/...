@@ -2154,18 +2154,18 @@ function interact(e){
   e.preventDefault();return;
  }
  if(e.button!==2)return;
- const aimed=getTarget();
- if(selected==='shears'){
+ const aimed=getTarget(),useItem=selected||offhandItem;
+ if(useItem==='shears'){
   const dir=new THREE.Vector3();camera.getWorldDirection(dir);const origin=camera.position.clone();
   const sheep=mobs.find(m=>m.type==='sheep'&&!m.dead&&!m.woolSheared&&(()=>{const to=m.mesh.position.clone().add(new THREE.Vector3(0,1,0)).sub(origin);return to.length()<4.5&&dir.dot(to.normalize())>.94;})());
   if(sheep){sheep.woolSheared=true;sheep.woolRegrowTimer=0;for(const part of sheep.woolParts)part.visible=false;const count=1+Math.floor(Math.random()*3);for(let n=0;n<count;n++)spawnDroppedItem('wool',sheep.mesh.position.x+(Math.random()-.5)*.4,sheep.mesh.position.y+1,sheep.mesh.position.z+(Math.random()-.5)*.4);triggerFirstPersonAction('use',.3);notify('Ovelha tosquiada: '+count+' lã');if(gameMode==='survival'){toolDurability.shears=(toolDurability.shears??238)-1;if(toolDurability.shears<=0)inventory.shears=Math.max(0,inventory.shears-1);}updateInventoryHud();saveWorldNow();e.preventDefault();return;}
  }
- if(aimed&&(selected==='bucket'||selected==='water_bucket'||selected==='lava_bucket')){
+ if(aimed&&(useItem==='bucket'||useItem==='water_bucket'||useItem==='lava_bucket')){
   const b=aimed.block,n=aimed.normal;
-  if(selected==='bucket'&&(b.type==='water'||b.type==='lava')){const filled=b.type==='water'?'water_bucket':'lava_bucket';removeBlock(b.x,b.y,b.z);if(gameMode==='survival')inventory.bucket=Math.max(0,inventory.bucket-1);acquireInventoryItem(filled,1);triggerFirstPersonAction('use',.3);updateInventoryHud();saveWorldNow();e.preventDefault();return;}
-  if(selected==='water_bucket'||selected==='lava_bucket'){const x=b.x+Math.round(n.x),y=b.y+Math.round(n.y),z=b.z+Math.round(n.z);if(!blocks.has(key(x,y,z))){putBlock(x,y,z,selected==='water_bucket'?'water':'lava');if(gameMode==='survival'){inventory[selected]=Math.max(0,inventory[selected]-1);acquireInventoryItem('bucket',1);}triggerFirstPersonAction('use',.3);updateInventoryHud();saveWorldNow();e.preventDefault();return;}}
+  if(useItem==='bucket'&&(b.type==='water'||b.type==='lava')){const filled=b.type==='water'?'water_bucket':'lava_bucket';removeBlock(b.x,b.y,b.z);if(gameMode==='survival')inventory.bucket=Math.max(0,inventory.bucket-1);acquireInventoryItem(filled,1);triggerFirstPersonAction('use',.3);updateInventoryHud();saveWorldNow();e.preventDefault();return;}
+  if(useItem==='water_bucket'||useItem==='lava_bucket'){const x=b.x+Math.round(n.x),y=b.y+Math.round(n.y),z=b.z+Math.round(n.z);if(!blocks.has(key(x,y,z))){putBlock(x,y,z,useItem==='water_bucket'?'water':'lava');if(gameMode==='survival'){inventory[useItem]=Math.max(0,inventory[useItem]-1);acquireInventoryItem('bucket',1);}triggerFirstPersonAction('use',.3);updateInventoryHud();saveWorldNow();e.preventDefault();return;}}
  }
- if(selected==='flint_and_steel'&&aimed){const b=aimed.block,n=aimed.normal,x=b.x+Math.round(n.x),y=b.y+Math.round(n.y),z=b.z+Math.round(n.z);if(!blocks.has(key(x,y,z))){putBlock(x,y,z,'fire');triggerFirstPersonAction('use',.3);saveWorldNow();e.preventDefault();return;}}
+ if(useItem==='flint_and_steel'&&aimed){const b=aimed.block,n=aimed.normal,x=b.x+Math.round(n.x),y=b.y+Math.round(n.y),z=b.z+Math.round(n.z);if(!blocks.has(key(x,y,z))){putBlock(x,y,z,'fire');triggerFirstPersonAction('use',.3);saveWorldNow();e.preventDefault();return;}}
 
  if(selected?.endsWith('_spawn_egg')){const target=getTarget();if(!target){notify('Aponte para um bloco para criar a criatura.');return;}const b=target.block,n=target.normal,x=b.x+Math.round(n.x),z=b.z+Math.round(n.z),groundY=surfaceY(x+.5,z+.5);if(groundY===null||blocks.has(key(x,groundY,z))||blocks.has(key(x,groundY+1,z))){notify('Não há espaço para criar essa criatura.');return;}const mobType=selected.replace('_spawn_egg','');createMob(mobType,x+.5,groundY,z+.5);triggerFirstPersonAction('use',.3);notify(BLOCK_LABELS[selected].replace('Ovo de invocação: ','')+' criado!');saveWorldNow();e.preventDefault();return;}
  if(['apple','bread','raw_mutton','raw_porkchop','raw_beef','raw_chicken','rotten_flesh'].includes(selected)){if(gameMode==='survival'&&hunger<20&&(inventory[selected]||0)>0){triggerFirstPersonAction('use',.42);const food={apple:4,bread:5,raw_mutton:2,raw_porkchop:3,raw_beef:3,raw_chicken:2,rotten_flesh:2};hunger=Math.min(20,hunger+food[selected]);inventory[selected]--;updateSurvivalHud();updateInventoryHud();saveWorldNow();}return;}
