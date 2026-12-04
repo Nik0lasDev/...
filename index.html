@@ -742,9 +742,9 @@ function createRedstoneModel(type){
   const y=type==='redstone_wire'?0.035:0.015;
   box(.7,.035,.12,m.red,0,y,0);box(.12,.035,.7,m.red,0,y,0);
   for(const p of [[-.25,-.25],[.25,-.25],[-.25,.25],[.25,.25]])box(.12,.025,.12,m.redBright,p[0],y+.02,p[1]);
- }else if(type==='redstone_torch){
+ }else if(type==='redstone_torch'){
   box(.28,.07,.28,m.darkStone,0,.035,0);cyl(.045,.055,.55,m.wood,0,.34,0);cyl(.065,.05,.14,m.redBright,0,.69,0);dot(.045,m.redBright,0,.78,0);
- }else if(type==='lever){
+ }else if(type==='lever'){
   box(.48,.09,.42,m.darkStone,0,.045,0);cyl(.045,.28,.1,m.stone,0,.15,0);const h=cyl(.035,.045,.38,m.wood,0,.37,0);h.rotation.z=-.45;dot(.055,m.stone,-.09,.53,0);
  }else if(type==='stone_button){
   box(.32,.075,.24,m.stone,0,.038,0);box(.22,.035,.15,m.darkStone,0,.09,0);
@@ -756,12 +756,12 @@ function createRedstoneModel(type){
   for(let i=0;i<count;i++){const z=(i-(count-1)/2)*.25-.04;box(.12,.04,.16,m.red,0,.13,z);cyl(.045,.055,.2,m.quartz,0,.24,z);dot(.045,m.redBright,0,.35,z);}
  }else if(type==='piston'||type==='sticky_piston'||type==='piston_head'){
   box(.88,.88,.88,m.wood,0,.5,0);box(.94,.16,.94,m.woodTop,0,.96,0);box(.72,.035,.72,type==='sticky_piston'?m.green:m.quartz,0,1.055,0);
- }else if(type==='observer){
+ }else if(type==='observer'){
   box(.9,.9,.9,m.stone,0,.5,0);box(.55,.45,.035,m.darkStone,0,.52,-.47);box(.19,.19,.04,m.redBright,-.16,.53,-.5);box(.19,.19,.04,m.redBright,.16,.53,-.5);
  }else if(type==='dispenser'||type==='dropper'){
   box(.92,.92,.92,m.stone,0,.5,0);box(.5,.5,.035,m.darkStone,0,.5,-.48);cyl(type==='dispenser'?.16:.2,type==='dispenser'?.16:.2,.055,m.black,0,.5,-.51,12);
   if(type==='dispenser')dot(.075,m.quartz,0,.5,-.55);
- }else if(type==='hopper){
+ }else if(type==='hopper'){
   box(.82,.13,.82,m.darkStone,0,.94,0);cyl(.22,.43,.43,m.stone,0,.68,0);cyl(.12,.22,.32,m.darkStone,0,.31,0);cyl(.12,.12,.2,m.stone,0,.06,0);
  }else if(type==='redstone_lamp'){
   box(.96,.96,.96,m.lamp,0,.5,0);box(.78,.78,.035,m.gold,0,.5,-.49);
