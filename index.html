@@ -1168,7 +1168,8 @@ function generatedUndergroundBlock(x,y,z,height,biome,entranceDistance=Infinity)
 function getChunk(cx,cz){return chunks.get(chunkKey(cx,cz));}
 function addLoadedBlock(chunk,x,y,z,type){
  const id=key(x,y,z);
- if(type==='water')fluidLevels.set(id,4);else if(type==='lava')fluidLevels.set(id,2);
+ // Preserve o nível salvo ao reconstruir/recarregar chunks; novos fluidos começam como fonte.
+ if((type==='water'||type==='lava')&&!fluidLevels.has(id))fluidLevels.set(id,0);
  const block={x,y,z,type};
  blocks.set(id,block);
  chunk.blockKeys.add(id);
@@ -2225,17 +2226,57 @@ renderer.domElement.addEventListener('mousedown',interact);
 document.addEventListener('mouseup',e=>{if(e.button===0)resetMining();});
 window.addEventListener('blur',resetMining);
 function updateFluids(dt){
- fluidTickClock+=dt;if(fluidTickClock<.45)return;fluidTickClock=0;
- const fluidBlocks=[];for(const [id,level] of fluidLevels){const block=blocks.get(id);if(block&&(block.type==='water'||block.type==='lava'))fluidBlocks.push({block,id,level});}
+ fluidTickClock+=dt;
+ if(fluidTickClock<.35)return;
+ fluidTickClock=0;
+ // Snapshot evita que um bloco recém-criado flua várias vezes no mesmo tick.
+ const fluidBlocks=[];
+ for(const [id,level] of fluidLevels){
+  const block=blocks.get(id);
+  if(block&&(block.type==='water'||block.type==='lava'))fluidBlocks.push({block,id,level});
+ }
  for(const entry of fluidBlocks){
-  const block=entry.block,id=entry.id,level=entry.level,max=block.type==='water'?4:2,below=key(block.x,block.y-1,block.z);
-  if(block.y>1&&!blocks.has(below)){putBlock(block.x,block.y-1,block.z,block.type);fluidLevels.set(below,level);continue;}
+  const {block,id,level}=entry,type=block.type;
+  if(block.y<=1)continue;
+  const max=type==='water'?4:2;
+  const belowId=key(block.x,block.y-1,block.z);
+  const below=blocks.get(belowId);
+  // A gravidade tem prioridade: líquidos descem antes de se espalhar lateralmente.
+  if(!below){
+   if(getChunk(chunkCoord(block.x),chunkCoord(block.z))){
+    putBlock(block.x,block.y-1,block.z,type,false);
+    fluidLevels.set(belowId,0);
+   }
+   continue;
+  }
+  if(below.type!==type&&['water','lava'].includes(below.type)){
+   putBlock(block.x,block.y-1,block.z,type==='lava'?'obsidian':'cobblestone',false);
+   continue;
+  }
+  if(['water','lava','fire'].includes(below.type))continue;
   if(level>=max)continue;
-  for(const dir of [[1,0],[-1,0],[0,1],[0,-1]]){
-   const x=block.x+dir[0],z=block.z+dir[1],id2=key(x,block.y,z),other=blocks.get(id2);
-   if(other){if(other.type==='fire'&&block.type==='water')removeBlock(x,block.y,z);else if((other.type==='water'&&block.type==='lava')||(other.type==='lava'&&block.type==='water'))putBlock(x,block.y,z,block.type==='lava'?'obsidian':'cobblestone');continue;}
-   const support=blocks.get(key(x,block.y-1,z));if(!support){const dropId=key(x,block.y-1,z);if(block.y>1&&!blocks.has(dropId)){putBlock(x,block.y-1,z,block.type);fluidLevels.set(dropId,level+1);}continue;}if(['water','lava','fire'].includes(support.type))continue;
-   putBlock(x,block.y,z,block.type);fluidLevels.set(id2,level+1);
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const x=block.x+dx,z=block.z+dz,neighborId=key(x,block.y,z),neighbor=blocks.get(neighborId);
+   if(neighbor){
+    if(neighbor.type==='fire'&&type==='water')removeBlock(x,block.y,z,false);
+    else if(['water','lava'].includes(neighbor.type)&&neighbor.type!==type)
+     putBlock(x,block.y,z,type==='lava'?'obsidian':'cobblestone',false);
+    continue;
+   }
+   // Não cria fluidos em chunks fora da área carregada.
+   if(!getChunk(chunkCoord(x),chunkCoord(z)))continue;
+   const support=blocks.get(key(x,block.y-1,z));
+   if(!support){
+    const dropId=key(x,block.y-1,z);
+    if(block.y>1&&!blocks.has(dropId)){
+     putBlock(x,block.y-1,z,type,false);
+     fluidLevels.set(dropId,0);
+    }
+    continue;
+   }
+   if(['water','lava','fire'].includes(support.type))continue;
+   putBlock(x,block.y,z,type,false);
+   fluidLevels.set(neighborId,level+1);
   }
  }
 }
