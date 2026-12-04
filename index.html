@@ -2483,7 +2483,7 @@ function updateRedstone(dt){
  for(const [id,b] of blocks){
   const powered=!!next.get(id),was=!!old.get(id);
   if(b.type==='tnt'&&powered&&!was)igniteTnt(b.x,b.y,b.z);
-  if(b.type==='redstone_lamp'){const mat=materials.redstone_lamp;mat.emissive.setHex(powered?0xff9b32:0x000000);mat.emissiveIntensity=powered?1.4:0; }
+  if(b.type==='redstone_lamp'){const mat=REDSTONE_VISUAL_MATERIALS.lamp;mat.emissive.setHex(powered?0xff9b32:0x2b1605);mat.emissiveIntensity=powered?1.4:.08; }
   if((b.type==='piston'||b.type==='sticky_piston')&&powered!==!!redstoneDeviceStates.get(id))movePiston(b,powered);
   if((b.type==='dispenser'||b.type==='dropper')&&powered&&!was)activateDispenser(b,b.type==='dispenser');
   if(b.type==='hopper'&&!powered){for(let i=droppedItems.length-1;i>=0;i--){const item=droppedItems[i],p=item.mesh.position;if(Math.abs(p.x-(b.x+.5))<.48&&Math.abs(p.z-(b.z+.5))<.48&&p.y>=b.y-.3&&p.y<=b.y+1.1&&(inventory[item.type]||0)<64){const type=item.type;removeDroppedItem(item);acquireInventoryItem(type,1);break;}}}
