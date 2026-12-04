@@ -276,7 +276,7 @@ const blockOverrides = new Map();
 // Coleções de itens e projéteis existem desde o início do módulo, antes de qualquer rotina de mundo.
 const droppedItems=[];
 const fluidLevels=new Map(),fireTimers=new Map();
-let offhandItem=null,offhandBlocking=false,fluidTickClock=0,fireTickClock=0;
+let offhandItem=null,offhandBlocking=false,fluidTickClock=0,fireTickClock=0,fireContactClock=0;
 const arrowProjectiles=[];
 const mobs=[]; // Entidades do mundo inicializadas junto aos demais estados globais.
 let currentWorldId=null,currentWorldName='',selectedWorldId=null,saveInProgress=Promise.resolve();
@@ -2197,6 +2197,18 @@ function updateMining(dt){
  if(!target){miningBlockKey=null;miningElapsed=0;miningCrackStage=0;crackOverlay.visible=false;return;}
  const b=target.block,id=key(b.x,b.y,b.z);
  if(b.y===0){miningBlockKey=null;miningElapsed=0;miningCrackStage=0;crackOverlay.visible=false;return;}
+ // Água e lava são fluidos: não podem ser removidos pelo ataque de mineração.
+ if(b.type==='water'||b.type==='lava'){
+  if(miningBlockKey!==id)notify('Não é possível quebrar água ou lava.');
+  resetMining();return;
+ }
+ // Apagar fogo diretamente causa queimadura no modo sobrevivência.
+ if(b.type==='fire'){
+  removeBlock(b.x,b.y,b.z);
+  if(gameMode==='survival'){damagePlayer(1,'Fogo');fireContactClock=1;}
+  triggerFirstPersonAction('break',.22);
+  resetMining();return;
+ }
  if(gameMode==='survival'&&(inventory[b.type]||0)>=64){resetMining();notify('Pilha cheia: '+BLOCK_LABELS[b.type]);return;}
  if(gameMode==='creative'){
   removeBlock(b.x,b.y,b.z);
@@ -2304,8 +2316,18 @@ function updateFire(dt){
   }
  }
  for(const [id] of fluidLevels){const lava=blocks.get(id);if(!lava||lava.type!=='lava'||Math.random()>.035)continue;for(const dir of [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]){const x=lava.x+dir[0],z=lava.z+dir[1],near=blocks.get(key(x,lava.y,z));if(near&&['wood','planks','leaves','wood_crate','crafting_table'].includes(near.type)&&!blocks.has(key(x,lava.y+1,z)))putBlock(x,lava.y+1,z,'fire');}}
- const feet=blocks.get(key(Math.floor(player.x),Math.floor(player.y),Math.floor(player.z)));
- if(feet&&feet.type==='fire'&&gameMode==='survival')damagePlayer(1,'Fogo');
+ if(gameMode==='survival'){
+  fireContactClock=Math.max(0,fireContactClock-.25);
+  // O fogo causa dano ao tocar qualquer parte do corpo, não apenas ao pisar nele.
+  const minX=Math.floor(player.x-radius),maxX=Math.floor(player.x+radius);
+  const minZ=Math.floor(player.z-radius),maxZ=Math.floor(player.z+radius);
+  const minY=Math.floor(player.y+.05),maxY=Math.floor(player.y+1.72);
+  let touchingFire=false;
+  for(let x=minX;x<=maxX&&!touchingFire;x++)for(let z=minZ;z<=maxZ&&!touchingFire;z++)for(let y=minY;y<=maxY;y++){
+   if(blocks.get(key(x,y,z))?.type==='fire'){touchingFire=true;break;}
+  }
+  if(touchingFire&&fireContactClock<=0){damagePlayer(1,'Fogo');fireContactClock=1;}
+ }
 }
 
 function animate(now){
