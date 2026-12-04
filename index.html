@@ -873,82 +873,27 @@ function createMob(type,x,y,z){
    }
   }
  }else{
-  const part=(parent,geometry,material,x=0,y=0,z=0)=>makeMobPart(parent,geometry,material,x,y,z);
+  const part=(parent,w,h,d,material,x=0,y=0,z=0)=>makeMobPart(parent,new THREE.BoxGeometry(w,h,d),material,x,y,z);
   const mat=color=>new THREE.MeshLambertMaterial({color});
-  const ellipsoid=(parent,w,h,d,material,x,y,z,segments=10)=>{const mesh=part(parent,new THREE.SphereGeometry(1,segments,Math.max(6,Math.floor(segments*.7))),material,x,y,z);mesh.scale.set(w/2,h/2,d/2);return mesh;};
-  const box=(parent,w,h,d,material,x,y,z)=>part(parent,new THREE.BoxGeometry(w,h,d),material,x,y,z);
   const pivot=(px,py,pz)=>{const p=new THREE.Group();p.position.set(px,py,pz);group.add(p);return p;};
-  const dark=mat(0x332b27),hoof=mat(0x38332f),eye=mat(0x171717),shine=mat(0xffffff);
-  if(type==='chicken'){
-   const feather=mat(0xf4f1e8),wing=mat(0xd8d4ca),beak=mat(0xe7a52c),comb=mat(0xc93632),legMat=mat(0xd58a32);
-   ellipsoid(group,.56,.57,.68,feather,0,.78,0,12);
-   ellipsoid(group,.39,.42,.4,feather,0,1.12,-.28,12);
-   ellipsoid(group,.2,.14,.19,beak,0,1.02,-.51,8);
-   ellipsoid(group,.16,.2,.12,comb,0,1.37,-.25,8);
-   for(const side of [-1,1]){
-    ellipsoid(group,.055,.075,.035,eye,side*.115,1.18,-.46,8);
-    ellipsoid(group,.025,.025,.015,shine,side*.12,1.2,-.48,6);
-    const wingMesh=ellipsoid(group,.18,.34,.42,wing,side*.25,.78,-.015,10);wingMesh.rotation.z=side*-.12;
-    const leg=pivot(side*.13,.36,-.035);
-    box(leg,.075,.3,.075,legMat,0,-.15,0);box(leg,.19,.065,.16,legMat,0,-.3,-.055);
-    legs.push(leg);
-   }
-   ellipsoid(group,.19,.2,.22,feather,0,.77,.36,8);
+  const eye=mat(0x171717),white=mat(0xffffff),hoof=mat(0x38332f);
+  const chicken=type==='chicken',sheep=type==='sheep',pig=type==='pig',cow=type==='cow';
+  const coat=chicken?mat(0xf1eee5):sheep?mat(0xe8e5de):pig?mat(0xe58b9a):mat(0xf0eee5);
+  const bodyW=cow?.94:chicken?.58:.82,bodyH=chicken?.55:.66,bodyD=cow?1.12:chicken?.68:1.02;
+  part(group,bodyW,bodyH,bodyD,coat,0,.96,0);
+  if(chicken){
+   const wing=mat(0xd8d4ca),beak=mat(0xe7a52c),comb=mat(0xc93632),legMat=mat(0xd58a32);
+   part(group,.38,.4,.38,coat,0,1.34,-.28);part(group,.2,.13,.18,beak,0,1.25,-.53);part(group,.12,.17,.1,comb,0,1.59,-.28);
+   for(const side of [-1,1]){part(group,.055,.075,.035,eye,side*.105,1.4,-.475);part(group,.17,.32,.12,wing,side*.31,.99,-.02);const leg=pivot(side*.14,.7,0);part(leg,.09,.38,.09,legMat,0,-.18,0);part(leg,.2,.07,.2,legMat,0,-.38,-.06);legs.push(leg);}
+   part(group,.2,.2,.2,coat,0,.98,.4);
   }else{
-   const sheep=type==='sheep',pig=type==='pig',cow=type==='cow';
-   const coat=sheep?mat(0xe8e5de):pig?mat(0xe58b9a):mat(0xf0eee5);
-   const body=ellipsoid(group,cow?.92:.82,sheep?.76:.68,cow?1.16:1.04,coat,0,.91,0,12);
-   body.rotation.x=-.025;
-   if(sheep){
-    const wool=mat(0xf5f2eb),face=mat(0xbda397),muzzle=mat(0x806d66),innerEar=mat(0x806d66);
-    for(const [x,y,z,scale] of [[-.28,1.13,-.25,.34],[.28,1.13,-.25,.34],[-.3,1.12,.2,.34],[.3,1.12,.2,.34],[0,1.25,.02,.38],[0,.69,-.3,.32],[0,.69,.3,.32],[-.27,.88,.39,.3],[.27,.88,.39,.3]])ellipsoid(group,scale,scale,scale,wool,x,y,z,9);
-    ellipsoid(group,.49,.48,.48,face,0,1.35,-.49,12);
-    ellipsoid(group,.33,.23,.2,muzzle,0,1.21,-.76,10);
-    for(const side of [-1,1]){
-     ellipsoid(group,.2,.12,.24,face,side*.31,1.43,-.47,8);
-     ellipsoid(group,.12,.045,.035,innerEar,side*.32,1.43,-.57,8);
-     ellipsoid(group,.07,.085,.04,eye,side*.12,1.4,-.71,8);
-     ellipsoid(group,.025,.025,.015,shine,side*.13,1.42,-.735,6);
-    }
-   }else if(pig){
-    const pink=mat(0xf0a0aa),nostril=mat(0x713f48);
-    ellipsoid(group,.52,.48,.49,pink,0,1.31,-.49,12);
-    ellipsoid(group,.4,.29,.22,pink,0,1.2,-.78,12);
-    ellipsoid(group,.3,.22,.13,pink,0,1.22,-.88,12);
-    for(const side of [-1,1]){
-     ellipsoid(group,.055,.075,.025,nostril,side*.085,1.23,-.985,8);
-     const ear=ellipsoid(group,.16,.25,.13,pink,side*.23,1.55,-.43,8);ear.rotation.z=side*-.22;
-     ellipsoid(group,.075,.075,.035,eye,side*.14,1.37,-.72,8);
-     ellipsoid(group,.025,.025,.015,shine,side*.15,1.39,-.745,6);
-    }
-    const tail=pivot(0,1.03,.52);
-    const tailLoop=ellipsoid(tail,.12,.2,.12,pink,0,.12,.12,8);tailLoop.rotation.x=-.7;
-    ellipsoid(tail,.1,.1,.1,pink,0,.23,.18,8);
-   }else if(cow){
-    const patch=mat(0x49372d),muzzle=mat(0xe8c9b8),horn=mat(0xe5dfc9),pink=mat(0xd78c87);
-    ellipsoid(group,.57,.56,.5,coat,0,1.4,-.49,12);
-    ellipsoid(group,.46,.28,.23,muzzle,0,1.19,-.78,10);
-    ellipsoid(group,.3,.2,.12,pink,0,1.17,-.89,10);
-    for(const side of [-1,1]){
-     const ear=ellipsoid(group,.28,.13,.2,patch,side*.37,1.38,-.42,8);ear.rotation.z=side*.18;
-     ellipsoid(group,.11,.075,.04,eye,side*.14,1.45,-.72,8);
-     ellipsoid(group,.025,.025,.015,shine,side*.15,1.47,-.745,6);
-     const hornMesh=part(group,new THREE.ConeGeometry(.075,.24,6),horn,side*.2,1.72,-.43);hornMesh.rotation.z=side*-.16;
-    }
-    for(const [x,y,z,w,h] of [[-.37,.99,-.22,.25,.32],[.36,.93,.22,.28,.3],[-.3,.9,.42,.18,.22]]){const spot=ellipsoid(group,w,h,.045,patch,x,y,z,8);spot.rotation.z=x<0?-.3:.25;}
-   }
-   for(const side of [-1,1])for(const front of [-1,1]){
-    const leg=pivot(side*.26,.58,front*.34);
-    const legMaterial=cow?coat:sheep?mat(0xd8d2c8):mat(0xe58b9a);
-    ellipsoid(leg,.19,.53,.2,legMaterial,0,-.27,0,9);
-    box(leg,.2,.12,.23,hoof,0,-.55,-.025);
-    legs.push(leg);
-   }
-   if(cow||sheep){
-    const tail=pivot(0,1.05,.53);
-    ellipsoid(tail,.1,.4,.1,cow?coat:mat(0xe8e5de),0,.17,.12,8).rotation.x=-.55;
-    if(cow)ellipsoid(tail,.13,.16,.13,dark,0,.34,.2,8);
-   }
+   const face=sheep?mat(0xbda397):coat;
+   if(sheep){const wool=mat(0xf5f2eb),muzzle=mat(0x806d66);for(const [x,y,z] of [[-.28,1.14,-.2],[.28,1.14,-.2],[-.28,1.14,.2],[.28,1.14,.2],[0,1.29,0],[0,.7,-.3],[0,.7,.3]])part(group,.3,.3,.3,wool,x,y,z);part(group,.48,.48,.46,face,0,1.38,-.48);part(group,.34,.2,.16,muzzle,0,1.24,-.75);}
+   else if(pig){const snout=mat(0xf0a0aa),nostril=mat(0x713f48);part(group,.52,.48,.48,coat,0,1.36,-.48);part(group,.4,.28,.18,snout,0,1.25,-.78);part(group,.07,.09,.025,nostril,-.1,1.25,-.88);part(group,.07,.09,.025,nostril,.1,1.25,-.88);part(group,.16,.22,.12,coat,-.22,1.67,-.42);part(group,.16,.22,.12,coat,.22,1.67,-.42);part(group,.07,.07,.24,coat,0,1.05,.59);}
+   else{const patch=mat(0x6d4932),muzzle=mat(0xd8c9b8),horn=mat(0xd8c9a8),nostril=mat(0x493b34);part(group,.5,.5,.48,coat,0,1.38,-.5);part(group,.4,.25,.2,muzzle,0,1.23,-.79);part(group,.08,.09,.025,nostril,-.1,1.23,-.895);part(group,.08,.09,.025,nostril,.1,1.23,-.895);part(group,.12,.2,.12,horn,-.24,1.73,-.43);part(group,.12,.2,.12,horn,.24,1.73,-.43);part(group,.22,.22,.035,patch,-.34,1.1,-.56);part(group,.2,.25,.035,patch,.34,.94,.24);part(group,.22,.18,.035,patch,-.3,.91,.45);}
+   for(const side of [-1,1]){part(group,.065,.085,.035,eye,side*.13,1.43,-.725);part(group,.025,.025,.018,white,side*.14,1.46,-.75);if(sheep)part(group,.2,.12,.22,face,side*.32,1.45,-.45);}
+   for(const side of [-1,1])for(const front of [-1,1]){const leg=pivot(side*.25,.69,front*.32);const legMat=cow?coat:sheep?mat(0xd8d2c8):mat(0xe58b9a);part(leg,.22,.56,.23,legMat,0,-.25,0);part(leg,.23,.13,.25,hoof,0,-.54,-.015);legs.push(leg);}
+   if(cow||sheep){const tail=pivot(0,1.05,.5);part(tail,.09,.4,.09,cow?coat:mat(0xe8e5de),0,.16,.12);if(cow)part(tail,.13,.14,.13,hoof,0,.35,.2);}
   }
  }
  const groundOffset=hostile?.22:0;group.position.set(x,y+groundOffset,z);scene.add(group);
