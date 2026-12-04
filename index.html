@@ -1277,8 +1277,8 @@ function putBlock(x,y,z,type,save=true){
  if(y<0||!PLACEABLE_BLOCK_TYPES.includes(type))return;
  const id=key(x,y,z),cx=chunkCoord(x),cz=chunkCoord(z);
  if(save)blockOverrides.set(id,type);
- if(type==='water')fluidLevels.set(id,0);else if(type==='lava')fluidLevels.set(id,0);else fluidLevels.delete(id);
- if(type==='fire')fireTimers.set(id,9);else fireTimers.delete(id);
+ if(type==='water'||type==='lava'){if(save||!fluidLevels.has(id))fluidLevels.set(id,0);}else fluidLevels.delete(id);
+ if(type==='fire'){if(save||!fireTimers.has(id))fireTimers.set(id,9);}else fireTimers.delete(id);
  let chunk=getChunk(cx,cz);
  if(!chunk)chunk=generateChunk(cx,cz);
  const previous=blocks.get(id);
