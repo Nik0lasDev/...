@@ -1378,10 +1378,12 @@ function setInventoryTab(tab){
  inventoryTab=tab;returnCraftingCursor();
  $("inventoryView").hidden=tab!=="inventory";
  $("craftingView").hidden=tab!=="crafting";
+ $("recipeBookView").hidden=tab!=="recipes";
  $("inventoryTabButton").classList.toggle("active",tab==="inventory");
  $("craftingTabButton").classList.toggle("active",tab==="crafting");
- $("inventoryFooterHint").textContent=tab==="inventory"?"Clique em um item para colocá-lo na mão.":"Clique esquerdo pega tudo; clique direito pega 1 item. Na grade, clique direito coloca 1.";
- renderInventoryGrid();
+ $("recipeBookTabButton").classList.toggle("active",tab==="recipes");
+ $("inventoryFooterHint").textContent=tab==="inventory"?"Clique em um item para colocá-lo na mão.":tab==="crafting"?"Clique esquerdo pega tudo; clique direito pega 1 item. Na grade, clique direito coloca 1.":"Consulte as combinações e os materiais necessários.";
+ if(tab==="recipes")renderRecipeBook();else renderInventoryGrid();
 }
 function craftingSlotIndices(){return craftingGridSize===2?[0,1,3,4]:[0,1,2,3,4,5,6,7,8];}
 function findCraftingRecipe(){
@@ -1423,6 +1425,27 @@ function renderCraftingSlots(){
  }
  const hint=$("craftingHint");
  if(hint)hint.textContent=craftingCursor?"Na mão: "+BLOCK_LABELS[craftingCursor.type]+" × "+craftingCursor.count+". Clique esquerdo coloca tudo; direito coloca 1.":activeCraftingRecipe?"Receita encontrada: "+activeCraftingRecipe.label+". Clique no resultado para fabricar.":"Clique esquerdo pega/coloca tudo; clique direito pega/coloca apenas 1 item.";
+}
+const RECIPE_SYMBOLS={W:"wood",P:"planks",S:"stone",B:"stone_bricks",D:"dirt",T:"stick",I:"iron_ingot",G:"gold_ingot",M:"diamond",F:"flint",E:"feather",L:"string",C:"cobblestone",H:"wheat"};
+let selectedBookRecipe=0;
+function recipeRequirements(recipe){const required=Object.create(null);for(let y=0;y<recipe.size;y++)for(let x=0;x<recipe.size;x++){const type=RECIPE_SYMBOLS[recipe.pattern[y]?.[x]||"."];if(type)required[type]=(required[type]||0)+1;}return required;}
+function canCraftFromInventory(recipe){return gameMode==="creative"||Object.entries(recipeRequirements(recipe)).every(([type,count])=>(inventory[type]||0)>=count);}
+function renderRecipeBook(){
+ const list=$("recipeList"),details=$("recipeDetails"),search=$("recipeSearch");if(!list||!details)return;
+ const query=(search?.value||"").trim().toLocaleLowerCase("pt-BR");
+ const matches=CRAFTING_RECIPES.map((recipe,index)=>({recipe,index})).filter(({recipe})=>{const ingredients=Object.keys(recipeRequirements(recipe)).map(type=>BLOCK_LABELS[type]||type).join(" ");return (recipe.label+" "+(BLOCK_LABELS[recipe.output]||recipe.output)+" "+ingredients).toLocaleLowerCase("pt-BR").includes(query);});
+ list.innerHTML="";if(!matches.length){list.textContent="Nenhuma receita encontrada.";details.textContent="Experimente outro termo de busca.";return;}
+ if(!matches.some(entry=>entry.index===selectedBookRecipe))selectedBookRecipe=matches[0].index;
+ for(const entry of matches){const recipe=entry.recipe,index=entry.index,button=document.createElement("button");button.type="button";button.className="recipe-entry"+(index===selectedBookRecipe?" selected":"");button.setAttribute("aria-pressed",String(index===selectedBookRecipe));const icon=document.createElement("span");icon.className="swatch "+recipe.output;const name=document.createElement("strong");name.textContent=BLOCK_LABELS[recipe.output]||recipe.output;const state=document.createElement("small");state.textContent="× "+recipe.count+" · "+(canCraftFromInventory(recipe)?"Materiais disponíveis":"Faltam materiais");button.append(icon,name,state);button.addEventListener("click",()=>{selectedBookRecipe=index;renderRecipeBook();});list.append(button);}
+ const recipe=CRAFTING_RECIPES[selectedBookRecipe],requirements=recipeRequirements(recipe);details.innerHTML="";
+ const heading=document.createElement("h3");heading.textContent=BLOCK_LABELS[recipe.output]||recipe.output;
+ const output=document.createElement("div");output.className="recipe-output";const outputIcon=document.createElement("span");outputIcon.className="swatch "+recipe.output;const outputText=document.createElement("strong");outputText.textContent="Resultado: "+recipe.count+" × "+(BLOCK_LABELS[recipe.output]||recipe.output);output.append(outputIcon,outputText);
+ const size=document.createElement("p");size.className="recipe-caption";size.textContent="Grade "+recipe.size+" × "+recipe.size+(recipe.size===3?" · requer bancada de criação":" · pode ser feita no inventário");
+ const pattern=document.createElement("div");pattern.className="recipe-pattern";pattern.style.gridTemplateColumns="repeat("+recipe.size+",34px)";
+ for(let y=0;y<recipe.size;y++)for(let x=0;x<recipe.size;x++){const symbol=recipe.pattern[y]?.[x]||".",cell=document.createElement("div");cell.className="recipe-cell";if(symbol!=="."){const swatch=document.createElement("span");swatch.className="swatch "+RECIPE_SYMBOLS[symbol];cell.append(swatch);}pattern.append(cell);}
+ const title=document.createElement("h4");title.textContent="Ingredientes necessários";const ingredients=document.createElement("ul");ingredients.className="recipe-ingredients";
+ for(const [type,count] of Object.entries(requirements)){const item=document.createElement("li"),name=document.createElement("span"),amount=document.createElement("strong");name.textContent=BLOCK_LABELS[type]||type;amount.textContent=gameMode==="creative"?"∞":(inventory[type]||0)+" / "+count;item.classList.toggle("missing",gameMode==="survival"&&(inventory[type]||0)<count);item.append(name,amount);ingredients.append(item);}
+ const status=document.createElement("p");status.className="recipe-status "+(canCraftFromInventory(recipe)?"ready":"missing");status.textContent=canCraftFromInventory(recipe)?"Você tem os ingredientes necessários.":"Você ainda não tem todos os ingredientes.";details.append(heading,output,size,pattern,title,ingredients,status);
 }
 function renderCreativeCategoryTabs(){
  const root=$("creativeCategoryTabs");if(!root)return;
@@ -1719,6 +1742,8 @@ $('closeChatButton').addEventListener('click',closeChat);
 $('inventoryCloseButton').addEventListener('click',closeInventory);
 $('inventoryTabButton').addEventListener('click',()=>setInventoryTab("inventory"));
 $('craftingTabButton').addEventListener('click',()=>setInventoryTab("crafting"));
+$('recipeBookTabButton').addEventListener('click',()=>setInventoryTab("recipes"));
+$('recipeSearch').addEventListener('input',renderRecipeBook);
 // Durante o inventário, a própria hotbar fixa é o alvo de organização.
 $('hotbar').addEventListener('click',event=>{
  if(!inventoryOpen)return;
