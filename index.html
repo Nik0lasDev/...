@@ -845,20 +845,41 @@ const mobPartsGeometry={body:new THREE.BoxGeometry(.72,.62,1.05),head:new THREE.
 function makeMobPart(group,geometry,material,x,y,z){const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;}
 function createMob(type,x,y,z){
  const group=new THREE.Group(),hostile=type==='zombie'||type==='skeleton',material=mobMaterials[type];
- const body=makeMobPart(group,mobPartsGeometry.body,material,0,.88,0);
- const headMat=type==='cow'?new THREE.MeshLambertMaterial({color:0xeee4d1}):type==='zombie'?new THREE.MeshLambertMaterial({color:0x4e9b62}):material;
- makeMobPart(group,mobPartsGeometry.head,headMat,0,1.42,-.42);
- if(type==='cow'){for(const side of [-1,1])makeMobPart(group,new THREE.BoxGeometry(.12,.34,.13),new THREE.MeshLambertMaterial({color:0xe8e3d7}),side*.27,1.58,-.42);}
- if(type==='chicken'){makeMobPart(group,new THREE.BoxGeometry(.13,.12,.2),new THREE.MeshLambertMaterial({color:0xd94c32}),0,1.37,-.69);}
- if(type==='zombie'||type==='skeleton'){
-  for(const side of [-1,1])makeMobPart(group,mobPartsGeometry.arm,material,side*.48,.9,-.05);
+ const legs=[],arms=[];
+ if(hostile){
+  const pivot=(x,y,z)=>{const p=new THREE.Group();p.position.set(x,y,z);group.add(p);return p;};
+  const part=(parent,w,h,d,mat,x=0,y=0,z=0)=>makeMobPart(parent,new THREE.BoxGeometry(w,h,d),mat,x,y,z);
+  if(type==='zombie'){
+   const skin=new THREE.MeshLambertMaterial({color:0x579b62}),shirt=new THREE.MeshLambertMaterial({color:0x287c9d}),pants=new THREE.MeshLambertMaterial({color:0x343f86}),boots=new THREE.MeshLambertMaterial({color:0x292b32}),dark=new THREE.MeshLambertMaterial({color:0x253c31});
+   part(group,.5,.5,.5,skin,0,1.55,0);part(group,.12,.16,.08,skin,0,1.38,-.28);part(group,.5,.76,.28,shirt,0,.94,0);
+   part(group,.16,.22,.025,dark,-.12,1.57,-.263);part(group,.16,.22,.025,dark,.12,1.57,-.263);
+   const white=new THREE.MeshLambertMaterial({color:0xe7eee0});part(group,.07,.08,.025,white,-.12,1.58,-.28);part(group,.07,.08,.025,white,.12,1.58,-.28);part(group,.2,.055,.025,dark,0,1.39,-.275);
+   for(const side of [-1,1]){
+    const arm=pivot(side*.38,1.27,0);part(arm,.23,.68,.25,shirt,0,-.32,0);part(arm,.23,.2,.25,skin,0,-.75,0);arms.push(arm);
+    const leg=pivot(side*.14,.57,0);part(leg,.24,.62,.27,pants,0,-.31,0);part(leg,.25,.16,.3,boots,0,-.68,-.015);legs.push(leg);
+   }
+  }else{
+   const bone=new THREE.MeshLambertMaterial({color:0xe4dfcf}),shadow=new THREE.MeshLambertMaterial({color:0x55534d}),eye=new THREE.MeshLambertMaterial({color:0x17191b});
+   part(group,.48,.48,.44,bone,0,1.55,0);part(group,.32,.2,.32,bone,0,1.27,0);
+   part(group,.18,.12,.025,shadow,-.12,1.57,-.23);part(group,.18,.12,.025,shadow,.12,1.57,-.23);
+   part(group,.075,.07,.035,eye,-.12,1.58,-.25);part(group,.075,.07,.035,eye,.12,1.58,-.25);
+   part(group,.12,.12,.08,bone,0,1.45,-.24);part(group,.28,.07,.07,bone,0,1.32,-.2);part(group,.09,.62,.1,bone,0,.91,0);
+   for(let r=0;r<4;r++){const yy=1.13-r*.15;part(group,.48,.065,.075,bone,0,yy,-.015);part(group,.07,.065,.08,bone,-.2,yy,-.02);part(group,.07,.065,.08,bone,.2,yy,-.02);}
+   part(group,.42,.13,.22,bone,0,.55,0);
+   for(const side of [-1,1]){
+    const arm=pivot(side*.36,1.2,0);part(arm,.13,.66,.14,bone,0,-.32,0);part(arm,.16,.16,.16,bone,0,-.69,0);arms.push(arm);
+    const leg=pivot(side*.13,.5,0);part(leg,.14,.62,.15,bone,0,-.31,0);part(leg,.18,.13,.24,bone,0,-.64,-.035);legs.push(leg);
+   }
+  }
  }else{
-  for(const side of [-1,1])makeMobPart(group,new THREE.BoxGeometry(.18,.12,.34),material,side*.34,1.02,.12);
+  makeMobPart(group,mobPartsGeometry.body,material,0,.88,0);
+  makeMobPart(group,mobPartsGeometry.head,material,0,1.42,-.42);
+  if(type==='cow'){for(const side of [-1,1])makeMobPart(group,new THREE.BoxGeometry(.12,.34,.13),new THREE.MeshLambertMaterial({color:0xe8e3d7}),side*.27,1.58,-.42);}
+  if(type==='chicken')makeMobPart(group,new THREE.BoxGeometry(.13,.12,.2),new THREE.MeshLambertMaterial({color:0xd94c32}),0,1.37,-.69);
+  for(const side of [-1,1])for(const front of [-1,1])legs.push(makeMobPart(group,mobPartsGeometry.leg,material,side*.23,.27,front*.31));
  }
- const legs=[];
- for(const side of [-1,1])for(const front of [-1,1])legs.push(makeMobPart(group,mobPartsGeometry.leg,material,side*.23,.27,front*.31));
  group.position.set(x,y,z);scene.add(group);
- const mob={type,mesh:group,legs,health:hostile?20:10,hostile,speed:hostile?1.55:.65,dir:Math.random()*Math.PI*2,wander:1+Math.random()*3,attackCooldown:0,age:0,hitTimer:0,dead:false};
+ const mob={type,mesh:group,legs,arms,health:hostile?20:10,hostile,speed:hostile?1.55:.65,dir:Math.random()*Math.PI*2,wander:1+Math.random()*3,attackCooldown:0,age:0,hitTimer:0,dead:false};
  mobs.push(mob);return mob;
 }
 function clearMobs(){for(const mob of mobs)scene.remove(mob.mesh);mobs.length=0;}
@@ -921,7 +942,7 @@ function updateMobs(dt){
    else mob.dir+=Math.PI*(.65+Math.random()*.4);
   }
   mob.mesh.rotation.y=mob.dir;mob.mesh.rotation.z=mob.hitTimer>0?Math.sin(mob.hitTimer*42)*.13:0;const hitScale=1+(mob.hitTimer>0?Math.sin((.22-mob.hitTimer)/.22*Math.PI)*.09:0);mob.mesh.scale.set(hitScale,1-hitScale*.12,hitScale);
-  mob.legs.forEach((leg,index)=>{leg.rotation.x=moving?Math.sin(mob.age*8+(index%2)*Math.PI)*.45:0;});
+  mob.legs.forEach((leg,index)=>{leg.rotation.x=moving?Math.sin(mob.age*8+(index%2)*Math.PI)*.45:0;});if(mob.arms?.length){mob.arms.forEach((arm,index)=>{const swing=moving?Math.sin(mob.age*8+index*Math.PI)*.12:0;arm.rotation.x=(mob.type==='zombie'?1.05:0)+swing+(mob.hitTimer>0?-.18:0);});}
  }
 }
 
