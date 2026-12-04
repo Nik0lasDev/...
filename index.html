@@ -964,7 +964,7 @@ function createMob(type,x,y,z){
   }
  }
  const groundOffset=hostile?.22:0;group.position.set(x,y+groundOffset,z);scene.add(group);
- const mob={type,mesh:group,legs,arms,woolParts,woolBody,woolSheared:false,woolRegrowTimer:0,groundOffset,health:hostile?20:10,hostile,speed:hostile?1.55:.65,dir:Math.random()*Math.PI*2,wander:1+Math.random()*3,attackCooldown:0,turnCooldown:0,shootCooldown:1+Math.random()*1.5,age:0,hitTimer:0,dead:false};
+ const mob={type,mesh:group,legs,arms,woolParts,woolBody,woolSheared:false,woolRegrowTimer:0,groundOffset,health:hostile?20:10,hostile,speed:hostile?1.55:.65,dir:Math.random()*Math.PI*2,wander:1+Math.random()*3,attackCooldown:0,turnCooldown:0,shootCooldown:1+Math.random()*1.5,age:0,hitTimer:0,hazardCooldown:0,dead:false};
  mobs.push(mob);return mob;
 }
 function clearMobs(){for(const mob of mobs)scene.remove(mob.mesh);mobs.length=0;}
@@ -997,9 +997,9 @@ function killMob(mob){
  else if(mob.type==='skeleton')drop('bone');
  notify(mob.hostile?'Criatura derrotada':'Animal derrotado');saveWorldNow();
 }
-function damageMob(mob,amount){
+function damageMob(mob,amount,applyKnockback=true){
  if(!mob||mob.dead)return;mob.health-=amount;mob.hitTimer=.22;mob.mesh.position.y+=.08;
- const knockback=new THREE.Vector3(mob.mesh.position.x-player.x,0,mob.mesh.position.z-player.z).normalize();mob.mesh.position.addScaledVector(knockback,.22);
+ if(applyKnockback){const knockback=new THREE.Vector3(mob.mesh.position.x-player.x,0,mob.mesh.position.z-player.z).normalize();mob.mesh.position.addScaledVector(knockback,.22);}
  if(mob.health<=0)killMob(mob);
 }
 function getMobTarget(){
@@ -1010,8 +1010,22 @@ function getMobTarget(){
 }
 function updateMobs(dt){
  for(const mob of [...mobs]){
-  mob.age+=dt;if(mob.type==='sheep'&&mob.woolSheared){const ground=blocks.get(key(Math.floor(p.x),Math.floor(p.y-.05),Math.floor(p.z)));if(ground?.type==='grass')mob.woolRegrowTimer+=dt;if(mob.woolRegrowTimer>=24){mob.woolSheared=false;mob.woolRegrowTimer=0;for(const part of mob.woolParts)part.visible=true;if(mob.woolBody)mob.woolBody.material.color.set(0xe8e5de);}}mob.attackCooldown=Math.max(0,mob.attackCooldown-dt);mob.turnCooldown=Math.max(0,mob.turnCooldown-dt);mob.hitTimer=Math.max(0,mob.hitTimer-dt);
-  const p=mob.mesh.position,dx=player.x-p.x,dz=player.z-p.z,distance=Math.hypot(dx,dz);
+  mob.age+=dt;if(mob.type==='sheep'&&mob.woolSheared){const ground=blocks.get(key(Math.floor(p.x),Math.floor(p.y-.05),Math.floor(p.z)));if(ground?.type==='grass')mob.woolRegrowTimer+=dt;if(mob.woolRegrowTimer>=24){mob.woolSheared=false;mob.woolRegrowTimer=0;for(const part of mob.woolParts)part.visible=true;if(mob.woolBody)mob.woolBody.material.color.set(0xe8e5de);}}mob.attackCooldown=Math.max(0,mob.attackCooldown-dt);mob.turnCooldown=Math.max(0,mob.turnCooldown-dt);mob.hitTimer=Math.max(0,mob.hitTimer-dt);mob.hazardCooldown=Math.max(0,mob.hazardCooldown-dt);
+  const p=mob.mesh.position;
+  // Verifica fogo e lava em toda a altura do corpo da criatura, não apenas nos pés.
+  if(mob.hazardCooldown<=0){
+   let hazard=null;
+   const minX=Math.floor(p.x-.38),maxX=Math.floor(p.x+.38),minZ=Math.floor(p.z-.38),maxZ=Math.floor(p.z+.38);
+   const minY=Math.floor(p.y-.08),maxY=Math.floor(p.y+1.72);
+   for(let x=minX;x<=maxX&&!hazard;x++)for(let z=minZ;z<=maxZ&&!hazard;z++)for(let y=minY;y<=maxY;y++){
+    const block=blocks.get(key(x,y,z));
+    if(block?.type==='fire'){hazard='fire';break;}
+    if(block?.type==='lava'){hazard='lava';break;}
+   }
+   if(hazard){damageMob(mob,hazard==='lava'?4:2,false);mob.hazardCooldown=hazard==='lava'?.75:1;}
+  }
+  if(mob.dead)continue;
+  const dx=player.x-p.x,dz=player.z-p.z,distance=Math.hypot(dx,dz);
   let moving=false;
   if(mob.hostile&&started&&gameMode==='survival'&&distance<15){
    if(mob.type==='skeleton'){
