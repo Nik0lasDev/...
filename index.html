@@ -2396,7 +2396,7 @@ function updateRedstone(dt){
  for(const [id,b] of blocks)if(b.type==='redstone_wire'&&REDSTONE_DIRS.some(([dx,dy,dz])=>{const n=blocks.get(key(b.x+dx,b.y+dy,b.z+dz));return n&&(n.type==='redstone_block'||(REDSTONE_DEVICES.has(n.type)&&next.get(key(n.x,n.y,n.z))));})){next.set(id,true);queue.push({b,power:15});}
  while(queue.length){const {b,power}=queue.shift();if(power<=1)continue;for(const [dx,dy,dz] of [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]){const id=key(b.x+dx,b.y,b.z+dz),n=blocks.get(id);if(n?.type==='redstone_wire'&&!next.get(id)){next.set(id,true);queue.push({b:n,power:power-1});}}}
  // A potência também alcança componentes adjacentes ao fio e ao sinal direto.
- for(const [id,b] of blocks)if(['redstone_lamp','piston','sticky_piston','dispenser','dropper','hopper','target'].includes(b.type)&&!next.get(id)&&REDSTONE_DIRS.some(([dx,dy,dz])=>{const n=blocks.get(key(b.x+dx,b.y+dy,b.z+dz));return n&&(n.type==='redstone_block'||next.get(key(n.x,n.y,n.z)));}))next.set(id,true);
+ for(const [id,b] of blocks)if(['redstone_lamp','piston','sticky_piston','dispenser','dropper','hopper','target','tnt'].includes(b.type)&&!next.get(id)&&REDSTONE_DIRS.some(([dx,dy,dz])=>{const n=blocks.get(key(b.x+dx,b.y+dy,b.z+dz));return n&&(n.type==='redstone_block'||next.get(key(n.x,n.y,n.z)));}))next.set(id,true);
  // Repetidores recebem sinal pela traseira e o retransmitem após 0,4 s.
  for(const [id,b] of blocks)if(b.type==='redstone_repeater'||b.type==='redstone_comparator'){
   const back=blocks.get(key(b.x,b.y,b.z-1)),input=!!(back&&(back.type==='redstone_block'||next.get(key(back.x,back.y,back.z))));
@@ -2405,7 +2405,7 @@ function updateRedstone(dt){
  }
  redstonePowered.clear();for(const [id,value] of next)redstonePowered.set(id,value);
  // Botões têm pulso temporário; repetidores/comparadores transmitem sinal.
- for(const [id,time] of [...redstoneTimers]){const left=time-.1;if(left<=0){redstoneTimers.delete(id);redstoneDeviceStates.set(id,false);}else redstoneTimers.set(id,left);}
+ for(const [id,time] of [...redstoneTimers]){if(blocks.get(id)?.type==='redstone_repeater')continue;const left=time-.1;if(left<=0){redstoneTimers.delete(id);redstoneDeviceStates.set(id,false);}else redstoneTimers.set(id,left);}
  for(const [id,b] of blocks){
   const powered=!!next.get(id),was=!!old.get(id);
   if(b.type==='tnt'&&powered&&!was)igniteTnt(b.x,b.y,b.z);
