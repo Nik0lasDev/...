@@ -1082,8 +1082,10 @@ function getMobTarget(){
 }
 function updateMobs(dt){
  for(const mob of [...mobs]){
-  mob.age+=dt;if(mob.type==='sheep'&&mob.woolSheared){const ground=blocks.get(key(Math.floor(p.x),Math.floor(p.y-.05),Math.floor(p.z)));if(ground?.type==='grass')mob.woolRegrowTimer+=dt;if(mob.woolRegrowTimer>=24){mob.woolSheared=false;mob.woolRegrowTimer=0;for(const part of mob.woolParts)part.visible=true;if(mob.woolBody)mob.woolBody.material.color.set(0xe8e5de);}}mob.attackCooldown=Math.max(0,mob.attackCooldown-dt);mob.turnCooldown=Math.max(0,mob.turnCooldown-dt);mob.hitTimer=Math.max(0,mob.hitTimer-dt);mob.hazardCooldown=Math.max(0,mob.hazardCooldown-dt);
+  mob.age+=dt;
   const p=mob.mesh.position;
+  if(mob.type==='sheep'&&mob.woolSheared){const ground=blocks.get(key(Math.floor(p.x),Math.floor(p.y-.05),Math.floor(p.z)));if(ground?.type==='grass')mob.woolRegrowTimer+=dt;if(mob.woolRegrowTimer>=24){mob.woolSheared=false;mob.woolRegrowTimer=0;for(const part of mob.woolParts)part.visible=true;if(mob.woolBody)mob.woolBody.material.color.set(0xe8e5de);}}
+  mob.attackCooldown=Math.max(0,mob.attackCooldown-dt);mob.turnCooldown=Math.max(0,mob.turnCooldown-dt);mob.hitTimer=Math.max(0,mob.hitTimer-dt);mob.hazardCooldown=Math.max(0,mob.hazardCooldown-dt);
   // Verifica fogo e lava em toda a altura do corpo da criatura, não apenas nos pés.
   if(mob.hazardCooldown<=0){
    let hazard=null;
