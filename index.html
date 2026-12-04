@@ -950,7 +950,6 @@ function createMob(type,x,y,z){
    }
   }
  }
- }
  const groundOffset=hostile?.22:0;group.position.set(x,y+groundOffset,z);scene.add(group);
  const mob={type,mesh:group,legs,arms,groundOffset,health:hostile?20:10,hostile,speed:hostile?1.55:.65,dir:Math.random()*Math.PI*2,wander:1+Math.random()*3,attackCooldown:0,age:0,hitTimer:0,dead:false};
  mobs.push(mob);return mob;
