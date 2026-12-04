@@ -2246,7 +2246,7 @@ function updateFire(dt){
   if(left<=0){const coords=id.split(',').map(Number);removeBlock(coords[0],coords[1],coords[2]);continue;}
   fireTimers.set(id,left);
   if(Math.random()<.08){
-   const coords=id.split(',').map(Number),x=coords[0],y=coords[1],z=coords[2],directions=[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0]];
+   const coords=id.split(',').map(Number),x=coords[0],y=coords[1],z=coords[2],directions=[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0],[0,-1,0]];
    for(const dir of directions){
     const nx=x+dir[0],ny=y+dir[1],nz=z+dir[2],near=blocks.get(key(nx,ny,nz));
     if(near&&['wood','planks','leaves','wood_crate','crafting_table'].includes(near.type)){
