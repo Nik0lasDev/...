@@ -733,6 +733,12 @@ const REDSTONE_VISUAL_MATERIALS={
  green:new THREE.MeshLambertMaterial({color:0x5b9c55}),black:new THREE.MeshLambertMaterial({color:0x242729}),
 };
 const REDSTONE_MODEL_TYPES=new Set(['redstone_block','redstone_lamp','redstone_torch','redstone_wire','lever','stone_button','stone_pressure_plate','redstone_repeater','redstone_comparator','piston','sticky_piston','observer','dispenser','dropper','hopper','target','tnt','note_block','daylight_detector','tripwire_hook','piston_head']);
+const REDSTONE_MODEL_TEMPLATES=new Map();
+function getRedstoneModelTemplate(type){
+ let model=REDSTONE_MODEL_TEMPLATES.get(type);
+ if(!model){model=createRedstoneModel(type);model.updateMatrixWorld(true);REDSTONE_MODEL_TEMPLATES.set(type,model);}
+ return model;
+}
 function createRedstoneModel(type){
  const g=new THREE.Group(),m=REDSTONE_VISUAL_MATERIALS;
  const box=(w,h,d,mat,x=0,y=0,z=0)=>itemBox(g,w,h,d,mat,x,y,z);
@@ -1363,15 +1369,33 @@ function rebuildChunk(chunk){
  for(const mesh of chunk.meshes){scene.remove(mesh);if(typeof mesh.dispose==='function')mesh.dispose();else mesh.traverse?.(node=>{if(node.geometry)node.geometry.dispose();});}
  chunk.meshes=[];
  const grouped=Object.fromEntries(BLOCK_TYPES.map(type=>[type,[]]));
- const fireBlocks=[],redstoneBlocks=[];
+ const fireBlocks=[],redstoneGroups=new Map();
  for(const id of chunk.blockKeys){
   const block=blocks.get(id);
   if(block?.type==='fire'){fireBlocks.push(block);continue;}
-  if(block&&REDSTONE_MODEL_TYPES.has(block.type)){redstoneBlocks.push(block);continue;}
+  if(block&&REDSTONE_MODEL_TYPES.has(block.type)){
+   let list=redstoneGroups.get(block.type);if(!list){list=[];redstoneGroups.set(block.type,list);}list.push(block);continue;
+  }
   if(block&&grouped[block.type])grouped[block.type].push(block);
  }
- const dummy=new THREE.Object3D();
- for(const b of redstoneBlocks){const model=createRedstoneModel(b.type);model.position.set(b.x+.5,b.y,b.z+.5);scene.add(model);chunk.meshes.push(model);}
+ const dummy=new THREE.Object3D(),blockMatrix=new THREE.Matrix4(),instanceMatrix=new THREE.Matrix4();
+ for(const [type,list] of redstoneGroups){
+  const template=getRedstoneModelTemplate(type);
+  for(const part of template.children){
+   if(!part.isMesh)continue;
+   const mesh=new THREE.InstancedMesh(part.geometry.clone(),part.material,list.length);
+   mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+   mesh.castShadow=false;mesh.receiveShadow=false;
+   for(let i=0;i<list.length;i++){
+    const b=list[i];blockMatrix.makeTranslation(b.x+.5,b.y,b.z+.5);
+    instanceMatrix.multiplyMatrices(blockMatrix,part.matrix);
+    mesh.setMatrixAt(i,instanceMatrix);
+   }
+   mesh.instanceMatrix.needsUpdate=true;
+   mesh.userData.chunkKey=chunk.key;mesh.userData.blockList=list;
+   scene.add(mesh);chunk.meshes.push(mesh);
+  }
+ }
  for(const type of BLOCK_TYPES){
   const list=grouped[type];if(!list.length)continue;
   const mesh=new THREE.InstancedMesh(cube,materials[type],list.length);
