@@ -282,7 +282,7 @@ const mobs=[]; // Entidades do mundo inicializadas junto aos demais estados glob
 let currentWorldId=null,currentWorldName='',selectedWorldId=null,saveInProgress=Promise.resolve();
 const equippedArmor={helmet:null,chestplate:null,leggings:null,boots:null};
 const toolDurability={};
-const TOOL_MAX_DURABILITY={wooden_pickaxe:59,wooden_axe:59,wooden_shovel:59,wooden_sword:59,wooden_hoe:59,stone_pickaxe:131,stone_axe:131,stone_shovel:131,stone_sword:131,stone_hoe:131,iron_pickaxe:250,iron_axe:250,iron_shovel:250,iron_sword:250,iron_hoe:250,gold_pickaxe:32,gold_axe:32,gold_shovel:32,gold_sword:32,gold_hoe:32,diamond_pickaxe:1561,diamond_axe:1561,diamond_shovel:1561,diamond_sword:1561,diamond_hoe:1561};
+const TOOL_MAX_DURABILITY={shears:238,wooden_pickaxe:59,wooden_axe:59,wooden_shovel:59,wooden_sword:59,wooden_hoe:59,stone_pickaxe:131,stone_axe:131,stone_shovel:131,stone_sword:131,stone_hoe:131,iron_pickaxe:250,iron_axe:250,iron_shovel:250,iron_sword:250,iron_hoe:250,gold_pickaxe:32,gold_axe:32,gold_shovel:32,gold_sword:32,gold_hoe:32,diamond_pickaxe:1561,diamond_axe:1561,diamond_shovel:1561,diamond_sword:1561,diamond_hoe:1561};
 const furnaceProcess={input:null,output:null,remaining:0,total:0,count:0};
 // Estado do jogador criado junto aos demais estados globais, antes de callbacks e rotinas do mundo.
 const player={x:0,y:0,z:0,vx:0,vy:0,grounded:false,yaw:0,pitch:0};
@@ -1963,7 +1963,7 @@ function findSpawnHeight(x,z){
  let highestTop=0;
  for(let bx=minX;bx<=maxX;bx++)for(let bz=minZ;bz<=maxZ;bz++){
   for(let by=maxBlockY;by>=0;by--){
-   if(blocks.has(key(bx,by,bz))){
+   const block=blocks.get(key(bx,by,bz));if(block&&!['water','lava','fire'].includes(block.type)){
     highestTop=Math.max(highestTop,by+1);
     break;
    }
@@ -1980,7 +1980,7 @@ function findLandingSurface(x,z,fromY,toY){
  // Testa somente os blocos atravessados neste passo, sem limitar a altura do mundo.
  for(let bx=minX;bx<=maxX;bx++)for(let bz=minZ;bz<=maxZ;bz++){
   for(let by=firstY;by>=lastY;by--){
-   if(!blocks.has(key(bx,by,bz)))continue;
+   const block=blocks.get(key(bx,by,bz));if(!block||['water','lava','fire'].includes(block.type))continue;
    const top=by+1;
    if(top<=fromY+0.001&&top>=toY-0.001)landingY=Math.max(landingY,top);
   }
