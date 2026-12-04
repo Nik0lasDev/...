@@ -294,8 +294,8 @@ const CHUNK_SIZE=16;
 const RENDER_DISTANCE=6;
 
 // Catálogos de itens declarados antes de qualquer rotina que possa consultá-los.
-const PLACEABLE_BLOCK_TYPES=['grass','stone','dirt','wood','leaves','planks','crafting_table','furnace','stone_bricks','polished_stone','coarse_dirt','wood_crate','sand','sandstone','gravel','cobblestone','bedrock','coal_ore','iron_ore','gold_ore','redstone_ore','lapis_ore','diamond_ore','emerald_ore','obsidian','clay','snow','ice','netherrack','glowstone','mossy_cobblestone','bricks','cactus','wool','water','lava','fire'];
-const ITEM_TYPES=['stick','coal','raw_iron','raw_gold','iron_ingot','gold_ingot','redstone_dust','lapis_lazuli','diamond','emerald','wheat','apple','bread','raw_mutton','raw_porkchop','raw_beef','raw_chicken','rotten_flesh','raw_fish','bone','string','feather','flint','bow','arrow','wooden_pickaxe','stone_pickaxe','wooden_axe','stone_axe','wooden_shovel','stone_shovel','wooden_sword','stone_sword','wooden_hoe','stone_hoe','iron_pickaxe','iron_axe','iron_shovel','iron_sword','iron_hoe','gold_pickaxe','gold_axe','gold_shovel','gold_sword','gold_hoe','diamond_pickaxe','diamond_axe','diamond_shovel','diamond_sword','diamond_hoe','iron_helmet','iron_chestplate','iron_leggings','iron_boots','gold_helmet','gold_chestplate','gold_leggings','gold_boots','diamond_helmet','diamond_chestplate','diamond_leggings','diamond_boots','sheep_spawn_egg','pig_spawn_egg','cow_spawn_egg','chicken_spawn_egg','zombie_spawn_egg','skeleton_spawn_egg','shears','flint_and_steel','bucket','fishing_rod','shield','water_bucket','lava_bucket'];
+const PLACEABLE_BLOCK_TYPES=['grass','stone','dirt','wood','leaves','planks','crafting_table','furnace','stone_bricks','polished_stone','coarse_dirt','wood_crate','sand','sandstone','gravel','cobblestone','bedrock','coal_ore','iron_ore','gold_ore','redstone_ore','lapis_ore','diamond_ore','emerald_ore','obsidian','clay','snow','snow_layer_1','snow_layer_2','snow_layer_3','snow_layer_4','snow_layer_5','ice','netherrack','glowstone','mossy_cobblestone','bricks','cactus','wool','water','lava','fire'];
+const ITEM_TYPES=['stick','coal','raw_iron','raw_gold','iron_ingot','gold_ingot','redstone_dust','lapis_lazuli','diamond','emerald','wheat','apple','bread','raw_mutton','raw_porkchop','raw_beef','raw_chicken','rotten_flesh','raw_fish','snowball','bone','string','feather','flint','bow','arrow','wooden_pickaxe','stone_pickaxe','wooden_axe','stone_axe','wooden_shovel','stone_shovel','wooden_sword','stone_sword','wooden_hoe','stone_hoe','iron_pickaxe','iron_axe','iron_shovel','iron_sword','iron_hoe','gold_pickaxe','gold_axe','gold_shovel','gold_sword','gold_hoe','diamond_pickaxe','diamond_axe','diamond_shovel','diamond_sword','diamond_hoe','iron_helmet','iron_chestplate','iron_leggings','iron_boots','gold_helmet','gold_chestplate','gold_leggings','gold_boots','diamond_helmet','diamond_chestplate','diamond_leggings','diamond_boots','sheep_spawn_egg','pig_spawn_egg','cow_spawn_egg','chicken_spawn_egg','zombie_spawn_egg','skeleton_spawn_egg','shears','flint_and_steel','bucket','fishing_rod','shield','water_bucket','lava_bucket'];
 const BLOCK_TYPES=[...PLACEABLE_BLOCK_TYPES,...ITEM_TYPES];
 // Utilitários de coordenadas como declarações de função: hoisted e livres de TDZ.
 function key(x,y,z){return x+','+y+','+z;}
@@ -724,6 +724,7 @@ function itemBox(parent,w,h,d,material,x=0,y=0,z=0){
 function createItemModel(type){
  const group=new THREE.Group();
  if(type.endsWith('_spawn_egg')){const colors={sheep_spawn_egg:[0xf0eee5,0x858078],pig_spawn_egg:[0xe98fa4,0x6b3c4b],cow_spawn_egg:[0xeee6d6,0x493326],chicken_spawn_egg:[0xf4eee0,0xc34b32],zombie_spawn_egg:[0x70a66a,0x244d39],skeleton_spawn_egg:[0xe3dfd2,0x77736b]};const pair=colors[type]||[0xffffff,0x555555];const egg=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),new THREE.MeshLambertMaterial({color:pair[0]}));egg.scale.set(.78,1.18,.78);group.add(egg);const spotMat=new THREE.MeshLambertMaterial({color:pair[1]});for(const [x,y,z] of [[-.13,.12,.19],[.13,-.08,.2],[.03,.28,-.1]]){const spot=new THREE.Mesh(new THREE.SphereGeometry(.075,7,6),spotMat);spot.position.set(x,y,z);spot.scale.set(.75,1,.35);group.add(spot);}return group;}
+ if(type==='snowball'){const ball=new THREE.Mesh(new THREE.SphereGeometry(.32,10,8),new THREE.MeshLambertMaterial({color:0xf4fbff}));group.add(ball);return group;}
  if(PLACEABLE_BLOCK_TYPES.includes(type)){
   const block=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),materials[type]);block.castShadow=true;block.receiveShadow=true;group.add(block);
   if(type==='cactus'){itemBox(group,.12,.86,.12,itemIconMaterials.woodLight,0,0,0);}
@@ -934,7 +935,7 @@ const materials = {
  stone_bricks:new THREE.MeshLambertMaterial({map:stoneBricksTexture}),
  polished_stone:new THREE.MeshLambertMaterial({map:polishedStoneTexture}),
  coarse_dirt:new THREE.MeshLambertMaterial({map:coarseDirtTexture}),
- wood_crate:new THREE.MeshLambertMaterial({map:crateTexture}),furnace:new THREE.MeshLambertMaterial({map:furnaceTexture}),sand:new THREE.MeshLambertMaterial({map:sandTexture}),sandstone:new THREE.MeshLambertMaterial({map:sandstoneTexture}),gravel:new THREE.MeshLambertMaterial({map:gravelTexture}),cobblestone:new THREE.MeshLambertMaterial({map:cobblestoneTexture}),bedrock:new THREE.MeshLambertMaterial({map:bedrockTexture}),coal_ore:new THREE.MeshLambertMaterial({map:coalOreTexture}),iron_ore:new THREE.MeshLambertMaterial({map:ironOreTexture}),gold_ore:new THREE.MeshLambertMaterial({map:goldOreTexture}),redstone_ore:new THREE.MeshLambertMaterial({map:redstoneOreTexture}),lapis_ore:new THREE.MeshLambertMaterial({map:lapisOreTexture}),diamond_ore:new THREE.MeshLambertMaterial({map:diamondOreTexture}),emerald_ore:new THREE.MeshLambertMaterial({map:emeraldOreTexture}),obsidian:new THREE.MeshLambertMaterial({map:obsidianTexture}),clay:new THREE.MeshLambertMaterial({map:clayTexture}),snow:new THREE.MeshLambertMaterial({map:snowTexture}),ice:new THREE.MeshLambertMaterial({map:iceTexture}),netherrack:new THREE.MeshLambertMaterial({map:netherrackTexture}),glowstone:new THREE.MeshLambertMaterial({map:glowstoneTexture}),mossy_cobblestone:new THREE.MeshLambertMaterial({map:mossyCobbleTexture}),bricks:new THREE.MeshLambertMaterial({map:brickTexture}),cactus:new THREE.MeshLambertMaterial({map:cactusTexture}),wool:new THREE.MeshLambertMaterial({color:0xece8df}),
+ wood_crate:new THREE.MeshLambertMaterial({map:crateTexture}),furnace:new THREE.MeshLambertMaterial({map:furnaceTexture}),sand:new THREE.MeshLambertMaterial({map:sandTexture}),sandstone:new THREE.MeshLambertMaterial({map:sandstoneTexture}),gravel:new THREE.MeshLambertMaterial({map:gravelTexture}),cobblestone:new THREE.MeshLambertMaterial({map:cobblestoneTexture}),bedrock:new THREE.MeshLambertMaterial({map:bedrockTexture}),coal_ore:new THREE.MeshLambertMaterial({map:coalOreTexture}),iron_ore:new THREE.MeshLambertMaterial({map:ironOreTexture}),gold_ore:new THREE.MeshLambertMaterial({map:goldOreTexture}),redstone_ore:new THREE.MeshLambertMaterial({map:redstoneOreTexture}),lapis_ore:new THREE.MeshLambertMaterial({map:lapisOreTexture}),diamond_ore:new THREE.MeshLambertMaterial({map:diamondOreTexture}),emerald_ore:new THREE.MeshLambertMaterial({map:emeraldOreTexture}),obsidian:new THREE.MeshLambertMaterial({map:obsidianTexture}),clay:new THREE.MeshLambertMaterial({map:clayTexture}),snow:new THREE.MeshLambertMaterial({map:snowTexture}),snow_layer_1:new THREE.MeshLambertMaterial({map:snowTexture}),snow_layer_2:new THREE.MeshLambertMaterial({map:snowTexture}),snow_layer_3:new THREE.MeshLambertMaterial({map:snowTexture}),snow_layer_4:new THREE.MeshLambertMaterial({map:snowTexture}),snow_layer_5:new THREE.MeshLambertMaterial({map:snowTexture}),ice:new THREE.MeshLambertMaterial({map:iceTexture}),netherrack:new THREE.MeshLambertMaterial({map:netherrackTexture}),glowstone:new THREE.MeshLambertMaterial({map:glowstoneTexture}),mossy_cobblestone:new THREE.MeshLambertMaterial({map:mossyCobbleTexture}),bricks:new THREE.MeshLambertMaterial({map:brickTexture}),cactus:new THREE.MeshLambertMaterial({map:cactusTexture}),wool:new THREE.MeshLambertMaterial({color:0xece8df}),
  water:new THREE.MeshLambertMaterial({map:waterSurfaceTexture,color:0xb8e5ff,transparent:true,opacity:.86,depthWrite:false}),
  lava:new THREE.MeshLambertMaterial({map:lavaSurfaceTexture,color:0xffc05a,emissive:0xff4b08,emissiveMap:lavaSurfaceTexture,emissiveIntensity:1.15}),
  fire:new THREE.MeshBasicMaterial({color:0xff7a19,transparent:true,opacity:.72,depthWrite:false})
@@ -975,7 +976,7 @@ let health=20,hunger=20,hungerClock=0,regenClock=0,starveClock=0,fallStartY=null
 const keys=new Set();
 
 for(const type of ITEM_TYPES)materials[type]=new THREE.MeshLambertMaterial({map:itemTextures[type],transparent:true,alphaTest:.08});
-const BLOCK_LABELS={grass:'Grama',stone:'Pedra',dirt:'Terra',wood:'Madeira',leaves:'Folhas',planks:'Tábuas',crafting_table:'Bancada de criação',stone_bricks:'Tijolos de pedra',polished_stone:'Pedra polida',coarse_dirt:'Terra grossa',wood_crate:'Caixote de madeira',sand:'Areia',sandstone:'Arenito',gravel:'Cascalho',cobblestone:'Pedregulho',bedrock:'Rocha-mãe',coal_ore:'Minério de carvão',iron_ore:'Minério de ferro',gold_ore:'Minério de ouro',redstone_ore:'Minério de redstone',lapis_ore:'Minério de lápis-lazúli',diamond_ore:'Minério de diamante',emerald_ore:'Minério de esmeralda',obsidian:'Obsidiana',clay:'Argila',snow:'Neve',ice:'Gelo',netherrack:'Netherrack',glowstone:'Pedra luminosa',mossy_cobblestone:'Pedregulho com musgo',bricks:'Tijolos',cactus:'Cacto',wool:'Lã',water:'Água',lava:'Lava',fire:'Fogo',water_bucket:'Balde de água',lava_bucket:'Balde de lava',furnace:'Fornalha',stick:'Graveto',wooden_pickaxe:'Picareta de madeira',stone_pickaxe:'Picareta de pedra',wooden_axe:'Machado de madeira',stone_axe:'Machado de pedra',wooden_shovel:'Pá de madeira',stone_shovel:'Pá de pedra',wooden_sword:'Espada de madeira',stone_sword:'Espada de pedra',wooden_hoe:'Enxada de madeira',stone_hoe:'Enxada de pedra',iron_pickaxe:'Picareta de ferro',iron_axe:'Machado de ferro',iron_shovel:'Pá de ferro',iron_sword:'Espada de ferro',iron_hoe:'Enxada de ferro',gold_pickaxe:'Picareta de ouro',gold_axe:'Machado de ouro',gold_shovel:'Pá de ouro',gold_sword:'Espada de ouro',gold_hoe:'Enxada de ouro',diamond_pickaxe:'Picareta de diamante',diamond_axe:'Machado de diamante',diamond_shovel:'Pá de diamante',diamond_sword:'Espada de diamante',diamond_hoe:'Enxada de diamante',coal:'Carvão',raw_iron:'Ferro bruto',raw_gold:'Ouro bruto',redstone_dust:'Pó de redstone',lapis_lazuli:'Lápis-lazúli',diamond:'Diamante',emerald:'Esmeralda',iron_ingot:'Barra de ferro',gold_ingot:'Barra de ouro',wheat:'Trigo',apple:'Maçã',bread:'Pão',raw_mutton:'Carneiro cru',raw_porkchop:'Costeleta de porco crua',raw_beef:'Carne bovina crua',raw_chicken:'Frango cru',rotten_flesh:'Carne podre',bone:'Osso',string:'Linha',feather:'Pena',flint:'Pederneira',bow:'Arco',arrow:'Flecha',iron_helmet:'Capacete de ferro',iron_chestplate:'Peitoral de ferro',iron_leggings:'Calças de ferro',iron_boots:'Botas de ferro',gold_helmet:'Capacete de ouro',gold_chestplate:'Peitoral de ouro',gold_leggings:'Calças de ouro',gold_boots:'Botas de ouro',diamond_helmet:'Capacete de diamante',diamond_chestplate:'Peitoral de diamante',diamond_leggings:'Calças de diamante',diamond_boots:'Botas de diamante',sheep_spawn_egg:'Ovo de invocação: Ovelha',pig_spawn_egg:'Ovo de invocação: Porco',cow_spawn_egg:'Ovo de invocação: Vaca',chicken_spawn_egg:'Ovo de invocação: Galinha',zombie_spawn_egg:'Ovo de invocação: Zumbi',skeleton_spawn_egg:'Ovo de invocação: Esqueleto',shears:'Tesoura',flint_and_steel:'Isqueiro',bucket:'Balde',fishing_rod:'Vara de pesca',raw_fish:'Peixe cru',shield:'Escudo'};
+const BLOCK_LABELS={grass:'Grama',stone:'Pedra',dirt:'Terra',wood:'Madeira',leaves:'Folhas',planks:'Tábuas',crafting_table:'Bancada de criação',stone_bricks:'Tijolos de pedra',polished_stone:'Pedra polida',coarse_dirt:'Terra grossa',wood_crate:'Caixote de madeira',sand:'Areia',sandstone:'Arenito',gravel:'Cascalho',cobblestone:'Pedregulho',bedrock:'Rocha-mãe',coal_ore:'Minério de carvão',iron_ore:'Minério de ferro',gold_ore:'Minério de ouro',redstone_ore:'Minério de redstone',lapis_ore:'Minério de lápis-lazúli',diamond_ore:'Minério de diamante',emerald_ore:'Minério de esmeralda',obsidian:'Obsidiana',clay:'Argila',snow:'Bloco de neve',snow_layer_1:'Neve (1/5)',snow_layer_2:'Neve (2/5)',snow_layer_3:'Neve (3/5)',snow_layer_4:'Neve (4/5)',snow_layer_5:'Neve (5/5)',snowball:'Bola de neve',ice:'Gelo',netherrack:'Netherrack',glowstone:'Pedra luminosa',mossy_cobblestone:'Pedregulho com musgo',bricks:'Tijolos',cactus:'Cacto',wool:'Lã',water:'Água',lava:'Lava',fire:'Fogo',water_bucket:'Balde de água',lava_bucket:'Balde de lava',furnace:'Fornalha',stick:'Graveto',wooden_pickaxe:'Picareta de madeira',stone_pickaxe:'Picareta de pedra',wooden_axe:'Machado de madeira',stone_axe:'Machado de pedra',wooden_shovel:'Pá de madeira',stone_shovel:'Pá de pedra',wooden_sword:'Espada de madeira',stone_sword:'Espada de pedra',wooden_hoe:'Enxada de madeira',stone_hoe:'Enxada de pedra',iron_pickaxe:'Picareta de ferro',iron_axe:'Machado de ferro',iron_shovel:'Pá de ferro',iron_sword:'Espada de ferro',iron_hoe:'Enxada de ferro',gold_pickaxe:'Picareta de ouro',gold_axe:'Machado de ouro',gold_shovel:'Pá de ouro',gold_sword:'Espada de ouro',gold_hoe:'Enxada de ouro',diamond_pickaxe:'Picareta de diamante',diamond_axe:'Machado de diamante',diamond_shovel:'Pá de diamante',diamond_sword:'Espada de diamante',diamond_hoe:'Enxada de diamante',coal:'Carvão',raw_iron:'Ferro bruto',raw_gold:'Ouro bruto',redstone_dust:'Pó de redstone',lapis_lazuli:'Lápis-lazúli',diamond:'Diamante',emerald:'Esmeralda',iron_ingot:'Barra de ferro',gold_ingot:'Barra de ouro',wheat:'Trigo',apple:'Maçã',bread:'Pão',raw_mutton:'Carneiro cru',raw_porkchop:'Costeleta de porco crua',raw_beef:'Carne bovina crua',raw_chicken:'Frango cru',rotten_flesh:'Carne podre',bone:'Osso',string:'Linha',feather:'Pena',flint:'Pederneira',bow:'Arco',arrow:'Flecha',iron_helmet:'Capacete de ferro',iron_chestplate:'Peitoral de ferro',iron_leggings:'Calças de ferro',iron_boots:'Botas de ferro',gold_helmet:'Capacete de ouro',gold_chestplate:'Peitoral de ouro',gold_leggings:'Calças de ouro',gold_boots:'Botas de ouro',diamond_helmet:'Capacete de diamante',diamond_chestplate:'Peitoral de diamante',diamond_leggings:'Calças de diamante',diamond_boots:'Botas de diamante',sheep_spawn_egg:'Ovo de invocação: Ovelha',pig_spawn_egg:'Ovo de invocação: Porco',cow_spawn_egg:'Ovo de invocação: Vaca',chicken_spawn_egg:'Ovo de invocação: Galinha',zombie_spawn_egg:'Ovo de invocação: Zumbi',skeleton_spawn_egg:'Ovo de invocação: Esqueleto',shears:'Tesoura',flint_and_steel:'Isqueiro',bucket:'Balde',fishing_rod:'Vara de pesca',raw_fish:'Peixe cru',shield:'Escudo'};
 
 const mobMaterials={
  sheep:new THREE.MeshLambertMaterial({color:0xe9e5dc}),pig:new THREE.MeshLambertMaterial({color:0xe58b9a}),
@@ -1042,7 +1043,7 @@ function createMob(type,x,y,z){
 }
 function clearMobs(){for(const mob of mobs)scene.remove(mob.mesh);mobs.length=0;}
 function surfaceY(x,z){
- for(let y=Math.floor(player.y+24);y>=0;y--){const block=blocks.get(key(Math.floor(x),y,Math.floor(z)));if(block&&!['water','lava','fire'].includes(block.type))return y+1;}
+ for(let y=Math.floor(player.y+24);y>=0;y--){const block=blocks.get(key(Math.floor(x),y,Math.floor(z)));if(block&&!['water','lava','fire'].includes(block.type))return y+(block.type.startsWith('snow_layer_')?Number(block.type.slice(-1))/5:1);}
  return null;
 }
 function spawnMobs(){
@@ -1283,8 +1284,9 @@ function rebuildChunk(chunk){
    // Cada passo horizontal reduz a altura visível, criando uma superfície inclinada.
    const flowLevel=isFluid?(fluidLevels.get(key(b.x,b.y,b.z))||0):0;
    const fluidHeight=isFluid?Math.max(.28,1-flowLevel*(b.type==='water'?.18:.22)):1;
-   dummy.scale.set(1,fluidHeight,1);
-   dummy.position.set(b.x+.5,b.y+(isFluid?fluidHeight/2:.5),b.z+.5);
+   const snowHeight=b.type.startsWith('snow_layer_')?Number(b.type.slice(-1))/5:1;
+   dummy.scale.set(1,isFluid?fluidHeight:snowHeight,1);
+   dummy.position.set(b.x+.5,b.y+(isFluid?fluidHeight:snowHeight)/2,b.z+.5);
    dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
   }
   dummy.scale.set(1,1,1);
@@ -1332,7 +1334,7 @@ function generateChunk(cx,cz){
    if(type)addLoadedBlock(chunk,x,y,z,type);
    }
    if(height<=44&&biome!=='desert'&&biome!=='snowy'&&noise2(x+113,z-271,38)>.28){for(let waterY=height+1;waterY<=44;waterY++)if(!blocks.has(key(x,waterY,z)))addLoadedBlock(chunk,x,waterY,z,'water');}
-   if(biome==="snowy"&&height>0&&hash2(x+71,z-93)>.25)addLoadedBlock(chunk,x,height+1,z,"snow");
+   if(biome==="snowy"&&height>0&&hash2(x+71,z-93)>.25){const layers=1+Math.floor(hash2(x-317,z+191)*5);addLoadedBlock(chunk,x,height+1,z,"snow_layer_"+layers);}
    if(biome==="desert"&&hash2(x-517,z+211)>.985){
     for(let h=1;h<=2+(Math.abs(Math.floor(hash2(x,z)*1000))%2);h++)addLoadedBlock(chunk,x,height+h,z,"cactus");
    }
@@ -1535,6 +1537,7 @@ const craftingItems=Array(9).fill(null);
 const craftingSlotCounts=Array(9).fill(0);
 const CRAFTING_RECIPES=[
  {size:2,pattern:["W.",".."],output:"planks",count:4,label:"4 tábuas"},
+ {size:2,pattern:["NN","NN"],output:"snow",count:1,label:"1 bloco de neve"},
  {size:2,pattern:["PP","PP"],output:"crafting_table",count:1,label:"1 bancada de criação"},
  {size:2,pattern:["SS","SS"],output:"stone_bricks",count:4,label:"4 tijolos de pedra"},
  {size:2,pattern:["BB","BB"],output:"polished_stone",count:4,label:"4 pedras polidas"},
@@ -1659,7 +1662,7 @@ function renderCraftingSlots(){
  const hint=$("craftingHint");
  if(hint)hint.textContent=craftingCursor?"Na mão: "+BLOCK_LABELS[craftingCursor.type]+" × "+craftingCursor.count+". Clique esquerdo coloca tudo; direito coloca 1.":activeCraftingRecipe?"Receita encontrada: "+activeCraftingRecipe.label+". Clique no resultado para fabricar.":"Clique esquerdo pega/coloca tudo; clique direito pega/coloca apenas 1 item.";
 }
-const RECIPE_SYMBOLS={W:"wood",P:"planks",S:"stone",B:"stone_bricks",D:"dirt",T:"stick",I:"iron_ingot",G:"gold_ingot",M:"diamond",F:"flint",E:"feather",L:"string",C:"cobblestone",H:"wheat"};
+const RECIPE_SYMBOLS={W:"wood",P:"planks",S:"stone",B:"stone_bricks",D:"dirt",T:"stick",I:"iron_ingot",G:"gold_ingot",M:"diamond",F:"flint",E:"feather",L:"string",C:"cobblestone",H:"wheat",N:"snowball"};
 let selectedBookRecipe=0;
 function recipeRequirements(recipe){const required=Object.create(null);for(let y=0;y<recipe.size;y++)for(let x=0;x<recipe.size;x++){const type=RECIPE_SYMBOLS[recipe.pattern[y]?.[x]||"."];if(type)required[type]=(required[type]||0)+1;}return required;}
 function canCraftFromInventory(recipe){return gameMode==="creative"||Object.entries(recipeRequirements(recipe)).every(([type,count])=>(inventory[type]||0)>=count);}
@@ -2066,7 +2069,7 @@ function collidesAt(x,y,z){
  const minZ=Math.floor(z-radius),maxZ=Math.floor(z+radius);
  const minY=Math.floor(y+.05),maxY=Math.floor(y+1.72);
  for(let bx=minX;bx<=maxX;bx++)for(let bz=minZ;bz<=maxZ;bz++)for(let by=minY;by<=maxY;by++){
-  const block=blocks.get(key(bx,by,bz));if(block&&!['water','lava','fire'].includes(block.type))return true;
+  const block=blocks.get(key(bx,by,bz));if(block&&!['water','lava','fire'].includes(block.type)){const top=by+(block.type.startsWith('snow_layer_')?Number(block.type.slice(-1))/5:1);if(y+1.72>by&&y+.05<top)return true;}
  }
  return false;
 }
@@ -2078,7 +2081,7 @@ function findSpawnHeight(x,z){
  for(let bx=minX;bx<=maxX;bx++)for(let bz=minZ;bz<=maxZ;bz++){
   for(let by=maxBlockY;by>=0;by--){
    const block=blocks.get(key(bx,by,bz));if(block&&!['water','lava','fire'].includes(block.type)){
-    highestTop=Math.max(highestTop,by+1);
+    highestTop=Math.max(highestTop,by+(block.type.startsWith('snow_layer_')?Number(block.type.slice(-1))/5:1));
     break;
    }
   }
@@ -2095,7 +2098,7 @@ function findLandingSurface(x,z,fromY,toY){
  for(let bx=minX;bx<=maxX;bx++)for(let bz=minZ;bz<=maxZ;bz++){
   for(let by=firstY;by>=lastY;by--){
    const block=blocks.get(key(bx,by,bz));if(!block||['water','lava','fire'].includes(block.type))continue;
-   const top=by+1;
+   const top=by+(block.type.startsWith('snow_layer_')?Number(block.type.slice(-1))/5:1);
    if(top<=fromY+0.001&&top>=toY-0.001)landingY=Math.max(landingY,top);
   }
  }
@@ -2330,7 +2333,7 @@ function updateMining(dt){
  if(miningBlockKey!==id){miningBlockKey=id;miningElapsed=0;miningCrackStage=0;}
  let duration=MINING_SECONDS[b.type]??1;
  const tool=selected||'';
- const effectiveTool=(b.type==='stone'||b.type.endsWith('_ore')||b.type==='cobblestone'||b.type==='obsidian')?tool.endsWith('_pickaxe'):(b.type==='wood'||b.type==='planks'||b.type==='crafting_table'||b.type==='wood_crate'||b.type==='leaves')?tool.endsWith('_axe'):(b.type==='dirt'||b.type==='sand'||b.type==='gravel'||b.type==='clay'||b.type==='snow')?tool.endsWith('_shovel'):false;
+ const effectiveTool=(b.type==='stone'||b.type.endsWith('_ore')||b.type==='cobblestone'||b.type==='obsidian')?tool.endsWith('_pickaxe'):(b.type==='wood'||b.type==='planks'||b.type==='crafting_table'||b.type==='wood_crate'||b.type==='leaves')?tool.endsWith('_axe'):(b.type==='dirt'||b.type==='sand'||b.type==='gravel'||b.type==='clay'||b.type==='snow'||b.type.startsWith('snow_layer_'))?tool.endsWith('_shovel'):false;
  if(effectiveTool)duration*=tool.startsWith('diamond_')?.24:tool.startsWith('gold_')?.28:tool.startsWith('iron_')?.36:tool.startsWith('stone_')?.48:.72;
  miningElapsed=Math.min(duration,miningElapsed+dt);
  const stage=Math.min(5,Math.max(1,Math.ceil(miningElapsed/duration*5)));
@@ -2341,7 +2344,8 @@ function updateMining(dt){
   const oreDrops={coal_ore:'coal',iron_ore:'raw_iron',gold_ore:'raw_gold',redstone_ore:'redstone_dust',lapis_ore:'lapis_lazuli',diamond_ore:'diamond',emerald_ore:'emerald'};
   const dropType=oreDrops[b.type]||b.type;
   const direction=new THREE.Vector3(player.x-(b.x+.5),0,player.z-(b.z+.5)).normalize();
-  if(!['water','lava','fire'].includes(b.type))spawnDroppedItem(dropType,b.x+.5,b.y+.5,b.z+.5,{vx:direction.x*.8,vy:2.1,vz:direction.z*.8});
+  if(b.type.startsWith('snow_layer_')){const count=1+Math.floor(Math.random()*4);for(let i=0;i<count;i++)spawnDroppedItem('snowball',b.x+.5+(Math.random()-.5)*.25,b.y+.2,b.z+.5+(Math.random()-.5)*.25,{vx:(Math.random()-.5)*.8,vy:1.5+Math.random(),vz:(Math.random()-.5)*.8});}
+  else if(!['water','lava','fire'].includes(b.type))spawnDroppedItem(dropType,b.x+.5,b.y+.5,b.z+.5,{vx:direction.x*.8,vy:2.1,vz:direction.z*.8});
   if(b.type==='leaves'&&Math.random()<.08)spawnDroppedItem('apple',b.x+.5,b.y+.7,b.z+.5);
   if(b.type==='leaves'&&Math.random()<.04)spawnDroppedItem('string',b.x+.5,b.y+.7,b.z+.5);
   if(b.type==='leaves'&&Math.random()<.025)spawnDroppedItem('feather',b.x+.5,b.y+.7,b.z+.5);
