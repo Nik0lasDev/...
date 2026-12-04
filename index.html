@@ -1214,11 +1214,23 @@ function biomeAt(x,z){
  if(humidity<-.48)return "mountains";
  return "plains";
 }
-function terrainHeight(x,z){
+function baseTerrainHeight(x,z){
  const preset=WORLD_PRESETS[worldPreset]||WORLD_PRESETS.classic;
  const broad=noise2(x,z,52)*preset.broad,medium=noise2(x+193,z-71,23)*preset.medium,detail=noise2(x-47,z+311,9)*preset.detail;
  const biome=biomeAt(x,z),relief=biome==="mountains"?8:biome==="desert"?-1:0;
  return Math.max(preset.min,Math.min(preset.max+8,Math.floor(preset.base+relief+broad+medium+detail)));
+}
+function riverSurfaceAt(x,z,baseHeight=baseTerrainHeight(x,z)){
+ const biome=biomeAt(x,z),preset=WORLD_PRESETS[worldPreset]||WORLD_PRESETS.classic;
+ if(biome==="desert"||biome==="snowy"||biome==="mountains"||baseHeight>preset.base+2)return null;
+ // Contorno contínuo de ruído em baixa frequência: forma rios sinuosos com vários blocos de largura.
+ const riverField=noise2(x+2841,z-1739,138);
+ if(Math.abs(riverField)>.045)return null;
+ return Math.max(preset.min+2,preset.base-1);
+}
+function terrainHeight(x,z){
+ const baseHeight=baseTerrainHeight(x,z),riverSurface=riverSurfaceAt(x,z,baseHeight);
+ return riverSurface===null?baseHeight:Math.min(baseHeight,riverSurface-2);
 }
 function caveEntranceDistance(x,z){
  // Uma entrada potencial por célula ampla; a posição depende da seed do mundo.
@@ -1318,7 +1330,8 @@ function generateChunk(cx,cz){
  const startX=cx*CHUNK_SIZE,startZ=cz*CHUNK_SIZE;
  for(let x=startX;x<startX+CHUNK_SIZE;x++){
   for(let z=startZ;z<startZ+CHUNK_SIZE;z++){
-   const height=terrainHeight(x,z),biome=biomeAt(x,z);
+   const biome=biomeAt(x,z),baseHeight=baseTerrainHeight(x,z),riverSurface=riverSurfaceAt(x,z,baseHeight);
+   const height=terrainHeight(x,z);
    const entranceDistance=caveEntranceDistance(x,z);
    for(let y=0;y<=height;y++){
     let type;
@@ -1327,13 +1340,13 @@ function generateChunk(cx,cz){
     const isEntranceChamber=entranceDistance<=6&&entranceDepth>18&&entranceDepth<=27;
     if(isEntranceOpening||isEntranceChamber)type=null;
     else if(y===0)type="bedrock";
-    else if(y===height)type=biome==="desert"?"sand":biome==="snowy"?"snow":"grass";
+    else if(y===height)type=riverSurface!==null?"sand":biome==="desert"?"sand":biome==="snowy"?"snow":"grass";
     else if(y>=height-3)type=biome==="desert"?(y>=height-2?"sand":"sandstone"):"dirt";
     else type=generatedUndergroundBlock(x,y,z,height,biome,entranceDistance);
     if(y>=2&&y<=5&&hash2(x+811,z-199)>.997)type='lava';
    if(type)addLoadedBlock(chunk,x,y,z,type);
    }
-   if(height<=44&&biome!=='desert'&&biome!=='snowy'&&noise2(x+113,z-271,38)>.28){for(let waterY=height+1;waterY<=44;waterY++)if(!blocks.has(key(x,waterY,z)))addLoadedBlock(chunk,x,waterY,z,'water');}
+   if(riverSurface!==null){for(let waterY=height+1;waterY<=riverSurface;waterY++)if(!blocks.has(key(x,waterY,z)))addLoadedBlock(chunk,x,waterY,z,'water');}
    if(biome==="snowy"&&height>0&&hash2(x+71,z-93)>.25){const layers=1+Math.floor(hash2(x-317,z+191)*5);addLoadedBlock(chunk,x,height+1,z,"snow_layer_"+layers);}
    if(biome==="desert"&&hash2(x-517,z+211)>.985){
     for(let h=1;h<=2+(Math.abs(Math.floor(hash2(x,z)*1000))%2);h++)addLoadedBlock(chunk,x,height+h,z,"cactus");
