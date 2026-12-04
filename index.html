@@ -856,8 +856,8 @@ function createMob(type,x,y,z){
    part(group,.16,.22,.025,dark,-.12,1.57,-.263);part(group,.16,.22,.025,dark,.12,1.57,-.263);
    const white=new THREE.MeshLambertMaterial({color:0xe7eee0});part(group,.07,.08,.025,white,-.12,1.58,-.28);part(group,.07,.08,.025,white,.12,1.58,-.28);part(group,.2,.055,.025,dark,0,1.39,-.275);
    for(const side of [-1,1]){
-    const arm=pivot(side*.38,1.27,0);part(arm,.23,.68,.25,shirt,0,-.32,0);part(arm,.23,.2,.25,skin,0,-.75,0);arms.push(arm);
-    const leg=pivot(side*.14,.57,0);part(leg,.24,.62,.27,pants,0,-.31,0);part(leg,.25,.16,.3,boots,0,-.68,-.015);legs.push(leg);
+    const arm=pivot(side*.24,1.27,0);part(arm,.23,.68,.25,shirt,0,-.32,0);part(arm,.23,.2,.25,skin,0,-.75,0);arms.push(arm);
+    const leg=pivot(side*.12,.54,0);part(leg,.24,.62,.27,pants,0,-.31,0);part(leg,.25,.16,.3,boots,0,-.68,-.015);legs.push(leg);
    }
   }else{
    const bone=new THREE.MeshLambertMaterial({color:0xe4dfcf}),shadow=new THREE.MeshLambertMaterial({color:0x55534d}),eye=new THREE.MeshLambertMaterial({color:0x17191b});
@@ -868,7 +868,7 @@ function createMob(type,x,y,z){
    for(let r=0;r<4;r++){const yy=1.13-r*.15;part(group,.48,.065,.075,bone,0,yy,-.015);part(group,.07,.065,.08,bone,-.2,yy,-.02);part(group,.07,.065,.08,bone,.2,yy,-.02);}
    part(group,.42,.13,.22,bone,0,.55,0);
    for(const side of [-1,1]){
-    const arm=pivot(side*.36,1.2,0);part(arm,.13,.66,.14,bone,0,-.32,0);part(arm,.16,.16,.16,bone,0,-.69,0);arms.push(arm);
+    const arm=pivot(side*.24,1.2,0);part(arm,.13,.66,.14,bone,0,-.32,0);part(arm,.16,.16,.16,bone,0,-.69,0);arms.push(arm);
     const leg=pivot(side*.13,.5,0);part(leg,.14,.62,.15,bone,0,-.31,0);part(leg,.18,.13,.24,bone,0,-.64,-.035);legs.push(leg);
    }
   }
