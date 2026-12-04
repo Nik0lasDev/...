@@ -277,6 +277,7 @@ const blockOverrides = new Map();
 const droppedItems=[];
 const fluidLevels=new Map(),fireTimers=new Map();
 let offhandItem=null,offhandBlocking=false,fluidTickClock=0,fireTickClock=0,fireContactClock=0;
+const lavaBurnTimers=new Map();
 const arrowProjectiles=[];
 const mobs=[]; // Entidades do mundo inicializadas junto aos demais estados globais.
 let currentWorldId=null,currentWorldName='',selectedWorldId=null,saveInProgress=Promise.resolve();
@@ -1401,7 +1402,7 @@ function putBlock(x,y,z,type,save=true){
 function removeBlock(x,y,z,save=true){
  const id=key(x,y,z),cx=chunkCoord(x),cz=chunkCoord(z);
  if(save)blockOverrides.set(id,null);
- fluidLevels.delete(id);fireTimers.delete(id);
+ fluidLevels.delete(id);fireTimers.delete(id);lavaBurnTimers.delete(id);
  const chunk=getChunk(cx,cz);
  if(!chunk)return;
  blocks.delete(id);
@@ -1413,7 +1414,7 @@ function generateWorld(seed=worldSeed,preset=worldPreset){
  for(const chunk of [...chunks.values()])unloadChunk(chunk);
  blocks.clear();
  chunks.clear();
- blockOverrides.clear();fluidLevels.clear();fireTimers.clear();offhandItem=null;offhandBlocking=false;
+ blockOverrides.clear();fluidLevels.clear();fireTimers.clear();lavaBurnTimers.clear();offhandItem=null;offhandBlocking=false;
  clearDroppedItems();
  worldSeed=String(seed||'BLOCKCRAFT').trim().slice(0,32)||'BLOCKCRAFT';
  worldSeedHash=seedToNumber(worldSeed);
@@ -2427,7 +2428,36 @@ function updateFire(dt){
    }
   }
  }
- for(const [id] of fluidLevels){const lava=blocks.get(id);if(!lava||lava.type!=='lava'||Math.random()>.035)continue;for(const dir of [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]){const x=lava.x+dir[0],z=lava.z+dir[1],near=blocks.get(key(x,lava.y,z));if(near&&['wood','planks','leaves','wood_crate','crafting_table'].includes(near.type)&&!blocks.has(key(x,lava.y+1,z)))putBlock(x,lava.y+1,z,'fire');}}
+ // A lava incendeia materiais combustíveis próximos e os consome após alguns segundos.
+ const flammableTypes=new Set(['wood','planks','leaves','wood_crate','crafting_table','wool','cactus']);
+ const heatedBlocks=new Set();
+ for(const [id] of fluidLevels){
+  const lava=blocks.get(id);
+  if(!lava||lava.type!=='lava')continue;
+  for(let dx=-2;dx<=2;dx++)for(let dy=-1;dy<=2;dy++)for(let dz=-2;dz<=2;dz++){
+   if(dx===0&&dy===0&&dz===0)continue;
+   const distance=Math.max(Math.abs(dx),Math.abs(dy),Math.abs(dz));
+   if(distance>2)continue;
+   const x=lava.x+dx,y=lava.y+dy,z=lava.z+dz,nearId=key(x,y,z),near=blocks.get(nearId);
+   if(near&&flammableTypes.has(near.type))heatedBlocks.add(nearId);
+  }
+ }
+ for(const id of heatedBlocks)if(!lavaBurnTimers.has(id))lavaBurnTimers.set(id,2.5);
+ for(const [id,remaining] of [...lavaBurnTimers]){
+  const left=remaining-.25,coords=id.split(',').map(Number),[x,y,z]=coords,block=blocks.get(id);
+  if(!block||!flammableTypes.has(block.type)){lavaBurnTimers.delete(id);continue;}
+  if(left>0){lavaBurnTimers.set(id,left);continue;}
+  removeBlock(x,y,z);
+  if(!blocks.has(key(x,y,z))&&getChunk(chunkCoord(x),chunkCoord(z)))putBlock(x,y,z,'fire');
+ }
+ // Itens dropados que caem dentro ou muito perto da lava são destruídos.
+ for(let i=droppedItems.length-1;i>=0;i--){
+  const item=droppedItems[i],p=item.mesh.position;
+  for(const [id] of fluidLevels){
+   const lava=blocks.get(id);
+   if(lava&&Math.abs(p.x-(lava.x+.5))<1.15&&Math.abs(p.y-(lava.y+.5))<1.15&&Math.abs(p.z-(lava.z+.5))<1.15){removeDroppedItem(item);break;}
+  }
+ }
  if(gameMode==='survival'){
   fireContactClock=Math.max(0,fireContactClock-.25);
   // O fogo causa dano ao tocar qualquer parte do corpo, não apenas ao pisar nele.
