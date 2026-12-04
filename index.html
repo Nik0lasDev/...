@@ -868,7 +868,7 @@ function createMob(type,x,y,z){
    for(let r=0;r<4;r++){const yy=1.13-r*.15;part(group,.48,.065,.075,bone,0,yy,-.015);part(group,.07,.065,.08,bone,-.2,yy,-.02);part(group,.07,.065,.08,bone,.2,yy,-.02);}
    part(group,.42,.13,.22,bone,0,.55,0);
    for(const side of [-1,1]){
-    const arm=pivot(side*.24,1.2,0);part(arm,.13,.66,.14,bone,0,-.32,0);part(arm,.16,.16,.16,bone,0,-.69,0);arms.push(arm);
+    const arm=pivot(side*.24,1.2,0);part(arm,.13,.66,.14,bone,0,-.32,0);part(arm,.16,.16,.16,bone,0,-.69,0);arms.push(arm);if(side===1){const bow=new THREE.Group();bow.position.set(.13,-.38,-.18);const wood=new THREE.MeshLambertMaterial({color:0x80502b}),string=new THREE.MeshBasicMaterial({color:0xd9d1bd});const limb=(w,h,x,y)=>{const piece=new THREE.Mesh(new THREE.BoxGeometry(w,h,.055),wood);piece.position.set(x,y,0);bow.add(piece);};limb(.075,.29,0,.24);limb(.075,.29,0,-.24);limb(.065,.2,-.065,.48);limb(.065,.2,-.065,-.48);const cord=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.96,5),string);cord.position.set(.015,0,-.012);bow.add(cord);arm.add(bow);}
     const leg=pivot(side*.13,.5,0);part(leg,.14,.62,.15,bone,0,-.31,0);part(leg,.18,.13,.24,bone,0,-.64,-.035);legs.push(leg);
    }
   }
@@ -897,7 +897,7 @@ function createMob(type,x,y,z){
   }
  }
  const groundOffset=hostile?.22:0;group.position.set(x,y+groundOffset,z);scene.add(group);
- const mob={type,mesh:group,legs,arms,groundOffset,health:hostile?20:10,hostile,speed:hostile?1.55:.65,dir:Math.random()*Math.PI*2,wander:1+Math.random()*3,attackCooldown:0,turnCooldown:0,age:0,hitTimer:0,dead:false};
+ const mob={type,mesh:group,legs,arms,groundOffset,health:hostile?20:10,hostile,speed:hostile?1.55:.65,dir:Math.random()*Math.PI*2,wander:1+Math.random()*3,attackCooldown:0,turnCooldown:0,shootCooldown:1+Math.random()*1.5,age:0,hitTimer:0,dead:false};
  mobs.push(mob);return mob;
 }
 function clearMobs(){for(const mob of mobs)scene.remove(mob.mesh);mobs.length=0;}
@@ -947,9 +947,20 @@ function updateMobs(dt){
   const p=mob.mesh.position,dx=player.x-p.x,dz=player.z-p.z,distance=Math.hypot(dx,dz);
   let moving=false;
   if(mob.hostile&&started&&gameMode==='survival'&&distance<15){
-   if(distance>.35&&mob.turnCooldown<=0){const targetDir=Math.atan2(dx,dz),delta=Math.atan2(Math.sin(targetDir-mob.dir),Math.cos(targetDir-mob.dir));mob.dir+=delta*Math.min(1,dt*7);}
-   moving=distance>1.35;
-   if(distance<1.55&&Math.abs(player.y-p.y)<2&&mob.attackCooldown<=0){damagePlayer(mob.type==='zombie'?3:2,mob.type==='zombie'?'Zumbi':'Esqueleto');mob.attackCooldown=1.45;}
+   if(mob.type==='skeleton'){
+    const targetDir=Math.atan2(dx,dz),delta=Math.atan2(Math.sin(targetDir-mob.dir),Math.cos(targetDir-mob.dir));
+    mob.dir+=delta*Math.min(1,dt*8);
+    mob.shootCooldown=Math.max(0,mob.shootCooldown-dt);
+    moving=distance>10;
+    if(distance>3.5&&distance<=12&&mob.shootCooldown<=0){
+     const origin=p.clone().add(new THREE.Vector3(0,1.25,0)),target=new THREE.Vector3(player.x,player.y+1.05,player.z);
+     const aim=target.sub(origin);aim.y+=Math.min(.55,distance*.035);createArrowProjectile(origin,aim,15,'skeleton');mob.shootCooldown=2.1+Math.random()*.55;
+    }else if(distance<=3.5){moving=true;mob.dir+=Math.PI*dt*1.5;}
+   }else{
+    if(distance>.35&&mob.turnCooldown<=0){const targetDir=Math.atan2(dx,dz),delta=Math.atan2(Math.sin(targetDir-mob.dir),Math.cos(targetDir-mob.dir));mob.dir+=delta*Math.min(1,dt*7);}
+    moving=distance>1.35;
+    if(distance<1.55&&Math.abs(player.y-p.y)<2&&mob.attackCooldown<=0){damagePlayer(3,'Zumbi');mob.attackCooldown=1.45;}
+   }
   }else{
    mob.wander-=dt;
    if(mob.wander<=0){mob.dir+=((Math.random()-.5)*2.4);mob.wander=1.5+Math.random()*3.5;}
@@ -989,8 +1000,10 @@ function spawnDroppedItem(type,x,y,z,velocity={}){
  droppedItems.push(item);
  return item;
 }
-function shootArrow(){if(gameMode==='survival'&&(inventory.arrow||0)<1){notify('Você precisa de flechas para usar o arco.');return;}triggerFirstPersonAction('shoot',.34);if(gameMode==='survival'){inventory.arrow--;updateInventoryHud();}const direction=new THREE.Vector3();camera.getWorldDirection(direction);const group=new THREE.Group();const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.62,5),new THREE.MeshBasicMaterial({color:0x8b6338}));shaft.rotation.x=Math.PI/2;shaft.position.z=-.12;const tip=new THREE.Mesh(new THREE.ConeGeometry(.045,.15,5),new THREE.MeshBasicMaterial({color:0xbfc5c8}));tip.rotation.x=-Math.PI/2;tip.position.z=-.48;group.add(shaft,tip);group.position.copy(camera.position).addScaledVector(direction,.65);group.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,-1),direction);scene.add(group);arrowProjectiles.push({mesh:group,velocity:direction.multiplyScalar(24),age:0});saveWorldNow();}
-function updateArrowProjectiles(dt){for(let i=arrowProjectiles.length-1;i>=0;i--){const arrow=arrowProjectiles[i];arrow.age+=dt;arrow.velocity.y-=3.5*dt;arrow.mesh.position.addScaledVector(arrow.velocity,dt);const p=arrow.mesh.position;let hitMob=null;for(const mob of mobs){const target=mob.mesh.position.clone().add(new THREE.Vector3(0,1,0));if(target.distanceTo(p)<.72){hitMob=mob;break;}}if(hitMob){damageMob(hitMob,8);scene.remove(arrow.mesh);arrow.mesh.traverse(child=>{child.geometry?.dispose();if(child.material)child.material.dispose();});arrowProjectiles.splice(i,1);continue;}const block=blocks.get(key(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z)));if(block||arrow.age>3){scene.remove(arrow.mesh);arrow.mesh.traverse(child=>{child.geometry?.dispose();if(child.material)child.material.dispose();});arrowProjectiles.splice(i,1);continue;}arrow.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,-1),arrow.velocity.clone().normalize());}}
+function createArrowProjectile(origin,direction,speed=24,owner='player'){const group=new THREE.Group();const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.62,5),new THREE.MeshBasicMaterial({color:0x8b6338}));shaft.rotation.x=Math.PI/2;shaft.position.z=-.12;const tip=new THREE.Mesh(new THREE.ConeGeometry(.045,.15,5),new THREE.MeshBasicMaterial({color:0xbfc5c8}));tip.rotation.x=-Math.PI/2;tip.position.z=-.48;group.add(shaft,tip);group.position.copy(origin);group.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,-1),direction);scene.add(group);arrowProjectiles.push({mesh:group,velocity:direction.clone().normalize().multiplyScalar(speed),age:0,owner});}
+function shootArrow(){if(gameMode==='survival'&&(inventory.arrow||0)<1){notify('Você precisa de flechas para usar o arco.');return;}triggerFirstPersonAction('shoot',.34);if(gameMode==='survival'){inventory.arrow--;updateInventoryHud();}const direction=new THREE.Vector3();camera.getWorldDirection(direction);createArrowProjectile(camera.position.clone().addScaledVector(direction,.65),direction,24,'player');saveWorldNow();}
+function removeArrowProjectile(index){const arrow=arrowProjectiles[index];scene.remove(arrow.mesh);arrow.mesh.traverse(child=>{child.geometry?.dispose();if(child.material)child.material.dispose();});arrowProjectiles.splice(index,1);}
+function updateArrowProjectiles(dt){for(let i=arrowProjectiles.length-1;i>=0;i--){const arrow=arrowProjectiles[i];arrow.age+=dt;arrow.velocity.y-=3.5*dt;arrow.mesh.position.addScaledVector(arrow.velocity,dt);const p=arrow.mesh.position;if(arrow.owner==='skeleton'){const target=new THREE.Vector3(player.x,player.y+1.05,player.z);if(p.distanceTo(target)<.58){damagePlayer(2,'Flecha de esqueleto');removeArrowProjectile(i);continue;}}else{let hitMob=null;for(const mob of mobs){if(mob.dead)continue;const target=mob.mesh.position.clone().add(new THREE.Vector3(0,1,0));if(target.distanceTo(p)<.72){hitMob=mob;break;}}if(hitMob){damageMob(hitMob,8);removeArrowProjectile(i);continue;}}const block=blocks.get(key(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z)));if(block||arrow.age>4){removeArrowProjectile(i);continue;}arrow.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,-1),arrow.velocity.clone().normalize());}}
 function updateDroppedItems(dt){
  for(let i=droppedItems.length-1;i>=0;i--){
   const item=droppedItems[i],p=item.mesh.position;
