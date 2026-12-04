@@ -408,6 +408,8 @@ firstPersonItem.scale.setScalar(.78);
 camera.add(firstPersonItem);
 let firstPersonItemType=null;
 let firstPersonSwing=0;
+let firstPersonAction={type:null,elapsed:1,duration:.24};
+function triggerFirstPersonAction(type,duration=.24){firstPersonAction={type,elapsed:0,duration};firstPersonSwing=1;}
 function updateFirstPersonHeldItem(){
  const type=BLOCK_TYPES.includes(selected)?selected:null;
  firstPersonArm.visible=started&&!dead&&!type;
@@ -850,7 +852,7 @@ function createMob(type,x,y,z){
  const legs=[];
  for(const side of [-1,1])for(const front of [-1,1])legs.push(makeMobPart(group,mobPartsGeometry.leg,material,side*.23,.27,front*.31));
  group.position.set(x,y,z);scene.add(group);
- const mob={type,mesh:group,legs,health:hostile?20:10,hostile,speed:hostile?1.55:.65,dir:Math.random()*Math.PI*2,wander:1+Math.random()*3,attackCooldown:0,age:0,dead:false};
+ const mob={type,mesh:group,legs,health:hostile?20:10,hostile,speed:hostile?1.55:.65,dir:Math.random()*Math.PI*2,wander:1+Math.random()*3,attackCooldown:0,age:0,hitTimer:0,dead:false};
  mobs.push(mob);return mob;
 }
 function clearMobs(){for(const mob of mobs)scene.remove(mob.mesh);mobs.length=0;}
@@ -880,7 +882,8 @@ function killMob(mob){
  notify(mob.hostile?'Criatura derrotada':'Animal derrotado');saveWorldNow();
 }
 function damageMob(mob,amount){
- if(!mob||mob.dead)return;mob.health-=amount;mob.mesh.position.y+=.08;
+ if(!mob||mob.dead)return;mob.health-=amount;mob.hitTimer=.22;mob.mesh.position.y+=.08;
+ const knockback=new THREE.Vector3(mob.mesh.position.x-player.x,0,mob.mesh.position.z-player.z).normalize();mob.mesh.position.addScaledVector(knockback,.22);
  if(mob.health<=0)killMob(mob);
 }
 function getMobTarget(){
@@ -891,7 +894,7 @@ function getMobTarget(){
 }
 function updateMobs(dt){
  for(const mob of [...mobs]){
-  mob.age+=dt;mob.attackCooldown=Math.max(0,mob.attackCooldown-dt);
+  mob.age+=dt;mob.attackCooldown=Math.max(0,mob.attackCooldown-dt);mob.hitTimer=Math.max(0,mob.hitTimer-dt);
   const p=mob.mesh.position,dx=player.x-p.x,dz=player.z-p.z,distance=Math.hypot(dx,dz);
   let moving=false;
   if(mob.hostile&&started&&gameMode==='survival'&&distance<15){
@@ -907,7 +910,7 @@ function updateMobs(dt){
    if(ny!==null&&Math.abs(ny-p.y)<=1.05&&!blocks.has(key(Math.floor(nx),ny+1,Math.floor(nz)))){p.x=nx;p.z=nz;p.y+=(ny-p.y)*Math.min(1,dt*8);}
    else mob.dir+=Math.PI*(.65+Math.random()*.4);
   }
-  mob.mesh.rotation.y=mob.dir;
+  mob.mesh.rotation.y=mob.dir;mob.mesh.rotation.z=mob.hitTimer>0?Math.sin(mob.hitTimer*42)*.13:0;const hitScale=1+(mob.hitTimer>0?Math.sin((.22-mob.hitTimer)/.22*Math.PI)*.09:0);mob.mesh.scale.set(hitScale,1-hitScale*.12,hitScale);
   mob.legs.forEach((leg,index)=>{leg.rotation.x=moving?Math.sin(mob.age*8+(index%2)*Math.PI)*.45:0;});
  }
 }
@@ -936,7 +939,7 @@ function spawnDroppedItem(type,x,y,z,velocity={}){
  droppedItems.push(item);
  return item;
 }
-function shootArrow(){if(gameMode==='survival'&&(inventory.arrow||0)<1){notify('Você precisa de flechas para usar o arco.');return;}if(gameMode==='survival'){inventory.arrow--;updateInventoryHud();}const direction=new THREE.Vector3();camera.getWorldDirection(direction);const group=new THREE.Group();const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.62,5),new THREE.MeshBasicMaterial({color:0x8b6338}));shaft.rotation.x=Math.PI/2;shaft.position.z=-.12;const tip=new THREE.Mesh(new THREE.ConeGeometry(.045,.15,5),new THREE.MeshBasicMaterial({color:0xbfc5c8}));tip.rotation.x=-Math.PI/2;tip.position.z=-.48;group.add(shaft,tip);group.position.copy(camera.position).addScaledVector(direction,.65);group.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,-1),direction);scene.add(group);arrowProjectiles.push({mesh:group,velocity:direction.multiplyScalar(24),age:0});saveWorldNow();}
+function shootArrow(){if(gameMode==='survival'&&(inventory.arrow||0)<1){notify('Você precisa de flechas para usar o arco.');return;}triggerFirstPersonAction('shoot',.34);if(gameMode==='survival'){inventory.arrow--;updateInventoryHud();}const direction=new THREE.Vector3();camera.getWorldDirection(direction);const group=new THREE.Group();const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.62,5),new THREE.MeshBasicMaterial({color:0x8b6338}));shaft.rotation.x=Math.PI/2;shaft.position.z=-.12;const tip=new THREE.Mesh(new THREE.ConeGeometry(.045,.15,5),new THREE.MeshBasicMaterial({color:0xbfc5c8}));tip.rotation.x=-Math.PI/2;tip.position.z=-.48;group.add(shaft,tip);group.position.copy(camera.position).addScaledVector(direction,.65);group.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,-1),direction);scene.add(group);arrowProjectiles.push({mesh:group,velocity:direction.multiplyScalar(24),age:0});saveWorldNow();}
 function updateArrowProjectiles(dt){for(let i=arrowProjectiles.length-1;i>=0;i--){const arrow=arrowProjectiles[i];arrow.age+=dt;arrow.velocity.y-=3.5*dt;arrow.mesh.position.addScaledVector(arrow.velocity,dt);const p=arrow.mesh.position;let hitMob=null;for(const mob of mobs){const target=mob.mesh.position.clone().add(new THREE.Vector3(0,1,0));if(target.distanceTo(p)<.72){hitMob=mob;break;}}if(hitMob){damageMob(hitMob,8);scene.remove(arrow.mesh);arrow.mesh.traverse(child=>{child.geometry?.dispose();if(child.material)child.material.dispose();});arrowProjectiles.splice(i,1);continue;}const block=blocks.get(key(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z)));if(block||arrow.age>3){scene.remove(arrow.mesh);arrow.mesh.traverse(child=>{child.geometry?.dispose();if(child.material)child.material.dispose();});arrowProjectiles.splice(i,1);continue;}arrow.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,-1),arrow.velocity.clone().normalize());}}
 function updateDroppedItems(dt){
  for(let i=droppedItems.length-1;i>=0;i--){
@@ -1932,13 +1935,13 @@ function updateFurnace(dt){
 function interact(e){
  if(!locked)return;
  if(e.button===0&&selected==='bow'){shootArrow();e.preventDefault();return;}
- if(e.button===0){const targetMob=getMobTarget();if(targetMob){const sword=selected?.endsWith('_sword');damageMob(targetMob,sword?7:2);firstPersonSwing=1;e.preventDefault();return;}
+ if(e.button===0){const targetMob=getMobTarget();if(targetMob){const sword=selected?.endsWith('_sword');triggerFirstPersonAction('attack',.28);damageMob(targetMob,sword?7:2);e.preventDefault();return;}
   miningPointerHeld=true;miningBlockKey=null;miningElapsed=0;
-  firstPersonSwing=1;
+  triggerFirstPersonAction('mine',.3);
   e.preventDefault();return;
  }
  if(e.button!==2)return;
- if(selected==='apple'||selected==='bread'){if(gameMode==='survival'&&hunger<20&&(inventory[selected]||0)>0){hunger=Math.min(20,hunger+(selected==='apple'?4:5));inventory[selected]--;updateSurvivalHud();updateInventoryHud();saveWorldNow();}return;}
+ if(selected==='apple'||selected==='bread'){if(gameMode==='survival'&&hunger<20&&(inventory[selected]||0)>0){triggerFirstPersonAction('use',.42);hunger=Math.min(20,hunger+(selected==='apple'?4:5));inventory[selected]--;updateSurvivalHud();updateInventoryHud();saveWorldNow();}return;}
  const target=getTarget();if(!target)return;
  const b=target.block,n=target.normal;
  if(b.type==="crafting_table"){e.preventDefault();openInventory(true);return;}
@@ -1949,6 +1952,7 @@ function interact(e){
  if(gameMode==='survival'&&(inventory[selected]||0)<=0){notify('Você não tem '+BLOCK_LABELS[selected]+' no inventário.');return;}
  if(Math.abs(x+.5-player.x)<.8&&Math.abs(z+.5-player.z)<.8&&y<player.y+1.8&&y+1>player.y)return;
  putBlock(x,y,z,selected);
+ triggerFirstPersonAction('place',.26);
  if(gameMode==='survival'){inventory[selected]--;updateInventoryHud();}
 }
 function damageHeldTool(){if(gameMode!=='survival'||!TOOL_MAX_DURABILITY[selected])return;const remaining=(Number.isFinite(toolDurability[selected])?toolDurability[selected]:TOOL_MAX_DURABILITY[selected])-1;toolDurability[selected]=remaining;if(remaining<=0){inventory[selected]=0;hotbarSlots=hotbarSlots.map(type=>type===selected?null:type);notify(BLOCK_LABELS[selected]+' quebrou!');updateInventoryHud();}else saveWorldNow();}
@@ -1973,6 +1977,7 @@ function updateMining(dt){
  setMiningCrack(stage,b);
  if(miningElapsed>=duration){
   removeBlock(b.x,b.y,b.z);
+  triggerFirstPersonAction('break',.22);
   const oreDrops={coal_ore:'coal',iron_ore:'raw_iron',gold_ore:'raw_gold',redstone_ore:'redstone_dust',lapis_ore:'lapis_lazuli',diamond_ore:'diamond',emerald_ore:'emerald'};
   const dropType=oreDrops[b.type]||b.type;
   const direction=new THREE.Vector3(player.x-(b.x+.5),0,player.z-(b.z+.5)).normalize();
@@ -2013,13 +2018,20 @@ function animate(now){
  updateFirstPersonArm();
  const swingTarget=locked&&miningPointerHeld?1:0;
  firstPersonSwing+=(swingTarget-firstPersonSwing)*Math.min(1,dt*14);
- const swing=Math.max(0,Math.sin(now*.018))*firstPersonSwing;
- firstPersonArm.rotation.x=-.08+swing*.72;
- firstPersonArm.rotation.z=-.32-swing*.2;
- firstPersonArm.position.y=-.48-swing*.11;
- firstPersonItem.rotation.x=.42+swing*.9;
- firstPersonItem.rotation.z=.18-swing*.22;
- firstPersonItem.position.y=-.38-swing*.09;
+ firstPersonAction.elapsed=Math.min(firstPersonAction.duration,firstPersonAction.elapsed+dt);
+ const actionProgress=firstPersonAction.elapsed/firstPersonAction.duration;
+ const actionWave=firstPersonAction.type&&actionProgress<1?Math.sin(actionProgress*Math.PI):0;
+ const miningWave=swingTarget?Math.max(0,Math.sin(now*.022))*.42:0;
+ const swing=Math.max(miningWave,actionWave);
+ let armX=-.08+swing*.52,armZ=-.32-swing*.18,armY=-.48-swing*.09;
+ let itemX=.42+swing*.78,itemZ=.18-swing*.24,itemY=-.38-swing*.08;
+ if(firstPersonAction.type==='place'){armX+=actionWave*.28;itemX-=actionWave*.48;itemY-=actionWave*.12;}
+ else if(firstPersonAction.type==='attack'||firstPersonAction.type==='break'||firstPersonAction.type==='mine'){armX-=actionWave*.2;armZ+=actionWave*.42;itemX-=actionWave*.62;itemZ-=actionWave*.28;}
+ else if(firstPersonAction.type==='shoot'){armX-=actionWave*.35;itemX-=actionWave*.3;itemZ+=actionWave*.25;}
+ else if(firstPersonAction.type==='use'){armX-=actionWave*.55;itemX-=actionWave*.5;itemY+=actionWave*.18;}
+ if(actionProgress>=1)firstPersonAction.type=null;
+ firstPersonArm.rotation.x=armX;firstPersonArm.rotation.z=armZ;firstPersonArm.position.y=armY;
+ firstPersonItem.rotation.x=itemX;firstPersonItem.rotation.z=itemZ;firstPersonItem.position.y=itemY;
  renderer.render(scene,camera);
 }
 // Inicialização adiada: todas as constantes, estados e funções já foram declarados.
