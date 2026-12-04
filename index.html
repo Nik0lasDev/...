@@ -739,7 +739,7 @@ function createRedstoneModel(type){
  const cyl=(r1,r2,h,mat,x,y,z,segments=8)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),mat);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o;};
  const sphere=(r,mat,x,y,z)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),mat);o.position.set(x,y,z);g.add(o);return o;};
  if(type==='redstone_dust'||type==='redstone_wire'){
-  const y=type==='redstone_wire'?.035:.015;
+  const y=type==='redstone_wire' ? 0.035 : 0.015;
   box(.7,.035,.12,m.red,0,y,0);box(.12,.035,.7,m.red,0,y+.002,0);
   for(const [x,z] of [[-.25,-.25],[.25,-.25],[-.25,.25],[.25,.25]])box(.12,.025,.12,m.redBright,x,y+.02,z);
  }else if(type==='redstone_torch'){
