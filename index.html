@@ -1220,17 +1220,26 @@ function baseTerrainHeight(x,z){
  const biome=biomeAt(x,z),relief=biome==="mountains"?8:biome==="desert"?-1:0;
  return Math.max(preset.min,Math.min(preset.max+8,Math.floor(preset.base+relief+broad+medium+detail)));
 }
+function riverFieldAt(x,z){
+ return noise2(x+2841,z-1739,138);
+}
 function riverSurfaceAt(x,z,baseHeight=baseTerrainHeight(x,z)){
  const biome=biomeAt(x,z),preset=WORLD_PRESETS[worldPreset]||WORLD_PRESETS.classic;
  if(biome==="desert"||biome==="snowy"||biome==="mountains"||baseHeight>preset.base+2)return null;
- // Contorno contínuo de ruído em baixa frequência: forma rios sinuosos com vários blocos de largura.
- const riverField=noise2(x+2841,z-1739,138);
- if(Math.abs(riverField)>.045)return null;
+ // A água ocupa apenas o canal central; as margens são modeladas separadamente.
+ if(Math.abs(riverFieldAt(x,z))>.045)return null;
  return Math.max(preset.min+2,preset.base-1);
 }
 function terrainHeight(x,z){
- const baseHeight=baseTerrainHeight(x,z),riverSurface=riverSurfaceAt(x,z,baseHeight);
- return riverSurface===null?baseHeight:Math.min(baseHeight,riverSurface-2);
+ const baseHeight=baseTerrainHeight(x,z),biome=biomeAt(x,z),preset=WORLD_PRESETS[worldPreset]||WORLD_PRESETS.classic;
+ if(biome==="desert"||biome==="snowy"||biome==="mountains"||baseHeight>preset.base+2)return baseHeight;
+ const distance=Math.abs(riverFieldAt(x,z));
+ if(distance>=.10)return baseHeight;
+ // Transição suave: fundo do canal no centro e margens progressivamente mais altas.
+ const t=THREE.MathUtils.clamp((distance-.045)/(.10-.045),0,1);
+ const smooth=t*t*(3-2*t);
+ const cut=2*(1-smooth);
+ return Math.min(baseHeight,Math.round(baseHeight-cut));
 }
 function caveEntranceDistance(x,z){
  // Uma entrada potencial por célula ampla; a posição depende da seed do mundo.
