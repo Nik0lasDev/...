@@ -965,7 +965,7 @@ function createMob(type,x,y,z){
 }
 function clearMobs(){for(const mob of mobs)scene.remove(mob.mesh);mobs.length=0;}
 function surfaceY(x,z){
- for(let y=Math.floor(player.y+24);y>=0;y--)if(blocks.has(key(Math.floor(x),y,Math.floor(z))))return y+1;
+ for(let y=Math.floor(player.y+24);y>=0;y--){const block=blocks.get(key(Math.floor(x),y,Math.floor(z)));if(block&&!['water','lava','fire'].includes(block.type))return y+1;}
  return null;
 }
 function spawnMobs(){
@@ -1270,6 +1270,8 @@ function putBlock(x,y,z,type,save=true){
  if(y<0||!PLACEABLE_BLOCK_TYPES.includes(type))return;
  const id=key(x,y,z),cx=chunkCoord(x),cz=chunkCoord(z);
  if(save)blockOverrides.set(id,type);
+ if(type==='water'||type==='lava')fluidLevels.set(id,0);else fluidLevels.delete(id);
+ if(type==='fire')fireTimers.set(id,9);else fireTimers.delete(id);
  let chunk=getChunk(cx,cz);
  if(!chunk)chunk=generateChunk(cx,cz);
  const previous=blocks.get(id);
@@ -1280,6 +1282,7 @@ function putBlock(x,y,z,type,save=true){
 function removeBlock(x,y,z,save=true){
  const id=key(x,y,z),cx=chunkCoord(x),cz=chunkCoord(z);
  if(save)blockOverrides.set(id,null);
+ fluidLevels.delete(id);fireTimers.delete(id);
  const chunk=getChunk(cx,cz);
  if(!chunk)return;
  blocks.delete(id);
@@ -1942,7 +1945,7 @@ function collidesAt(x,y,z){
  const minZ=Math.floor(z-radius),maxZ=Math.floor(z+radius);
  const minY=Math.floor(y+.05),maxY=Math.floor(y+1.72);
  for(let bx=minX;bx<=maxX;bx++)for(let bz=minZ;bz<=maxZ;bz++)for(let by=minY;by<=maxY;by++){
-  if(blocks.has(key(bx,by,bz)))return true;
+  const block=blocks.get(key(bx,by,bz));if(block&&!['water','lava','fire'].includes(block.type))return true;
  }
  return false;
 }
@@ -2197,6 +2200,42 @@ function updateMining(dt){
 renderer.domElement.addEventListener('mousedown',interact);
 document.addEventListener('mouseup',e=>{if(e.button===0)resetMining();});
 window.addEventListener('blur',resetMining);
+function updateFluids(dt){
+ fluidTickClock+=dt;if(fluidTickClock<.45)return;fluidTickClock=0;
+ const fluidBlocks=[...blocks.values()].filter(block=>block.type==='water'||block.type==='lava');
+ for(const block of fluidBlocks){
+  const id=key(block.x,block.y,block.z),level=fluidLevels.get(id)||0,max=block.type==='water'?4:2,below=key(block.x,block.y-1,block.z);
+  if(block.y>1&&!blocks.has(below)){putBlock(block.x,block.y-1,block.z,block.type);fluidLevels.set(below,level);continue;}
+  if(level>=max)continue;
+  for(const dir of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const x=block.x+dir[0],z=block.z+dir[1],id2=key(x,block.y,z),other=blocks.get(id2);
+   if(other){if((other.type==='water'&&block.type==='lava')||(other.type==='lava'&&block.type==='water'))putBlock(x,block.y,z,block.type==='lava'?'obsidian':'cobblestone');continue;}
+   const support=blocks.get(key(x,block.y-1,z));if(!support||['water','lava','fire'].includes(support.type))continue;
+   putBlock(x,block.y,z,block.type);fluidLevels.set(id2,level+1);
+  }
+ }
+}
+function updateFire(dt){
+ fireTickClock+=dt;if(fireTickClock<.25)return;fireTickClock=0;
+ for(const entry of [...fireTimers.entries()]){
+  const id=entry[0],left=entry[1]-.25;
+  if(left<=0){const coords=id.split(',').map(Number);removeBlock(coords[0],coords[1],coords[2]);continue;}
+  fireTimers.set(id,left);
+  if(Math.random()<.08){
+   const coords=id.split(',').map(Number),x=coords[0],y=coords[1],z=coords[2],directions=[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0]];
+   for(const dir of directions){
+    const nx=x+dir[0],ny=y+dir[1],nz=z+dir[2],near=blocks.get(key(nx,ny,nz));
+    if(near&&['wood','planks','leaves','wood_crate','crafting_table'].includes(near.type)){
+     removeBlock(nx,ny,nz);
+     if(!blocks.has(key(nx,ny+1,nz)))putBlock(nx,ny+1,nz,'fire');
+    }
+   }
+  }
+ }
+ const feet=blocks.get(key(Math.floor(player.x),Math.floor(player.y),Math.floor(player.z)));
+ if(feet&&feet.type==='fire'&&gameMode==='survival')damagePlayer(1,'Fogo');
+}
+
 function animate(now){
  requestAnimationFrame(animate);
  const dt=Math.min((now-last)/1000,.04);last=now;
@@ -2206,6 +2245,7 @@ function animate(now){
  if(locked)updateSurvivalNeeds(dt);
  updateMining(dt);
  updateDroppedItems(dt);
+ updateFluids(dt);updateFire(dt);
  updateArrowProjectiles(dt);
  if(locked)updateMobs(dt);
  updateFurnace(dt);
