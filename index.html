@@ -1167,6 +1167,7 @@ function generatedUndergroundBlock(x,y,z,height,biome,entranceDistance=Infinity)
 function getChunk(cx,cz){return chunks.get(chunkKey(cx,cz));}
 function addLoadedBlock(chunk,x,y,z,type){
  const id=key(x,y,z);
+ if(type==='water')fluidLevels.set(id,4);else if(type==='lava')fluidLevels.set(id,2);
  const block={x,y,z,type};
  blocks.set(id,block);
  chunk.blockKeys.add(id);
@@ -1213,8 +1214,10 @@ function generateChunk(cx,cz){
     else if(y===height)type=biome==="desert"?"sand":biome==="snowy"?"snow":"grass";
     else if(y>=height-3)type=biome==="desert"?(y>=height-2?"sand":"sandstone"):"dirt";
     else type=generatedUndergroundBlock(x,y,z,height,biome,entranceDistance);
-    if(type)addLoadedBlock(chunk,x,y,z,type);
+    if(y>=2&&y<=5&&hash2(x+811,z-199)>.997)type='lava';
+   if(type)addLoadedBlock(chunk,x,y,z,type);
    }
+   if(height<=44&&biome!=='desert'&&noise2(x+113,z-271,38)>.28){for(let waterY=height+1;waterY<=44;waterY++)if(!blocks.has(key(x,waterY,z)))addLoadedBlock(chunk,x,waterY,z,'water');}
    if(biome==="snowy"&&height>0&&hash2(x+71,z-93)>.25)addLoadedBlock(chunk,x,height+1,z,"snow");
    if(biome==="desert"&&hash2(x-517,z+211)>.985){
     for(let h=1;h<=2+(Math.abs(Math.floor(hash2(x,z)*1000))%2);h++)addLoadedBlock(chunk,x,height+h,z,"cactus");
@@ -1273,7 +1276,7 @@ function putBlock(x,y,z,type,save=true){
  if(y<0||!PLACEABLE_BLOCK_TYPES.includes(type))return;
  const id=key(x,y,z),cx=chunkCoord(x),cz=chunkCoord(z);
  if(save)blockOverrides.set(id,type);
- if(type==='water'||type==='lava')fluidLevels.set(id,0);else fluidLevels.delete(id);
+ if(type==='water')fluidLevels.set(id,0);else if(type==='lava')fluidLevels.set(id,0);else fluidLevels.delete(id);
  if(type==='fire')fireTimers.set(id,9);else fireTimers.delete(id);
  let chunk=getChunk(cx,cz);
  if(!chunk)chunk=generateChunk(cx,cz);
@@ -1297,7 +1300,7 @@ function generateWorld(seed=worldSeed,preset=worldPreset){
  for(const chunk of [...chunks.values()])unloadChunk(chunk);
  blocks.clear();
  chunks.clear();
- blockOverrides.clear();
+ blockOverrides.clear();fluidLevels.clear();fireTimers.clear();
  clearDroppedItems();
  worldSeed=String(seed||'BLOCKCRAFT').trim().slice(0,32)||'BLOCKCRAFT';
  worldSeedHash=seedToNumber(worldSeed);
@@ -1314,7 +1317,7 @@ function generateWorld(seed=worldSeed,preset=worldPreset){
 }
 async function generateWorldForCreation(seed,preset,onProgress=()=>{}){
  for(const chunk of [...chunks.values()])unloadChunk(chunk);
- blocks.clear();chunks.clear();blockOverrides.clear();clearDroppedItems();clearMobs();
+ blocks.clear();chunks.clear();blockOverrides.clear();fluidLevels.clear();fireTimers.clear();clearDroppedItems();clearMobs();
  worldSeed=String(seed||'BLOCKCRAFT').trim().slice(0,32)||'BLOCKCRAFT';
  worldSeedHash=seedToNumber(worldSeed);
  worldPreset=WORLD_PRESETS[preset]?preset:'classic';
@@ -1412,7 +1415,7 @@ function updateInventoryHud(){
 }
 let inventoryTab="inventory";
 let creativeCategory="blocks";
-const CREATIVE_CATEGORIES={blocks:{label:"Blocos",items:PLACEABLE_BLOCK_TYPES},tools:{label:"Ferramentas",items:ITEM_TYPES.filter(type=>/(pickaxe|axe|shovel|hoe)$/.test(type)||["shears","flint_and_steel","fishing_rod"].includes(type))},combat:{label:"Combate",items:ITEM_TYPES.filter(type=>type.endsWith("_sword")||["bow","arrow","shield"].includes(type))},armor:{label:"Armaduras",items:ITEM_TYPES.filter(type=>/(helmet|chestplate|leggings|boots)$/.test(type))},materials:{label:"Materiais",items:ITEM_TYPES.filter(type=>["stick","coal","raw_iron","raw_gold","iron_ingot","gold_ingot","redstone_dust","lapis_lazuli","diamond","emerald"].includes(type))},food:{label:"Comida",items:ITEM_TYPES.filter(type=>["wheat","apple","bread","raw_mutton","raw_porkchop","raw_beef","raw_chicken","rotten_flesh"].includes(type))},other:{label:"Outros",items:ITEM_TYPES.filter(type=>["string","feather","flint","bucket"].includes(type))},spawnEggs:{label:"Ovos de criação",items:ITEM_TYPES.filter(type=>type.endsWith("_spawn_egg"))}};
+const CREATIVE_CATEGORIES={blocks:{label:"Blocos",items:PLACEABLE_BLOCK_TYPES},tools:{label:"Ferramentas",items:ITEM_TYPES.filter(type=>/(pickaxe|axe|shovel|hoe)$/.test(type)||["shears","flint_and_steel","fishing_rod"].includes(type))},combat:{label:"Combate",items:ITEM_TYPES.filter(type=>type.endsWith("_sword")||["bow","arrow","shield"].includes(type))},armor:{label:"Armaduras",items:ITEM_TYPES.filter(type=>/(helmet|chestplate|leggings|boots)$/.test(type))},materials:{label:"Materiais",items:ITEM_TYPES.filter(type=>["stick","coal","raw_iron","raw_gold","iron_ingot","gold_ingot","redstone_dust","lapis_lazuli","diamond","emerald"].includes(type))},food:{label:"Comida",items:ITEM_TYPES.filter(type=>["wheat","apple","bread","raw_mutton","raw_porkchop","raw_beef","raw_chicken","rotten_flesh"].includes(type))},other:{label:"Outros",items:ITEM_TYPES.filter(type=>["string","feather","flint","bucket","water_bucket","lava_bucket"].includes(type))},spawnEggs:{label:"Ovos de criação",items:ITEM_TYPES.filter(type=>type.endsWith("_spawn_egg"))}};
 let craftingGridSize=2;
 const craftingItems=Array(9).fill(null);
 const craftingSlotCounts=Array(9).fill(0);
@@ -1925,7 +1928,7 @@ document.addEventListener('keydown',e=>{
  if(inventoryOpen){if(k==='e'||k==='escape'){e.preventDefault();e.stopPropagation();closeInventory();}return;}
  if(chatOpen)return;
  if(k==='e'&&locked&&started){e.preventDefault();openInventory();return;}
- if(k==='f'&&locked&&started&&gameMode==='survival'){const old=offhandItem;offhandItem=selected;const slot=hotbarSlots.indexOf(old);if(slot>=0)hotbarSlots[slot]=null;updateInventoryHud();updateOffhandModel();saveWorldNow();notify('Mão secundária atualizada');return;}
+ if(k==='f'&&locked&&started&&gameMode==='survival'){const slot=selectedHotbarIndex,previous=offhandItem;offhandItem=selected;hotbarSlots[slot]=previous&&(inventory[previous]||0)>0?previous:null;selected=hotbarSlots[slot]||null;updateInventoryHud();updateOffhandModel();saveWorldNow();notify('Mão secundária atualizada');return;}
  if((k==='t'||e.key==='Enter')&&locked){e.preventDefault();openChat();return;}
  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
  keys.add(k);
@@ -2229,7 +2232,7 @@ function updateFluids(dt){
   if(level>=max)continue;
   for(const dir of [[1,0],[-1,0],[0,1],[0,-1]]){
    const x=block.x+dir[0],z=block.z+dir[1],id2=key(x,block.y,z),other=blocks.get(id2);
-   if(other){if((other.type==='water'&&block.type==='lava')||(other.type==='lava'&&block.type==='water'))putBlock(x,block.y,z,block.type==='lava'?'obsidian':'cobblestone');continue;}
+   if(other){if(other.type==='fire'&&block.type==='water')removeBlock(x,block.y,z);else if((other.type==='water'&&block.type==='lava')||(other.type==='lava'&&block.type==='water'))putBlock(x,block.y,z,block.type==='lava'?'obsidian':'cobblestone');continue;}
    const support=blocks.get(key(x,block.y-1,z));if(!support||['water','lava','fire'].includes(support.type))continue;
    putBlock(x,block.y,z,block.type);fluidLevels.set(id2,level+1);
   }
