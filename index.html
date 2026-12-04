@@ -1188,9 +1188,15 @@ function rebuildChunk(chunk){
   const mesh=new THREE.InstancedMesh(cube,materials[type],list.length);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   for(let i=0;i<list.length;i++){
-   const b=list[i];dummy.position.set(b.x+.5,b.y+.5,b.z+.5);
+   const b=list[i],isFluid=b.type==='water'||b.type==='lava';
+   // Cada passo horizontal reduz a altura visível, criando uma superfície inclinada.
+   const flowLevel=isFluid?(fluidLevels.get(key(b.x,b.y,b.z))||0):0;
+   const fluidHeight=isFluid?Math.max(.28,1-flowLevel*(b.type==='water'?.18:.22)):1;
+   dummy.scale.set(1,fluidHeight,1);
+   dummy.position.set(b.x+.5,b.y+(isFluid?fluidHeight/2:.5),b.z+.5);
    dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
   }
+  dummy.scale.set(1,1,1);
   mesh.instanceMatrix.needsUpdate=true;
   mesh.userData.blockList=list;mesh.userData.chunkKey=chunk.key;
   scene.add(mesh);chunk.meshes.push(mesh);
@@ -2244,8 +2250,8 @@ function updateFluids(dt){
   // A gravidade tem prioridade: líquidos descem antes de se espalhar lateralmente.
   if(!below){
    if(getChunk(chunkCoord(block.x),chunkCoord(block.z))){
-    putBlock(block.x,block.y-1,block.z,type,false);
     fluidLevels.set(belowId,0);
+    putBlock(block.x,block.y-1,block.z,type,false);
    }
    continue;
   }
@@ -2275,8 +2281,8 @@ function updateFluids(dt){
     continue;
    }
    if(['water','lava','fire'].includes(support.type))continue;
-   putBlock(x,block.y,z,type,false);
    fluidLevels.set(neighborId,level+1);
+   putBlock(x,block.y,z,type,false);
   }
  }
 }
