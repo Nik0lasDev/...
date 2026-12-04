@@ -2452,11 +2452,12 @@ function updateFire(dt){
  }
  // Itens dropados que caem dentro ou muito perto da lava são destruídos.
  for(let i=droppedItems.length-1;i>=0;i--){
-  const item=droppedItems[i],p=item.mesh.position;
-  for(const [id] of fluidLevels){
-   const lava=blocks.get(id);
-   if(lava&&Math.abs(p.x-(lava.x+.5))<1.15&&Math.abs(p.y-(lava.y+.5))<1.15&&Math.abs(p.z-(lava.z+.5))<1.15){removeDroppedItem(item);break;}
+  const item=droppedItems[i],p=item.mesh.position,bx=Math.floor(p.x),by=Math.floor(p.y),bz=Math.floor(p.z);
+  let burned=false;
+  for(let dx=-1;dx<=1&&!burned;dx++)for(let dy=-1;dy<=1&&!burned;dy++)for(let dz=-1;dz<=1;dz++){
+   if(blocks.get(key(bx+dx,by+dy,bz+dz))?.type==='lava'){burned=true;break;}
   }
+  if(burned)removeDroppedItem(item);
  }
  if(gameMode==='survival'){
   fireContactClock=Math.max(0,fireContactClock-.25);
