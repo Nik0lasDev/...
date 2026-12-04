@@ -538,9 +538,51 @@ for(const side of [
 }
 scene.add(worldBarrier);
 
-scene.add(new THREE.HemisphereLight(0xdaf0ff,0x65704d,2.0));
-const sun = new THREE.DirectionalLight(0xfff2d5,2.1);
-sun.position.set(-25,45,18); scene.add(sun);
+const skyLight=new THREE.HemisphereLight(0xdaf0ff,0x65704d,2.0);
+scene.add(skyLight);
+const sun=new THREE.DirectionalLight(0xfff2d5,2.1);
+sun.position.set(-25,45,18);scene.add(sun);
+const moon=new THREE.DirectionalLight(0x8da9df,0);
+scene.add(moon);
+const DAY_LENGTH_SECONDS=1200;
+let dayNightTime=.25;
+function smoothDaylight(value){
+ const t=THREE.MathUtils.clamp((value+.12)/.42,0,1);
+ return t*t*(3-2*t);
+}
+function updateDayNight(dt){
+ if(started&&locked)dayNightTime=(dayNightTime+dt/DAY_LENGTH_SECONDS)%1;
+ const angle=dayNightTime*Math.PI*2;
+ const sunHeight=Math.sin(angle);
+ const daylight=smoothDaylight(sunHeight);
+ const twilight=Math.max(0,1-Math.abs(sunHeight)*5)*Math.max(0,1-daylight*.65);
+ const skyDay=new THREE.Color(0x8dc9ef);
+ const skyDawn=new THREE.Color(0xe99a70);
+ const skyNight=new THREE.Color(0x101a35);
+ const sky=new THREE.Color();
+ if(sunHeight<.18){
+  const horizon=THREE.MathUtils.clamp((sunHeight+.16)/.34,0,1);
+  sky.copy(skyNight).lerp(skyDawn,horizon);
+  if(sunHeight>0)sky.lerp(skyDay,daylight);
+ }else sky.copy(skyDawn).lerp(skyDay,daylight);
+ scene.background.copy(sky);
+ scene.fog.color.copy(sky);
+ scene.fog.near=THREE.MathUtils.lerp(55,145,daylight);
+ scene.fog.far=THREE.MathUtils.lerp(115,260,daylight);
+ skyLight.color.set(0x8da9df).lerp(new THREE.Color(0xdaf0ff),daylight);
+ skyLight.groundColor.set(0x18213b).lerp(new THREE.Color(0x65704d),daylight);
+ skyLight.intensity=THREE.MathUtils.lerp(.42,2.0,daylight);
+ sun.color.set(0xffa36b).lerp(new THREE.Color(0xfff2d5),daylight);
+ sun.intensity=daylight*2.1+twilight*.35;
+ sun.position.set(player.x+Math.cos(angle)*90,player.y+Math.max(2,sunHeight*100),player.z+Math.sin(angle)*90);
+ sun.target.position.set(player.x,player.y,player.z);
+ sun.target.updateMatrixWorld();
+ const moonHeight=-sunHeight;
+ moon.position.set(player.x-Math.cos(angle)*80,player.y+Math.max(2,moonHeight*90),player.z-Math.sin(angle)*80);
+ moon.target.position.set(player.x,player.y,player.z);
+ moon.target.updateMatrixWorld();
+ moon.intensity=(1-daylight)*.42;
+}
 
 const cube = new THREE.BoxGeometry(1,1,1);
 function pixelTexture(draw){
@@ -2143,6 +2185,7 @@ window.addEventListener('blur',resetMining);
 function animate(now){
  requestAnimationFrame(animate);
  const dt=Math.min((now-last)/1000,.04);last=now;
+ updateDayNight(dt);
  barrierMaterial.uniforms.uTime.value=now/1000;
  if(locked)updatePlayer(dt);
  if(locked)updateSurvivalNeeds(dt);
