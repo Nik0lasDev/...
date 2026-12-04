@@ -1163,7 +1163,7 @@ function spawnDroppedItem(type,x,y,z,velocity={}){
 function createArrowProjectile(origin,direction,speed=24,owner='player'){const group=new THREE.Group();const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.62,5),new THREE.MeshBasicMaterial({color:0x8b6338}));shaft.rotation.x=Math.PI/2;shaft.position.z=-.12;const tip=new THREE.Mesh(new THREE.ConeGeometry(.045,.15,5),new THREE.MeshBasicMaterial({color:0xbfc5c8}));tip.rotation.x=-Math.PI/2;tip.position.z=-.48;group.add(shaft,tip);group.position.copy(origin);group.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,-1),direction);scene.add(group);arrowProjectiles.push({mesh:group,velocity:direction.clone().normalize().multiplyScalar(speed),age:0,owner});}
 function shootArrow(){if(gameMode==='survival'&&(inventory.arrow||0)<1){notify('Você precisa de flechas para usar o arco.');return;}triggerFirstPersonAction('shoot',.34);if(gameMode==='survival'){inventory.arrow--;updateInventoryHud();}const direction=new THREE.Vector3();camera.getWorldDirection(direction);createArrowProjectile(camera.position.clone().addScaledVector(direction,.65),direction,24,'player');saveWorldNow();}
 function removeArrowProjectile(index){const arrow=arrowProjectiles[index];scene.remove(arrow.mesh);arrow.mesh.traverse(child=>{child.geometry?.dispose();if(child.material)child.material.dispose();});arrowProjectiles.splice(index,1);}
-function updateArrowProjectiles(dt){for(let i=arrowProjectiles.length-1;i>=0;i--){const arrow=arrowProjectiles[i];arrow.age+=dt;arrow.velocity.y-=3.5*dt;arrow.mesh.position.addScaledVector(arrow.velocity,dt);const p=arrow.mesh.position;if(arrow.owner==='skeleton'){const target=new THREE.Vector3(player.x,player.y+1.05,player.z);if(p.distanceTo(target)<.58){damagePlayer(2,'Flecha de esqueleto');removeArrowProjectile(i);continue;}}else{let hitMob=null;for(const mob of mobs){if(mob.dead)continue;const target=mob.mesh.position.clone().add(new THREE.Vector3(0,1,0));if(target.distanceTo(p)<.72){hitMob=mob;break;}}if(hitMob){damageMob(hitMob,8);removeArrowProjectile(i);continue;}}const block=blocks.get(key(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z)));if(block||arrow.age>4){removeArrowProjectile(i);continue;}arrow.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,-1),arrow.velocity.clone().normalize());}}
+function updateArrowProjectiles(dt){for(let i=arrowProjectiles.length-1;i>=0;i--){const arrow=arrowProjectiles[i];arrow.age+=dt;arrow.velocity.y-=3.5*dt;arrow.mesh.position.addScaledVector(arrow.velocity,dt);const p=arrow.mesh.position;if(arrow.owner==='skeleton'){const target=new THREE.Vector3(player.x,player.y+1.05,player.z);if(p.distanceTo(target)<.58){damagePlayer(2,'Flecha de esqueleto');removeArrowProjectile(i);continue;}}else{let hitMob=null;for(const mob of mobs){if(mob.dead)continue;const target=mob.mesh.position.clone().add(new THREE.Vector3(0,1,0));if(target.distanceTo(p)<.72){hitMob=mob;break;}}if(hitMob){damageMob(hitMob,8);removeArrowProjectile(i);continue;}}const block=blocks.get(key(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z)));if(block?.type==='target'){const id=key(block.x,block.y,block.z);redstoneDeviceStates.set(id,true);redstoneTimers.set(id,1.5);}if(block||arrow.age>4){removeArrowProjectile(i);continue;}arrow.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,-1),arrow.velocity.clone().normalize());}}
 function updateDroppedItems(dt){
  for(let i=droppedItems.length-1;i>=0;i--){
   const item=droppedItems[i],p=item.mesh.position;
@@ -1430,6 +1430,7 @@ function updateChunkWindow(force=false){
 
 function putBlock(x,y,z,type,save=true){
  if(y<0||!PLACEABLE_BLOCK_TYPES.includes(type))return;
+ notifyAdjacentObservers(x,y,z);
  const id=key(x,y,z),cx=chunkCoord(x),cz=chunkCoord(z);
  if(save)blockOverrides.set(id,type);
  if(type==='water'||type==='lava'){if(save||!fluidLevels.has(id))fluidLevels.set(id,0);}else fluidLevels.delete(id);
@@ -1443,6 +1444,7 @@ function putBlock(x,y,z,type,save=true){
 }
 function removeBlock(x,y,z,save=true){
  const id=key(x,y,z),cx=chunkCoord(x),cz=chunkCoord(z);
+ notifyAdjacentObservers(x,y,z);
  redstoneDeviceStates.delete(id);redstoneTimers.delete(id);redstonePowered.delete(id);
  if(save)blockOverrides.set(id,null);
  fluidLevels.delete(id);fireTimers.delete(id);lavaBurnTimers.delete(id);
@@ -2376,7 +2378,7 @@ function updateRedstone(dt){
  // Fontes: bloco de redstone, alavancas/botões/placas e tochas inversoras.
  for(const [id,b] of blocks){
   if(b.type==='redstone_block')next.set(id,true);
-  if(b.type==='lever'||b.type==='stone_button'){
+  if(b.type==='lever'||b.type==='stone_button'||b.type==='target'||b.type==='observer'){
    const active=!!redstoneDeviceStates.get(id);if(active)next.set(id,true);
   }
   if(b.type==='stone_pressure_plate'){
@@ -2394,7 +2396,13 @@ function updateRedstone(dt){
  for(const [id,b] of blocks)if(b.type==='redstone_wire'&&REDSTONE_DIRS.some(([dx,dy,dz])=>{const n=blocks.get(key(b.x+dx,b.y+dy,b.z+dz));return n&&(n.type==='redstone_block'||(REDSTONE_DEVICES.has(n.type)&&next.get(key(n.x,n.y,n.z))));})){next.set(id,true);queue.push({b,power:15});}
  while(queue.length){const {b,power}=queue.shift();if(power<=1)continue;for(const [dx,dy,dz] of [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]){const id=key(b.x+dx,b.y,b.z+dz),n=blocks.get(id);if(n?.type==='redstone_wire'&&!next.get(id)){next.set(id,true);queue.push({b:n,power:power-1});}}}
  // A potência também alcança componentes adjacentes ao fio e ao sinal direto.
- for(const [id,b] of blocks)if(REDSTONE_DEVICES.has(b.type)&&!next.get(id)&&REDSTONE_DIRS.some(([dx,dy,dz])=>{const n=blocks.get(key(b.x+dx,b.y+dy,b.z+dz));return n&&(n.type==='redstone_block'||next.get(key(n.x,n.y,n.z)));}))next.set(id,true);
+ for(const [id,b] of blocks)if(['redstone_lamp','piston','sticky_piston','dispenser','dropper','hopper','target'].includes(b.type)&&!next.get(id)&&REDSTONE_DIRS.some(([dx,dy,dz])=>{const n=blocks.get(key(b.x+dx,b.y+dy,b.z+dz));return n&&(n.type==='redstone_block'||next.get(key(n.x,n.y,n.z)));}))next.set(id,true);
+ // Repetidores recebem sinal pela traseira e o retransmitem após 0,4 s.
+ for(const [id,b] of blocks)if(b.type==='redstone_repeater'||b.type==='redstone_comparator'){
+  const back=blocks.get(key(b.x,b.y,b.z-1)),input=!!(back&&(back.type==='redstone_block'||next.get(key(back.x,back.y,back.z))));
+  if(b.type==='redstone_comparator'){if(input)next.set(id,true);}
+  else{const elapsed=(redstoneTimers.get(id)||0)+(input?.1:0);if(input&&elapsed>=.4){next.set(id,true);redstoneTimers.set(id,.4);}else if(input)redstoneTimers.set(id,elapsed);else redstoneTimers.delete(id);}
+ }
  redstonePowered.clear();for(const [id,value] of next)redstonePowered.set(id,value);
  // Botões têm pulso temporário; repetidores/comparadores transmitem sinal.
  for(const [id,time] of [...redstoneTimers]){const left=time-.1;if(left<=0){redstoneTimers.delete(id);redstoneDeviceStates.set(id,false);}else redstoneTimers.set(id,left);}
@@ -2404,11 +2412,13 @@ function updateRedstone(dt){
   if(b.type==='redstone_lamp'){const mat=materials.redstone_lamp;mat.emissive.setHex(powered?0xff9b32:0x000000);mat.emissiveIntensity=powered?1.4:0; }
   if((b.type==='piston'||b.type==='sticky_piston')&&powered!==!!redstoneDeviceStates.get(id))movePiston(b,powered);
   if((b.type==='dispenser'||b.type==='dropper')&&powered&&!was)activateDispenser(b,b.type==='dispenser');
+  if(b.type==='hopper'&&!powered){for(let i=droppedItems.length-1;i>=0;i--){const item=droppedItems[i],p=item.mesh.position;if(Math.abs(p.x-(b.x+.5))<.48&&Math.abs(p.z-(b.z+.5))<.48&&p.y>=b.y-.3&&p.y<=b.y+1.1&&(inventory[item.type]||0)<64){const type=item.type;removeDroppedItem(item);acquireInventoryItem(type,1);break;}}}
   if(b.type==='observer'&&powered&&!was)redstoneTimers.set(id,.25);
   if(b.type==='hopper'&&powered){} // O funil fica travado enquanto energizado.
  }
  if([...next].some(([id,v])=>v!==old.get(id))||[...old].some(([id,v])=>v&&!next.get(id))){for(const chunk of chunks.values())for(const mesh of chunk.meshes)if(mesh.userData.blockList?.some(b=>b.type==='redstone_wire')){mesh.instanceMatrix.needsUpdate=true;}}
 }
+function notifyAdjacentObservers(x,y,z){for(const [dx,dy,dz] of REDSTONE_DIRS){const id=key(x+dx,y+dy,z+dz),b=blocks.get(id);if(b?.type==='observer'){redstoneDeviceStates.set(id,true);redstoneTimers.set(id,.25);}}}
 function daylightStrength(){return Math.max(0,Math.sin(dayNightTime*Math.PI*2));}
 function movePiston(block,extend){
  const id=key(block.x,block.y,block.z),front=key(block.x,block.y,block.z+1),head=key(block.x,block.y,block.z+2),existing=blocks.get(front);
