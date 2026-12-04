@@ -759,7 +759,7 @@ function createRedstoneModel(type){
  }else if(type==='observer'){
   box(.9,.9,.9,m.stone,0,.5,0);box(.55,.45,.035,m.darkStone,0,.52,-.47);box(.19,.19,.04,m.redBright,-.16,.53,-.5);box(.19,.19,.04,m.redBright,.16,.53,-.5);
  }else if(type==='dispenser'||type==='dropper'){
-  box(.92,.92,.92,m.stone,0,.5,0);box(.5,.5,.035,m.darkStone,0,.5,-.48);cyl(type==='dispenser'?.16:.2,type==='dispenser'?.16:.2,.055,m.black,0,.5,-.51,12);
+  box(.92,.92,.92,m.stone,0,.5,0);box(.5,.5,.035,m.darkStone,0,.5,-.48);cyl(type==='dispenser' ? 0.16 : 0.2,type==='dispenser' ? 0.16 : 0.2,.055,m.black,0,.5,-.51,12);
   if(type==='dispenser')dot(.075,m.quartz,0,.5,-.55);
  }else if(type==='hopper'){
   box(.82,.13,.82,m.darkStone,0,.94,0);cyl(.22,.43,.43,m.stone,0,.68,0);cyl(.12,.22,.32,m.darkStone,0,.31,0);cyl(.12,.12,.2,m.stone,0,.06,0);
