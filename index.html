@@ -1472,7 +1472,11 @@ function generateChunk(cx,cz){
 }
 function unloadChunk(chunk){
  for(const id of chunk.blockKeys)blocks.delete(id);
- for(const mesh of chunk.meshes){scene.remove(mesh);mesh.dispose();}
+ for(const mesh of chunk.meshes){
+  scene.remove(mesh);
+  if(typeof mesh.dispose==='function')mesh.dispose();
+  else mesh.traverse?.(node=>{if(node.geometry)node.geometry.dispose();});
+ }
  chunks.delete(chunk.key);
 }
 function updateChunkWindow(force=false){
