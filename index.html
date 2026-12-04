@@ -892,6 +892,29 @@ const materials = {
  wood_crate:new THREE.MeshLambertMaterial({map:crateTexture}),furnace:new THREE.MeshLambertMaterial({map:furnaceTexture}),sand:new THREE.MeshLambertMaterial({map:sandTexture}),sandstone:new THREE.MeshLambertMaterial({map:sandstoneTexture}),gravel:new THREE.MeshLambertMaterial({map:gravelTexture}),cobblestone:new THREE.MeshLambertMaterial({map:cobblestoneTexture}),bedrock:new THREE.MeshLambertMaterial({map:bedrockTexture}),coal_ore:new THREE.MeshLambertMaterial({map:coalOreTexture}),iron_ore:new THREE.MeshLambertMaterial({map:ironOreTexture}),gold_ore:new THREE.MeshLambertMaterial({map:goldOreTexture}),redstone_ore:new THREE.MeshLambertMaterial({map:redstoneOreTexture}),lapis_ore:new THREE.MeshLambertMaterial({map:lapisOreTexture}),diamond_ore:new THREE.MeshLambertMaterial({map:diamondOreTexture}),emerald_ore:new THREE.MeshLambertMaterial({map:emeraldOreTexture}),obsidian:new THREE.MeshLambertMaterial({map:obsidianTexture}),clay:new THREE.MeshLambertMaterial({map:clayTexture}),snow:new THREE.MeshLambertMaterial({map:snowTexture}),ice:new THREE.MeshLambertMaterial({map:iceTexture}),netherrack:new THREE.MeshLambertMaterial({map:netherrackTexture}),glowstone:new THREE.MeshLambertMaterial({map:glowstoneTexture}),mossy_cobblestone:new THREE.MeshLambertMaterial({map:mossyCobbleTexture}),bricks:new THREE.MeshLambertMaterial({map:brickTexture}),cactus:new THREE.MeshLambertMaterial({map:cactusTexture}),wool:new THREE.MeshLambertMaterial({color:0xece8df}),water:new THREE.MeshLambertMaterial({color:0x2879d0,transparent:true,opacity:.62,depthWrite:false}),lava:new THREE.MeshLambertMaterial({color:0xff6818,emissive:0x8e2600,emissiveIntensity:.85}),fire:new THREE.MeshBasicMaterial({color:0xff7a19,transparent:true,opacity:.72,depthWrite:false})
 };
 
+// Fogo renderizado como chamas translúcidas em planos cruzados, em vez de um cubo sólido.
+const fireCanvas=document.createElement('canvas');fireCanvas.width=fireCanvas.height=32;
+const fireCtx=fireCanvas.getContext('2d');
+const fireGradient=fireCtx.createLinearGradient(0,31,0,0);
+fireGradient.addColorStop(0,'rgba(255,45,0,0)');
+fireGradient.addColorStop(.12,'rgba(255,55,0,1)');
+fireGradient.addColorStop(.42,'rgba(255,125,8,1)');
+fireGradient.addColorStop(.72,'rgba(255,220,45,1)');
+fireGradient.addColorStop(1,'rgba(255,250,170,0)');
+fireCtx.fillStyle=fireGradient;
+fireCtx.beginPath();fireCtx.moveTo(3,31);fireCtx.lineTo(5,19);fireCtx.lineTo(9,23);fireCtx.lineTo(12,8);fireCtx.lineTo(16,17);fireCtx.lineTo(20,3);fireCtx.lineTo(23,19);fireCtx.lineTo(27,12);fireCtx.lineTo(29,31);fireCtx.closePath();fireCtx.fill();
+fireCtx.globalCompositeOperation='screen';
+fireCtx.fillStyle='rgba(255,238,100,.9)';fireCtx.beginPath();fireCtx.moveTo(10,31);fireCtx.lineTo(13,20);fireCtx.lineTo(16,24);fireCtx.lineTo(19,12);fireCtx.lineTo(23,31);fireCtx.closePath();fireCtx.fill();
+const fireTexture=new THREE.CanvasTexture(fireCanvas);fireTexture.magFilter=THREE.NearestFilter;fireTexture.minFilter=THREE.NearestFilter;fireTexture.colorSpace=THREE.SRGBColorSpace;
+const fireVisualMaterial=new THREE.ShaderMaterial({
+ uniforms:{uMap:{value:fireTexture},uTime:{value:0}},
+ vertexShader:`uniform float uTime; varying vec2 vUv;
+ void main(){vUv=uv;vec3 p=position;p.x+=sin(uTime*8.0+uv.y*7.0+uv.x*3.0)*.055*uv.y;p.z+=cos(uTime*6.5+uv.y*5.0)*.025*uv.y;p.y+=sin(uTime*9.0+uv.x*8.0)*.035*uv.y;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(p,1.0);}`,
+ fragmentShader:`uniform sampler2D uMap;uniform float uTime;varying vec2 vUv;
+ void main(){vec2 uv=vUv;uv.x+=(sin(uTime*7.0+uv.y*8.0)*.018)*(uv.y);vec4 flame=texture2D(uMap,uv);float edge=sin(uTime*11.0+uv.y*12.0)*.07;flame.a*=smoothstep(0.0,.12,uv.y)*(1.0-smoothstep(.94,1.0,uv.y+edge));if(flame.a<.025)discard;gl_FragColor=flame;gl_FragColor.rgb*=1.12;}`,
+ transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending
+});
+
 
 // Estado compartilhado inicializado antes de qualquer callback de interface.
 let locked=false,started=false,selected='grass',last=performance.now(),toastTimer=0;
@@ -1192,8 +1215,10 @@ function rebuildChunk(chunk){
  for(const mesh of chunk.meshes){scene.remove(mesh);mesh.dispose();}
  chunk.meshes=[];
  const grouped=Object.fromEntries(BLOCK_TYPES.map(type=>[type,[]]));
+ const fireBlocks=[];
  for(const id of chunk.blockKeys){
   const block=blocks.get(id);
+  if(block?.type==='fire'){fireBlocks.push(block);continue;}
   if(block&&grouped[block.type])grouped[block.type].push(block);
  }
  const dummy=new THREE.Object3D();
@@ -1214,6 +1239,22 @@ function rebuildChunk(chunk){
   mesh.instanceMatrix.needsUpdate=true;
   mesh.userData.blockList=list;mesh.userData.chunkKey=chunk.key;
   scene.add(mesh);chunk.meshes.push(mesh);
+ }
+ if(fireBlocks.length){
+  const flameGeometry=new THREE.PlaneGeometry(.86,1.12);
+  const front=new THREE.InstancedMesh(flameGeometry,fireVisualMaterial,fireBlocks.length);
+  const cross=new THREE.InstancedMesh(flameGeometry,fireVisualMaterial,fireBlocks.length);
+  front.instanceMatrix.setUsage(THREE.DynamicDrawUsage);cross.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const rotation=new THREE.Quaternion(),position=new THREE.Vector3(),scale=new THREE.Vector3(1,1,1);
+  for(let i=0;i<fireBlocks.length;i++){
+   const b=fireBlocks[i];
+   position.set(b.x+.5,b.y+.56,b.z+.5);rotation.setFromAxisAngle(new THREE.Vector3(0,1,0),0);dummy.position.copy(position);dummy.quaternion.copy(rotation);dummy.scale.copy(scale);dummy.updateMatrix();front.setMatrixAt(i,dummy.matrix);
+   rotation.setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2);dummy.quaternion.copy(rotation);dummy.updateMatrix();cross.setMatrixAt(i,dummy.matrix);
+  }
+  front.instanceMatrix.needsUpdate=true;cross.instanceMatrix.needsUpdate=true;
+  front.userData.chunkKey=chunk.key;cross.userData.chunkKey=chunk.key;
+  scene.add(front,cross);chunk.meshes.push(front,cross);
+  flameGeometry.dispose();
  }
 }
 function generateChunk(cx,cz){
@@ -2348,6 +2389,7 @@ function animate(now){
  requestAnimationFrame(animate);
  const dt=Math.min((now-last)/1000,.04);last=now;
  updateDayNight(dt);
+ fireVisualMaterial.uniforms.uTime.value=now/1000;
  barrierMaterial.uniforms.uTime.value=now/1000;
  if(locked)updatePlayer(dt);
  if(locked)updateSurvivalNeeds(dt);
