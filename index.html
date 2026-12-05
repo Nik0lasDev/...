@@ -1302,15 +1302,16 @@ function damageMob(mob,amount,applyKnockback=true,attacker=null){
  if(applyKnockback){const source=attacker?.mesh.position||new THREE.Vector3(player.x,0,player.z),knockback=new THREE.Vector3(mob.mesh.position.x-source.x,0,mob.mesh.position.z-source.z).normalize();mob.mesh.position.addScaledVector(knockback,.22);}
  if(mob.health<=0)killMob(mob);
 }
-const BREEDABLE_ANIMALS=new Set(['sheep','cow','pig','chicken']);
+const BREEDABLE_ANIMALS=new Set(['sheep','cow','pig','chicken','villager']);
 function feedAnimal(animal){
  if(!animal||!BREEDABLE_ANIMALS.has(animal.type)||animal.dead)return false;
  if(animal.baby){notify('Este filhote ainda está crescendo.');return true;}
  if(animal.breedCooldown>0){notify('Esta criatura ainda precisa descansar antes de se reproduzir.');return true;}
  if(animal.loveTimer>0){notify('Esta criatura já está pronta para se reproduzir.');return true;}
+ const food=animal.type==='villager'?'bread':'wheat',cost=animal.type==='villager'?3:1;
  if(gameMode==='survival'){
-  if((inventory.wheat||0)<1){notify('Você precisa de trigo para reproduzir os animais.');return true;}
-  inventory.wheat--;updateInventoryHud();
+  if((inventory[food]||0)<cost){notify(animal.type==='villager'?'O aldeão precisa de 3 pães para se reproduzir.':'Você precisa de trigo para reproduzir os animais.');return true;}
+  inventory[food]-=cost;updateInventoryHud();
  }
  animal.loveTimer=30;triggerFirstPersonAction('use',.28);
  const mate=mobs.find(other=>other!==animal&&!other.dead&&!other.baby&&other.type===animal.type&&other.loveTimer>0&&other.breedCooldown<=0&&Math.hypot(other.mesh.position.x-animal.mesh.position.x,other.mesh.position.z-animal.mesh.position.z)<3.2);
@@ -1319,7 +1320,7 @@ function feedAnimal(animal){
   if(y!==null&&!blocks.has(key(Math.floor(x),Math.floor(y),Math.floor(z)))&&!blocks.has(key(Math.floor(x),Math.floor(y+1),Math.floor(z)))){
    const baby=createMob(animal.type,x,y,z);baby.baby=true;baby.growth=120;baby.mesh.scale.setScalar(.5);baby.speed*=1.12;
    animal.loveTimer=0;mate.loveTimer=0;animal.breedCooldown=mate.breedCooldown=300;
-   notify('Um filhote de '+({sheep:'ovelha',cow:'vaca',pig:'porco',chicken:'galinha'}[animal.type])+' nasceu!');
+   notify('Um filhote de '+({sheep:'ovelha',cow:'vaca',pig:'porco',chicken:'galinha',villager:'aldeão'}[animal.type])+' nasceu!');
   }else notify('Não há espaço livre para o filhote.');
  }else notify('Criatura pronta para reproduzir. Encontre outra da mesma espécie também alimentada.');
  saveWorldNow();return true;
@@ -2939,7 +2940,7 @@ function interact(e){
  const aimed=getTarget(),usingOffhand=!selected,useItem=selected||offhandItem;
 
  if(ridingMinecart){dismountMinecart();e.preventDefault();return;}
- if(useItem==='wheat'){const animal=getMobTarget();if(animal&&feedAnimal(animal)){e.preventDefault();return;}}
+ if(useItem==='wheat'||useItem==='bread'){const animal=getMobTarget();if(animal&&feedAnimal(animal)){e.preventDefault();return;}}
  const nearby=minecarts.find(cart=>Math.hypot(cart.x-player.x,cart.z-player.z)<2.1&&Math.abs(cart.y-player.y)<2.4);
  if(nearby){ridingMinecart=nearby;nearby.velocity=0;notify('Você entrou no carrinho. Use W/S para andar e clique direito para sair.');saveWorldNow();e.preventDefault();return;}
  if(aimed&&['lever','stone_button','redstone_torch','note_block','tnt'].includes(aimed.block.type)){const b=aimed.block,id=key(b.x,b.y,b.z);if(b.type==='tnt'){igniteTnt(b.x,b.y,b.z);e.preventDefault();return;}if(b.type==='note_block'){playNoteBlock();e.preventDefault();return;}if(b.type==='lever'){redstoneDeviceStates.set(id,!redstoneDeviceStates.get(id));}else if(b.type==='stone_button'){redstoneTimers.set(id,1);redstoneDeviceStates.set(id,true);}else if(b.type==='redstone_torch'){redstoneDeviceStates.set(id,!redstoneDeviceStates.get(id));}triggerFirstPersonAction('use',.24);updateRedstone(0);saveWorldNow();e.preventDefault();return;}
