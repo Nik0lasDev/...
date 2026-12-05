@@ -1332,7 +1332,7 @@ function spawnVillagePopulation(){
    for(const [dx,dz,role] of residents){
     const x=plan.x+dx,z=plan.z+dz,y=surfaceY(x,z);if(y===null)continue;
     const villager=createMob('villager',x,y,z,role);villager.villageId=plan.id;villager.homeX=x;villager.homeZ=z;
-    const workOffsets={farmer:[21,0],librarian:[0,-14],armorer:[15,-8],butcher:[-15,16],cleric:[0,23]},work=workOffsets[role]||[0,0];
+    const workOffsets={farmer:[20,0],librarian:[0,-14],armorer:[15,-8],butcher:[-15,8],cleric:[0,14]},work=workOffsets[role]||[0,0];
     villager.workX=plan.x+work[0];villager.workZ=plan.z+work[1];spawned++;
    }
    for(const [dx,dz] of [[3,4],[-3,-4]]){
