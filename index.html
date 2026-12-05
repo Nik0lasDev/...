@@ -2478,13 +2478,19 @@ function updatePlayer(dt){
  camera.position.set(player.x,player.y+eyeHeight,player.z);
  updateChunkWindow();
 }
-function getTarget(){
+function getTarget(ignoreFluids=false){
  raycaster.setFromCamera(center,camera);
  const meshes=[...chunks.values()].flatMap(chunk=>chunk.meshes);
  const hits=raycaster.intersectObjects(meshes,false);
- if(!hits.length)return null;
- const hit=hits[0],list=hit.object.userData.blockList,b=list?.[hit.instanceId];
- return b?{block:b,normal:hit.face.normal.clone()}:null;
+ for(const hit of hits){
+  const list=hit.object.userData.blockList,b=list?.[hit.instanceId];
+  if(!b)continue;
+  // Durante a mineração, água e lava não devem bloquear a seleção
+  // dos blocos sólidos que estão submersos atrás delas.
+  if(ignoreFluids&&(b.type==='water'||b.type==='lava'))continue;
+  return {block:b,normal:hit.face.normal.clone()};
+ }
+ return null;
 }
 let miningPointerHeld=false,miningBlockKey=null,miningElapsed=0,miningCrackStage=0;
 const MINING_SECONDS={grass:.45,stone:2.0,dirt:.35,wood:1.5,leaves:.25};
@@ -2729,7 +2735,7 @@ function updateFishing(dt){if(!fishingBobber)return;const bob=fishingBobber;bob.
 function damageHeldTool(){if(gameMode!=='survival'||!TOOL_MAX_DURABILITY[selected])return;const remaining=(Number.isFinite(toolDurability[selected])?toolDurability[selected]:TOOL_MAX_DURABILITY[selected])-1;toolDurability[selected]=remaining;if(remaining<=0){inventory[selected]=0;hotbarSlots=hotbarSlots.map(type=>type===selected?null:type);notify(BLOCK_LABELS[selected]+' quebrou!');updateInventoryHud();}else saveWorldNow();}
 function updateMining(dt){
  if(!locked||!miningPointerHeld){crackOverlay.visible=false;return;}
- const target=getTarget();
+ const target=getTarget(true);
  if(!target){miningBlockKey=null;miningElapsed=0;miningCrackStage=0;crackOverlay.visible=false;return;}
  const b=target.block,id=key(b.x,b.y,b.z);
  // Trilhos são peças finas: quebram imediatamente quando o raio acerta sua geometria.
