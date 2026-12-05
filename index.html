@@ -983,16 +983,20 @@ function createItemModel(type){
 }
 function renderItemIcon(type){
  if(inventoryTextureUrls[type])return inventoryTextureUrls[type];
- const model=createItemModel(type),previousTarget=renderer.getRenderTarget(),previousColor=renderer.getClearColor(new THREE.Color()),previousAlpha=renderer.getClearAlpha();
- model.rotation.set(-.22,.58,0);itemIconScene.add(model);
- renderer.setRenderTarget(itemIconTarget);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(itemIconScene,itemIconCamera);
- const pixels=new Uint8Array(72*72*4);renderer.readRenderTargetPixels(itemIconTarget,0,0,72,72,pixels);
- const canvas=document.createElement('canvas');canvas.width=canvas.height=72;
- const ctx=canvas.getContext('2d'),image=ctx.createImageData(72,72);
- for(let y=0;y<72;y++)for(let x=0;x<72;x++){const from=((71-y)*72+x)*4,to=(y*72+x)*4;image.data[to]=pixels[from];image.data[to+1]=pixels[from+1];image.data[to+2]=pixels[from+2];image.data[to+3]=pixels[from+3];}
- ctx.putImageData(image,0,0);
- itemIconScene.remove(model);model.traverse(node=>{if(node.geometry)node.geometry.dispose();});
- renderer.setRenderTarget(previousTarget);renderer.setClearColor(previousColor,previousAlpha);
+ // Usa diretamente a textura 2D já existente do bloco. Evita renderização 3D
+ // e readRenderTargetPixels síncrono para dezenas de itens ao abrir o inventário.
+ const material=materials[type],source=Array.isArray(material)?material.find(item=>item?.map?.image)||material[0]:material;
+ const texture=source?.map,image=texture?.image;
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
+ const ctx=canvas.getContext('2d');
+ if(image&&image.width&&image.height){
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(image,0,0,32,32);
+ }else{
+  const color=source?.color;
+  ctx.fillStyle=color?.getStyle?color.getStyle():'#888';
+  ctx.fillRect(0,0,32,32);
+ }
  inventoryTextureUrls[type]='url('+canvas.toDataURL('image/png')+')';
  return inventoryTextureUrls[type];
 }
