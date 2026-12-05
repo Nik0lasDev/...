@@ -1127,7 +1127,17 @@ function createMob(type,x,y,z){
   }else if(type==='ghast'){
    const pale=new THREE.MeshLambertMaterial({color:0xe9e6df}),shade=new THREE.MeshLambertMaterial({color:0xaaaeb0}),eyeMat=new THREE.MeshBasicMaterial({color:0x342d35});
    part(1.25,1.15,1.05,pale,0,1.35,0);part(.24,.25,.04,eyeMat,-.25,1.48,-.54);part(.24,.25,.04,eyeMat,.25,1.48,-.54);part(.4,.08,.04,shade,0,1.08,-.55);
-   for(let i=0;i<9;i++){const tentacle=new THREE.Group();tentacle.position.set((i%3-1)*.38,.82,Math.floor(i/3)*.3-.3);group.add(tentacle);part(tentacle,.1,.5+(i%2)*.22,.1,pale,0,-.25,0);legs.push(tentacle);}
+   const tentacles=[];
+   for(let i=0;i<9;i++){
+    const tentacle=new THREE.Group(),row=Math.floor(i/3),column=i%3,length=.48+(i%3===1?.18:(i%2)*.1),width=.105-(i%3)*.008;
+    tentacle.position.set((column-1)*.38,.82,(row-1)*.32);
+    group.add(tentacle);
+    // Os tentáculos são filhos dos pivôs para balançarem sem se separar do corpo.
+    makeMobPart(tentacle,new THREE.BoxGeometry(width,length*.68,width),pale,0,-length*.34,0);
+    makeMobPart(tentacle,new THREE.BoxGeometry(width*.78,length*.32,width*.78),shade,0,-length*.82,0);
+    tentacles.push(tentacle);legs.push(tentacle);
+   }
+   group.userData.ghastTentacles=tentacles;
   }else if(type==='phantom'){
    const wing=new THREE.MeshLambertMaterial({color:0x344c70,side:THREE.DoubleSide}),body=new THREE.MeshLambertMaterial({color:0x536b87}),eyeMat=new THREE.MeshBasicMaterial({color:0x9cf5ff});
    part(.32,.35,.85,body,0,.92,0);part(.42,.32,.38,body,0,1.04,-.42);part(.09,.08,.035,eyeMat,-.12,1.08,-.62);part(.09,.08,.035,eyeMat,.12,1.08,-.62);
@@ -1331,7 +1341,7 @@ function updateMobs(dt){
    else if(mob.turnCooldown<=0){mob.dir+=(Math.random()<.5?-1:1)*(.9+Math.random()*.55);mob.turnCooldown=.7;}
   }
   mob.mesh.rotation.y=mob.dir+Math.PI;mob.mesh.rotation.z=mob.hitTimer>0?Math.sin(mob.hitTimer*42)*.13:0;const hitScale=1+(mob.hitTimer>0?Math.sin((.22-mob.hitTimer)/.22*Math.PI)*.09:0);mob.mesh.scale.set(hitScale,1-hitScale*.12,hitScale);
-  mob.legs.forEach((leg,index)=>{const diagonalPhase=(index===0||index===3)?0:Math.PI;if(mob.type==='phantom'){leg.rotation.z=Math.sin(mob.age*9)*.48*(index===0?1:-1);}else if(mob.flying){leg.rotation.x=Math.sin(mob.age*3+index)*.12;}else{leg.rotation.x=moving?Math.sin(mob.age*8+diagonalPhase)*.48:0;leg.rotation.z=0;}});if(mob.arms?.length){mob.arms.forEach((arm,index)=>{const swing=moving?Math.sin(mob.age*8+index*Math.PI)*.12:0;arm.rotation.x=(mob.type==='zombie'?1.05:0)+swing+(mob.hitTimer>0?-.18:0);});}
+  mob.legs.forEach((leg,index)=>{const diagonalPhase=(index===0||index===3)?0:Math.PI;if(mob.type==='phantom'){leg.rotation.z=Math.sin(mob.age*9)*.48*(index===0?1:-1);}else if(mob.type==='ghast'){leg.rotation.x=Math.sin(mob.age*2.4+index*.85)*.22;leg.rotation.z=Math.cos(mob.age*1.9+index*1.1)*.16;}else if(mob.flying){leg.rotation.x=Math.sin(mob.age*3+index)*.12;}else{leg.rotation.x=moving?Math.sin(mob.age*8+diagonalPhase)*.48:0;leg.rotation.z=0;}});if(mob.arms?.length){mob.arms.forEach((arm,index)=>{const swing=moving?Math.sin(mob.age*8+index*Math.PI)*.12:0;arm.rotation.x=(mob.type==='zombie'?1.05:0)+swing+(mob.hitTimer>0?-.18:0);});}
  }
 }
 
