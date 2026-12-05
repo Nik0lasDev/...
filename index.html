@@ -3136,12 +3136,12 @@ function createMagicProjectile(origin,direction,power){
 function removeMagicProjectile(index){const projectile=magicProjectiles[index];scene.remove(projectile.mesh);projectile.mesh.traverse(node=>{node.geometry?.dispose();if(node.material)node.material.dispose();});magicProjectiles.splice(index,1);}
 function breakMagicArea(projectile){
  const p=projectile.mesh.position,range=projectile.radius*1.4,broken=[];
- if(iceBossCage.size&&projectile.power>=120&&[...iceBossCage].some(id=>{const b=blocks.get(id);return b&&Math.abs(b.x+.5-p.x)<=range&&Math.abs(b.y+.5-p.y)<=range&&Math.abs(b.z+.5-p.z)<=range;})){
+ if(iceBossCage.size&&projectile.power>=20&&[...iceBossCage].some(id=>{const b=blocks.get(id);return b&&Math.abs(b.x+.5-p.x)<=range&&Math.abs(b.y+.5-p.y)<=range&&Math.abs(b.z+.5-p.z)<=range;})){
   for(const id of [...iceBossCage]){const b=blocks.get(id);if(b)removeBlock(b.x,b.y,b.z);}
   iceBossCage.clear();if(iceBoss){iceBoss.frozen=false;iceBoss.abilityCooldown=2;notify('O gelo ancestral se rompeu! O TITÃ GLACIAL despertou!');}
  }
  for(const block of blocks.values()){
-  if(block.type==='bedrock'||(iceBossCage.has(key(block.x,block.y,block.z))&&projectile.power<120))continue;
+  if(block.type==='bedrock'||(iceBossCage.has(key(block.x,block.y,block.z))&&projectile.power<20))continue;
   if(Math.abs(block.x+.5-p.x)<=range&&Math.abs(block.y+.5-p.y)<=range&&Math.abs(block.z+.5-p.z)<=range)broken.push(block);
  }
  for(const block of broken){
