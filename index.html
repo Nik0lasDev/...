@@ -2539,6 +2539,19 @@ function moveAxisSafely(axis,delta){
  }
  return moved;
 }
+let cactusDamageCooldown=0;
+function checkCactusContact(dt){
+ cactusDamageCooldown=Math.max(0,cactusDamageCooldown-dt);
+ if(gameMode!=='survival'||cactusDamageCooldown>0)return;
+ const radius=typeof playerRadius==='number'?playerRadius:.3,playerMinY=player.y,playerMaxY=player.y+1.8;
+ for(let x=Math.floor(player.x-radius);x<=Math.floor(player.x+radius);x++)for(let y=Math.floor(playerMinY);y<=Math.floor(playerMaxY);y++)for(let z=Math.floor(player.z-radius);z<=Math.floor(player.z+radius);z++){
+  const block=blocks.get(key(x,y,z));if(block?.type!=='cactus')continue;
+  const overlapsX=player.x+radius>x+.0625&&player.x-radius<x+.9375;
+  const overlapsZ=player.z+radius>z+.0625&&player.z-radius<z+.9375;
+  const overlapsY=playerMaxY>y&&playerMinY<y+1;
+  if(overlapsX&&overlapsZ&&overlapsY){damagePlayer(1,'Cacto');cactusDamageCooldown=.5;return;}
+ }
+}
 function updatePlayer(dt){
  if(ridingMinecart){updateMinecartRide(dt);return;}
  const forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));
@@ -2578,6 +2591,7 @@ function updatePlayer(dt){
    if(landed)fallStartY=null;
   }else player.grounded=false;
  }
+ checkCactusContact(dt);
  camera.position.set(player.x,player.y+eyeHeight,player.z);
  updateChunkWindow();
 }
