@@ -189,6 +189,59 @@ body>canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:bloc
     window.dispatchEvent(new Event('blockcraft:open-worlds'));
   });
   document.getElementById('optionsButton')?.addEventListener('click', () => open('optionsScreen'));
+  // Sequência secreta de moderação: A espaço B espaço C espaço D.
+  // Só é reconhecida enquanto a tela inicial está aberta.
+  (() => {
+    const secretSequence = ['a',' ','b',' ','c',' ','d'];
+    let progress = 0;
+    document.addEventListener('keydown', async event => {
+      const startScreen = document.getElementById('startScreen');
+      if (!startScreen || startScreen.classList.contains('hidden') ||
+          document.activeElement?.matches('input,textarea,select') || event.repeat) {
+        progress = 0;
+        return;
+      }
+      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      if (key === secretSequence[progress]) {
+        if (key === ' ') event.preventDefault();
+        progress++;
+      } else {
+        progress = key === secretSequence[0] ? 1 : 0;
+      }
+      if (progress !== secretSequence.length) return;
+      progress = 0;
+      if (!window.confirm('COMANDO DE MODERAÇÃO\\n\\nIsso apagará PERMANENTEMENTE TODOS os mundos salvos neste navegador. Esta ação não pode ser desfeita. Deseja continuar?')) return;
+      try {
+        const request = indexedDB.open('blockcraft-worlds', 1);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains('worlds')) db.createObjectStore('worlds', {keyPath:'id'});
+        };
+        request.onerror = () => window.alert('Não foi possível acessar os mundos salvos.');
+        request.onsuccess = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains('worlds')) {
+            db.close();
+            window.alert('Nenhum mundo salvo foi encontrado.');
+            return;
+          }
+          const transaction = db.transaction('worlds', 'readwrite');
+          transaction.objectStore('worlds').clear();
+          transaction.oncomplete = () => {
+            db.close();
+            window.alert('Todos os mundos salvos foram apagados.');
+          };
+          transaction.onerror = transaction.onabort = () => {
+            db.close();
+            window.alert('Falha ao apagar os mundos salvos.');
+          };
+        };
+      } catch (error) {
+        console.error('Falha no comando secreto de moderação:', error);
+        window.alert('Não foi possível apagar os mundos salvos.');
+      }
+    }, true);
+  })();
 
   const skinDefaults={tone:'#bd8058',hair:'#68432e',shirt:'#347db4',pants:'#344c9a',shoes:'#303030',eyes:'#356b91'};
   const skinPresets={
