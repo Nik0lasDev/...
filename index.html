@@ -1126,7 +1126,7 @@ function createMob(type,x,y,z){
    const core=new THREE.MeshLambertMaterial({color:0xf4c34c}),rod=new THREE.MeshLambertMaterial({color:0xb85b24}),glow=new THREE.MeshBasicMaterial({color:0xffe77a});
    part(.48,.65,.48,core,0,1.12,0);part(.32,.25,.32,glow,0,1.12,0);
    const rods=[];
-   for(let i=0;i<12;i++){const angle=i*Math.PI*2/12,ring=i<4?0:i<8?1:2,rodGroup=new THREE.Group();rodGroup.position.set(Math.cos(angle)*(.52+ring*.04),.55+ring*.55,Math.sin(angle)*(.52+ring*.04));group.add(rodGroup);part(rodGroup,.12,.48,.12,rod,0,0,0);rods.push(rodGroup);}
+   for(let i=0;i<12;i++){const angle=i*Math.PI*2/12,ring=i<4?0:i<8?1:2,rodGroup=new THREE.Group();rodGroup.position.set(Math.cos(angle)*(.52+ring*.04),.55+ring*.55,Math.sin(angle)*(.52+ring*.04));group.add(rodGroup);makeMobPart(rodGroup,new THREE.BoxGeometry(.12,.48,.12),rod,0,0,0);rods.push(rodGroup);}
    group.userData.blazeRods=rods;
   }else if(type==='ghast'){
    const pale=new THREE.MeshLambertMaterial({color:0xe9e6df}),shade=new THREE.MeshLambertMaterial({color:0xaaaeb0}),eyeMat=new THREE.MeshBasicMaterial({color:0x342d35});
@@ -1149,8 +1149,8 @@ function createMob(type,x,y,z){
   }else if(type==='gloom'){
    const shadow=new THREE.MeshLambertMaterial({color:0x171321,transparent:true,opacity:.92}),mist=new THREE.MeshLambertMaterial({color:0x49365f}),eyeMat=new THREE.MeshBasicMaterial({color:0xc47cff});
    part(.72,.92,.55,shadow,0,1.05,0);part(.55,.48,.48,mist,0,1.62,-.02);part(.13,.09,.04,eyeMat,-.14,1.68,-.27);part(.13,.09,.04,eyeMat,.14,1.68,-.27);
-   for(let i=0;i<4;i++){const wisp=new THREE.Group();wisp.position.set((i-1.5)*.18,.62,.15);group.add(wisp);part(wisp,.1,.52,.1,shadow,0,-.2,0);legs.push(wisp);}
-   for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.36,1.35,0);group.add(arm);part(arm,.14,.72,.14,shadow,side*.08,-.28,0);arms.push(arm);}
+   for(let i=0;i<4;i++){const wisp=new THREE.Group();wisp.position.set((i-1.5)*.18,.62,.15);group.add(wisp);makeMobPart(wisp,new THREE.BoxGeometry(.1,.52,.1),shadow,0,-.2,0);legs.push(wisp);}
+   for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.36,1.35,0);group.add(arm);makeMobPart(arm,new THREE.BoxGeometry(.14,.72,.14),shadow,side*.08,-.28,0);arms.push(arm);}
   }else if(type==='creeper'){
    part(.55,.85,.42,mat,0,.83,0);part(.48,.48,.42,mat,0,1.48,0);part(.12,.18,.03,dark,-.12,1.52,-.218);part(.12,.18,.03,dark,.12,1.52,-.218);part(.25,.08,.03,dark,0,1.31,-.22);
    for(const side of [-1,1])for(const front of [-1,1]){const leg=new THREE.Group();leg.position.set(side*.17,.48,front*.13);group.add(leg);makeMobPart(leg,new THREE.BoxGeometry(.15,.42,.15),mat,0,-.2,0);legs.push(leg);}
@@ -1227,7 +1227,8 @@ function createMob(type,x,y,z){
  const mob={type,mesh:group,legs,arms,woolParts,woolBody,woolSheared:false,woolRegrowTimer:0,groundOffset,flying,flightHeight,health:stats[type]?.[0]||(hostile?20:10),hostile,speed:stats[type]?.[1]||(hostile?1.55:.65),dir:Math.random()*Math.PI*2,wander:1+Math.random()*3,attackCooldown:0,turnCooldown:0,shootCooldown:1+Math.random()*1.5,jumpVelocity:0,jumpCooldown:0,age:0,hitTimer:0,hazardCooldown:0,dead:false};
  mobs.push(mob);return mob;
 }
-function clearMobs(){for(const mob of mobs)scene.remove(mob.mesh);mobs.length=0;}
+function disposeMobMesh(mesh){const shared=new Set(Object.values(mobMaterials)),geometries=new Set(),materials=new Set();mesh.traverse(node=>{if(node.geometry&&!geometries.has(node.geometry)){geometries.add(node.geometry);node.geometry.dispose();}if(node.material){for(const material of Array.isArray(node.material)?node.material:[node.material])if(material&&!shared.has(material))materials.add(material);}});for(const material of materials)material.dispose();}
+function clearMobs(){for(const mob of mobs){scene.remove(mob.mesh);disposeMobMesh(mob.mesh);}mobs.length=0;}
 function surfaceY(x,z){
  for(let y=Math.floor(player.y+24);y>=0;y--){const block=blocks.get(key(Math.floor(x),y,Math.floor(z))),height=blockCollisionHeight(block);if(height!==null)return y+height;}
  return null;
@@ -1250,7 +1251,7 @@ function spawnMobs(){
 function killMob(mob){
  if(!mob||mob.dead)return;mob.dead=true;scene.remove(mob.mesh);
  const index=mobs.indexOf(mob);if(index>=0)mobs.splice(index,1);
- const x=mob.mesh.position.x,y=mob.mesh.position.y+.5,z=mob.mesh.position.z;
+ const x=mob.mesh.position.x,y=mob.mesh.position.y+.5,z=mob.mesh.position.z;disposeMobMesh(mob.mesh);
  const drop=type=>spawnDroppedItem(type,x+(Math.random()-.5)*.3,y,z+(Math.random()-.5)*.3);
  if(mob.type==='chicken'){drop('raw_chicken');drop('feather');}
  else if(mob.type==='sheep'){drop('raw_mutton');if(!mob.woolSheared)drop('wool');}
@@ -1348,6 +1349,8 @@ function updateMobs(dt){
    if(!moving&&mob.type==='phantom')p.y+=Math.sin(mob.age*3)*dt*.7;
    if(mob.type==='blaze'){for(let i=0;i<(mob.mesh.userData.blazeRods||[]).length;i++){const rod=mob.mesh.userData.blazeRods[i],angle=mob.age*(i%3===0?1.1:.72)+i*Math.PI*2/12;rod.position.x=Math.cos(angle)*(.52+(i%3)*.04);rod.position.z=Math.sin(angle)*(.52+(i%3)*.04);}}
    if(mob.type==='phantom')mob.legs.forEach((wing,index)=>{wing.rotation.z=(index===0?1:-1)*Math.sin(mob.age*9)*.48;});
+    if(mob.type==='ghast')mob.legs.forEach((tentacle,index)=>{tentacle.rotation.x=Math.sin(mob.age*2.4+index*.85)*.22;tentacle.rotation.z=Math.cos(mob.age*1.9+index*1.1)*.16;});
+    if(mob.type==='gloom')mob.legs.forEach((wisp,index)=>{wisp.rotation.x=Math.sin(mob.age*2.8+index)*.24;wisp.rotation.z=Math.cos(mob.age*2.1+index*.7)*.18;});
   }else if(moving){
    const nx=p.x+Math.sin(mob.dir)*mob.speed*dt,nz=p.z+Math.cos(mob.dir)*mob.speed*dt,ny=surfaceY(nx,nz);
    if(ny!==null&&Math.abs(ny-(p.y-mob.groundOffset))<=1.05&&!blocks.has(key(Math.floor(nx),ny+1,Math.floor(nz)))){p.x=nx;p.z=nz;p.y+=(ny+mob.groundOffset-p.y)*Math.min(1,dt*8);}
