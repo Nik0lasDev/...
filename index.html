@@ -1644,10 +1644,10 @@ function rebuildChunk(chunk){
 }
 function generateStructureBlocks(chunk){
  const sx=chunk.cx*CHUNK_SIZE,sz=chunk.cz*CHUNK_SIZE,ex=sx+CHUNK_SIZE-1,ez=sz+CHUNK_SIZE-1,cell=96;
- for(let cx=Math.floor((sx-12)/cell);cx<=Math.floor((ex+12)/cell);cx++)for(let cz=Math.floor((sz-12)/cell);cz<=Math.floor((ez+12)/cell);cz++){
+ for(let cx=Math.floor((sx-24)/cell);cx<=Math.floor((ex+24)/cell);cx++)for(let cz=Math.floor((sz-24)/cell);cz<=Math.floor((ez+24)/cell);cz++){
   const roll=hash2(cx+2711,cz-1907);if(roll<-.48)continue;
   const ax=cx*cell+24+Math.floor((hash2(cx+173,cz-811)+1)*24),az=cz*cell+24+Math.floor((hash2(cx-419,cz+557)+1)*24);
-  if(ax<sx-10||ax>ex+10||az<sz-10||az>ez+10||(Math.abs(ax)<12&&Math.abs(az)<12))continue;
+  if(ax<sx-22||ax>ex+22||az<sz-22||az>ez+22||(Math.abs(ax)<12&&Math.abs(az)<12))continue;
   const biome=biomeAt(ax,az),radius=roll>.55?5:4;let low=Infinity,high=-Infinity;
   for(let dx=-radius;dx<=radius;dx++)for(let dz=-radius;dz<=radius;dz++){const h=terrainHeight(ax+dx,az+dz);low=Math.min(low,h);high=Math.max(high,h);}
   if(high-low>1||riverSurfaceAt(ax,az)!==null)continue;
