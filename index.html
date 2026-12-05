@@ -1418,7 +1418,7 @@ function killMob(mob){
  notify(mob.hostile?'Criatura derrotada':'Animal derrotado');saveWorldNow();
 }
 function damageMob(mob,amount,applyKnockback=true,attacker=null){
- if(!mob||mob.dead)return;mob.health-=amount;mob.hitTimer=.22;
+ if(!mob||mob.dead||(mob.type==='ice_titan'&&mob.frozen))return;mob.health-=amount;mob.hitTimer=.22;
  if(applyKnockback){const source=attacker?.mesh.position||new THREE.Vector3(player.x,0,player.z),knockback=new THREE.Vector3(mob.mesh.position.x-source.x,0,mob.mesh.position.z-source.z).normalize();mob.mesh.position.addScaledVector(knockback,.22);}
  if(mob.health<=0)killMob(mob);
 }
@@ -2211,6 +2211,7 @@ async function generateWorldForCreation(seed,preset,onProgress=()=>{}){
  for(const chunk of [...chunks.values()])unloadChunk(chunk);
  blocks.clear();chunks.clear();clearMinecarts();blockOverrides.clear();fluidLevels.clear();fireTimers.clear();offhandItem=null;offhandBlocking=false;clearDroppedItems();clearMobs();
  worldSeed=String(seed||'BLOCKCRAFT').trim().slice(0,32)||'BLOCKCRAFT';
+ iceBoss=null;iceBossSpawned=false;iceBossDefeated=false;iceBossPosition=null;iceBossCage.clear();
  worldSeedHash=seedToNumber(worldSeed);
  worldPreset=WORLD_PRESETS[preset]?preset:'classic';
  villagePlanCache.clear();spawnedVillageIds.clear();villagePopulationReady=false;
