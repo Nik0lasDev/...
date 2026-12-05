@@ -2502,10 +2502,8 @@ function interact(e){
  const aimed=getTarget(),usingOffhand=!selected,useItem=selected||offhandItem;
 
  if(ridingMinecart){dismountMinecart();e.preventDefault();return;}
- if(selected!=='minecart'){
-  const nearby=minecarts.find(cart=>Math.hypot(cart.x-player.x,cart.z-player.z)<2.1&&Math.abs(cart.y-player.y)<2.4);
-  if(nearby){ridingMinecart=nearby;nearby.velocity=0;notify('Você entrou no carrinho. Use W/S para andar e clique direito para sair.');saveWorldNow();e.preventDefault();return;}
- }
+ const nearby=minecarts.find(cart=>Math.hypot(cart.x-player.x,cart.z-player.z)<2.1&&Math.abs(cart.y-player.y)<2.4);
+ if(nearby){ridingMinecart=nearby;nearby.velocity=0;notify('Você entrou no carrinho. Use W/S para andar e clique direito para sair.');saveWorldNow();e.preventDefault();return;}
  if(aimed&&['lever','stone_button','redstone_torch','note_block','tnt'].includes(aimed.block.type)){const b=aimed.block,id=key(b.x,b.y,b.z);if(b.type==='tnt'){igniteTnt(b.x,b.y,b.z);e.preventDefault();return;}if(b.type==='note_block'){playNoteBlock();e.preventDefault();return;}if(b.type==='lever'){redstoneDeviceStates.set(id,!redstoneDeviceStates.get(id));}else if(b.type==='stone_button'){redstoneTimers.set(id,1);redstoneDeviceStates.set(id,true);}else if(b.type==='redstone_torch'){redstoneDeviceStates.set(id,!redstoneDeviceStates.get(id));}triggerFirstPersonAction('use',.24);updateRedstone(0);saveWorldNow();e.preventDefault();return;}
  if(useItem==='fishing_rod'){if(fishingBobber)reelFishingRod();else castFishingRod();e.preventDefault();return;}
   if(useItem==='shears'){
