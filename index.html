@@ -1082,9 +1082,26 @@ function createMob(type,x,y,z){
    part(.58,.28,.72,shell,0,.43,0);part(.38,.3,.38,mat,0,.48,-.38);
    for(const side of [-1,1]){part(.12,.1,.025,glow,side*.12,.54,-.59);for(let i=0;i<4;i++){const leg=new THREE.Group();leg.position.set(side*.2,.42,(i-1.5)*.17);group.add(leg);makeMobPart(leg,new THREE.BoxGeometry(.42,.055,.06),legsMat,side*.2,0,(i-1.5)*.05);legs.push(leg);}}
   }else if(type==='silverfish'){
-   const plates=[0x9ba3a5,0x737d80,0xb0b7b8,0x858e91],legMat=new THREE.MeshLambertMaterial({color:0x596366});
-   for(let i=0;i<5;i++){const segment=new THREE.Group();segment.position.set(0,.43,.34-i*.17);group.add(segment);part(segment,.28-i*.018,.22-i*.012,.2,new THREE.MeshLambertMaterial({color:plates[i%plates.length]}));if(i>0&&i<4)for(const side of [-1,1]){const leg=new THREE.Group();leg.position.set(side*.1,.39,.34-i*.17);group.add(leg);makeMobPart(leg,new THREE.BoxGeometry(.055,.19,.055),legMat,side*.08,-.07,0);makeMobPart(leg,new THREE.BoxGeometry(.19,.045,.055),legMat,side*.16,-.16,0);legs.push(leg);}}
-   part(group,.3,.25,.28,mat,0,.47,-.43);const eyeMat=new THREE.MeshBasicMaterial({color:0x17191b});part(group,.055,.05,.025,eyeMat,-.09,.5,-.57);part(group,.055,.05,.025,eyeMat,.09,.5,-.57);
+   const plates=[0xaeb7b9,0x7f898c,0xc0c7c8,0x929c9f],legMat=new THREE.MeshLambertMaterial({color:0x414b4e}),eyeMat=new THREE.MeshBasicMaterial({color:0x101719});
+   // Cada placa é criada dentro do próprio segmento; evita passar o Group
+   // como dimensão de BoxGeometry (o que tornava o corpo invisível).
+   for(let i=0;i<5;i++){
+    const segment=new THREE.Group();
+    segment.position.set(0,.43,.34-i*.17);
+    group.add(segment);
+    makeMobPart(segment,new THREE.BoxGeometry(.3-i*.018,.23-i*.012,.23),new THREE.MeshLambertMaterial({color:plates[i%plates.length]}),0,0,0);
+    if(i>0&&i<4)for(const side of [-1,1]){
+     const leg=new THREE.Group();
+     leg.position.set(side*.12,-.04,0);
+     segment.add(leg);
+     makeMobPart(leg,new THREE.BoxGeometry(.07,.2,.07),legMat,side*.1,-.07,0);
+     makeMobPart(leg,new THREE.BoxGeometry(.2,.055,.07),legMat,side*.19,-.16,0);
+     legs.push(leg);
+    }
+   }
+   makeMobPart(group,new THREE.BoxGeometry(.32,.25,.3),mat,0,.47,-.43);
+   makeMobPart(group,new THREE.BoxGeometry(.065,.06,.035),eyeMat,-.09,.51,-.59);
+   makeMobPart(group,new THREE.BoxGeometry(.065,.06,.035),eyeMat,.09,.51,-.59);
   }else if(type==='magma_cube'){
    const inner=new THREE.MeshLambertMaterial({color:0x641e13}),hot=new THREE.MeshLambertMaterial({color:0xf18a28}),eyeMat=new THREE.MeshBasicMaterial({color:0xffdf63});
    part(.82,.82,.82,inner,0,.53,0);part(.72,.12,.72,hot,0,.98,0);part(.72,.12,.72,hot,0,.12,0);
