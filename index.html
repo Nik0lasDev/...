@@ -1848,7 +1848,7 @@ function generateStructureBlocks(chunk){
      put(ox+dx,1,oz+dz,'cobblestone');
      const edgeX=Math.abs(dx)===3,edgeZ=Math.abs(dz)===3;
      if(edgeX||edgeZ){
-      const doorway=dz===3&&dx===0,window=(edgeX&&Math.abs(dz)===1)||(edgeZ&&Math.abs(dx)===1);
+      const doorway=(oz<0?dz===3:dz===-3)&&dx===0,window=(edgeX&&Math.abs(dz)===1)||(edgeZ&&Math.abs(dx)===1);
       if(doorway){put(ox+dx,2,oz+dz,'door_bottom');put(ox+dx,3,oz+dz,'door_top');}
       else if(window){put(ox+dx,2,oz+dz,'glass');put(ox+dx,3,oz+dz,'glass');}
       else{put(ox+dx,2,oz+dz,wall);put(ox+dx,3,oz+dz,wall);}
@@ -1861,7 +1861,7 @@ function generateStructureBlocks(chunk){
    };
    houses.forEach(([hx,hz,role],index)=>house(hx,hz,role,index));
    // Cada rua parte da porta e termina na praça, sem atravessar o interior das casas.
-   for(const [hx,hz] of houses){const doorZ=hz+4,step=Math.sign(-doorZ);for(let z=doorZ;z!==0;z+=step)for(let dx=-1;dx<=1;dx++)put(hx+dx,1,z,'gravel');}
+   for(const [hx,hz] of houses){const doorZ=hz+(hz<0?4:-4),step=Math.sign(-doorZ);for(let z=doorZ;z!==0;z+=step)for(let dx=-1;dx<=1;dx++)put(hx+dx,1,z,'gravel');}
    // Praça central e poço: construídos depois das ruas para manter a água e o contorno intactos.
    for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){
     if(Math.abs(dx)===2||Math.abs(dz)===2)put(dx,1,dz,'cobblestone');
