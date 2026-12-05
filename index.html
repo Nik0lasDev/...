@@ -1658,7 +1658,7 @@ function terrainHeight(x,z,riverProfile=undefined){
  let height=baseHeight;
  if(river){const t=THREE.MathUtils.clamp(river.distance/.115,0,1),smooth=t*t*(3-2*t);height=Math.min(baseHeight,Math.round(THREE.MathUtils.lerp(river.bedHeight,baseHeight,smooth)));}
  const village=villagePlanAt(x,z);
- if(village){const distance=Math.hypot(x-village.x,z-village.z),blend=THREE.MathUtils.clamp((village.radius-18-distance)/8,0,1),weight=blend*blend*(3-2*blend);height=Math.round(THREE.MathUtils.lerp(height,village.baseHeight,weight));}
+ if(village){const distance=Math.hypot(x-village.x,z-village.z),blend=THREE.MathUtils.clamp((village.radius-10-distance)/8,0,1),weight=blend*blend*(3-2*blend);height=Math.round(THREE.MathUtils.lerp(height,village.baseHeight,weight));}
  return height;
 }
 function caveEntranceDistance(x,z){
@@ -1912,7 +1912,7 @@ function generateChunk(cx,cz){
    }
    const crown=ground+trunkHeight;
    for(const layer of [-1,0,1]){
-    const radius=layer===1?1:biome==="jungle"?3:2;
+    const radius=layer===1?1:2;
     if(spread>radius|| (dx===0&&dz===0))continue;
     const leafY=crown+layer;
     addLoadedBlock(chunk,x,leafY,z,'leaves');
