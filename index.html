@@ -1617,6 +1617,36 @@ function rebuildChunk(chunk){
   scene.add(front,cross);chunk.meshes.push(front,cross);
  }
 }
+function generateStructureBlocks(chunk){
+ const sx=chunk.cx*CHUNK_SIZE,sz=chunk.cz*CHUNK_SIZE,ex=sx+CHUNK_SIZE-1,ez=sz+CHUNK_SIZE-1,cell=96;
+ for(let cx=Math.floor((sx-12)/cell);cx<=Math.floor((ex+12)/cell);cx++)for(let cz=Math.floor((sz-12)/cell);cz<=Math.floor((ez+12)/cell);cz++){
+  const roll=hash2(cx+2711,cz-1907);if(roll<-.48)continue;
+  const ax=cx*cell+24+Math.floor((hash2(cx+173,cz-811)+1)*24),az=cz*cell+24+Math.floor((hash2(cx-419,cz+557)+1)*24);
+  if(ax<sx-10||ax>ex+10||az<sz-10||az>ez+10||(Math.abs(ax)<12&&Math.abs(az)<12))continue;
+  const biome=biomeAt(ax,az),radius=roll>.55?5:4;let low=Infinity,high=-Infinity;
+  for(let dx=-radius;dx<=radius;dx++)for(let dz=-radius;dz<=radius;dz++){const h=terrainHeight(ax+dx,az+dz);low=Math.min(low,h);high=Math.max(high,h);}
+  if(high-low>1||riverSurfaceAt(ax,az)!==null)continue;
+  const base=terrainHeight(ax,az);
+  const put=(dx,dy,dz,type)=>{const x=ax+dx,z=az+dz,y=base+dy;if(x<sx||x>ex||z<sz||z>ez||y<1)return;const old=blocks.get(key(x,y,z));if(!old||y>terrainHeight(x,z))addLoadedBlock(chunk,x,y,z,type);};
+  if(biome==='desert'){
+   if(roll>.55){
+    for(let dx=-5;dx<=5;dx++)for(let dz=-5;dz<=5;dz++){put(dx,1,dz,'sandstone');if(Math.abs(dx)===5||Math.abs(dz)===5){put(dx,2,dz,'sandstone');put(dx,3,dz,'sandstone');put(dx,4,dz,'sandstone');}}
+    for(let dx=-4;dx<=4;dx++)for(let dz=-4;dz<=4;dz++)if(Math.abs(dx)===4||Math.abs(dz)===4)put(dx,5,dz,'sandstone');
+    for(let y=1;y<=3;y++)put(0,y,5,'sandstone');put(0,1,0,'glowstone');
+   }else{
+    for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)if(Math.abs(dx)===2||Math.abs(dz)===2)put(dx,1,dz,'sandstone');
+    put(0,0,0,'water');for(const [dx,dz] of [[-2,-2],[2,-2],[-2,2],[2,2]]){put(dx,1,dz,'sandstone');put(dx,2,dz,'sandstone');}
+    for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)put(dx,3,dz,'sandstone');
+   }
+  }else if(biome==='plains'||biome==='taiga'){
+   for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++){put(dx,1,dz,'cobblestone');if(Math.abs(dx)===3||Math.abs(dz)===3){put(dx,2,dz,'planks');put(dx,3,dz,'planks');if((Math.abs(dx)===3&&Math.abs(dz)===1)||(Math.abs(dz)===3&&Math.abs(dx)===1))put(dx,2,dz,'glass');}put(dx,4,dz,'stone_bricks');}
+   put(0,2,3,'wood');put(0,3,3,'wood');put(0,1,0,'crafting_table');
+  }else if(biome==='forest'&&roll>.25){
+   for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++)if(Math.abs(dx)===3||Math.abs(dz)===3){put(dx,1,dz,'mossy_cobblestone');if((dx+dz)%2===0)put(dx,2,dz,'stone_bricks');}
+   put(-2,2,-2,'mossy_cobblestone');put(2,2,2,'mossy_cobblestone');put(0,1,0,'glowstone');
+  }
+ }
+}
 function generateChunk(cx,cz){
  const id=chunkKey(cx,cz);
  if(chunks.has(id))return chunks.get(id);
@@ -1668,6 +1698,7 @@ function generateChunk(cx,cz){
    }
   }
  }
+ generateStructureBlocks(chunk);
  // Reaplica alterações feitas pelo jogador quando o chunk volta a ser carregado.
  for(const [blockId,type] of blockOverrides){
   const [x,y,z]=blockId.split(',').map(Number);
