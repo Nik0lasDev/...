@@ -320,6 +320,8 @@ const blocks = new Map();
 const chunks = new Map();
 const blockOverrides = new Map();
 const villagePlanCache = new Map();
+const spawnedVillageIds = new Set();
+let villagePopulationReady = false;
 // Coleções de itens e projéteis existem desde o início do módulo, antes de qualquer rotina de mundo.
 const droppedItems=[];
 const fluidLevels=new Map(),fireTimers=new Map();
@@ -1318,27 +1320,37 @@ function hasDirectSky(mob){
  for(let y=start;y<=maxY;y++){const block=blocks.get(key(x,y,z));if(block&&block.type!=='glass'&&block.type!=='leaves')return false;}
  return true;
 }
+function spawnVillagePopulation(){
+ if(!villagePopulationReady)return;
+ const reach=RENDER_DISTANCE*CHUNK_SIZE-24,cell=128;
+ for(let cellX=Math.floor((player.x-reach-58)/cell);cellX<=Math.floor((player.x+reach+58)/cell);cellX++){
+  for(let cellZ=Math.floor((player.z-reach-58)/cell);cellZ<=Math.floor((player.z+reach+58)/cell);cellZ++){
+   const plan=villagePlanForCell(cellX,cellZ);
+   if(!plan||spawnedVillageIds.has(plan.id)||Math.hypot(plan.x-player.x,plan.z-player.z)>reach)continue;
+   const residents=[[-6,-6,'farmer'],[6,-6,'librarian'],[-6,6,'armorer'],[6,6,'butcher'],[-10,0,'cleric'],[10,0,'farmer'],[0,-10,'librarian'],[0,10,'armorer']];
+   let spawned=0;
+   for(const [dx,dz,role] of residents){
+    const x=plan.x+dx,z=plan.z+dz,y=surfaceY(x,z);if(y===null)continue;
+    const villager=createMob('villager',x,y,z,role);villager.villageId=plan.id;villager.homeX=x;villager.homeZ=z;
+    const workOffsets={farmer:[21,0],librarian:[0,-14],armorer:[15,-8],butcher:[-15,16],cleric:[0,23]},work=workOffsets[role]||[0,0];
+    villager.workX=plan.x+work[0];villager.workZ=plan.z+work[1];spawned++;
+   }
+   for(const [dx,dz] of [[3,4],[-3,-4]]){
+    const x=plan.x+dx,z=plan.z+dz,y=surfaceY(x,z);
+    if(y!==null){const golem=createMob('iron_golem',x,y,z);golem.villageId=plan.id;spawned++;}
+   }
+   if(spawned)spawnedVillageIds.add(plan.id);
+  }
+ }
+}
 function spawnMobs(){
- clearMobs();
+ clearMobs();spawnedVillageIds.clear();villagePopulationReady=true;
  const passive=['sheep','pig','cow','chicken'];
  for(let i=0;i<7;i++){
   const angle=Math.random()*Math.PI*2,distance=9+Math.random()*19,x=player.x+Math.cos(angle)*distance,z=player.z+Math.sin(angle)*distance,y=surfaceY(x,z);
   if(y!==null)createMob(passive[i%passive.length],x,y,z);
  }
- const reach=RENDER_DISTANCE*CHUNK_SIZE,cell=128;
- for(let cellX=Math.floor((player.x-reach-42)/cell);cellX<=Math.floor((player.x+reach+42)/cell);cellX++){
-  for(let cellZ=Math.floor((player.z-reach-42)/cell);cellZ<=Math.floor((player.z+reach+42)/cell);cellZ++){
-   const plan=villagePlanForCell(cellX,cellZ);if(!plan||Math.hypot(plan.x-player.x,plan.z-player.z)>reach-8)continue;
-   const residents=[[-6,-6,'farmer'],[6,-6,'librarian'],[-6,6,'armorer'],[6,6,'butcher'],[-10,0,'cleric'],[10,0,'farmer'],[0,-10,'librarian'],[0,10,'armorer']];
-   for(const [dx,dz,role] of residents){
-    const x=plan.x+dx,z=plan.z+dz,y=surfaceY(x,z);if(y===null)continue;
-    const villager=createMob('villager',x,y,z,role);villager.homeX=x;villager.homeZ=z;
-    const workOffsets={farmer:[21,0],librarian:[0,-14],armorer:[15,-8],butcher:[-15,16],cleric:[0,23]},work=workOffsets[role]||[0,0];
-    villager.workX=plan.x+work[0];villager.workZ=plan.z+work[1];
-   }
-   for(const [dx,dz] of [[3,4],[-3,-4]]){const x=plan.x+dx,z=plan.z+dz,y=surfaceY(x,z);if(y!==null)createMob('iron_golem',x,y,z);}
-  }
- }
+ spawnVillagePopulation();
  if(isHostileNight())spawnHostileWave(10);
 }
 function spawnHostileWave(amount=1){
@@ -1940,15 +1952,14 @@ function updateChunkWindow(force=false){
  const centerX=chunkCoord(player.x),centerZ=chunkCoord(player.z);
  if(!force&&centerX===lastChunkX&&centerZ===lastChunkZ)return;
  lastChunkX=centerX;lastChunkZ=centerZ;
- // Carrega primeiro a nova vizinhança para evitar atravessar uma borda sem terreno.
  for(let x=centerX-RENDER_DISTANCE;x<=centerX+RENDER_DISTANCE;x++){
   for(let z=centerZ-RENDER_DISTANCE;z<=centerZ+RENDER_DISTANCE;z++)generateChunk(x,z);
  }
  for(const chunk of [...chunks.values()]){
   if(Math.abs(chunk.cx-centerX)>RENDER_DISTANCE||Math.abs(chunk.cz-centerZ)>RENDER_DISTANCE)unloadChunk(chunk);
  }
+ if(villagePopulationReady)spawnVillagePopulation();
 }
-
 function putBlock(x,y,z,type,save=true){
  if(y<0||!PLACEABLE_BLOCK_TYPES.includes(type))return;
  notifyAdjacentObservers(x,y,z);
@@ -2127,7 +2138,7 @@ function generateWorld(seed=worldSeed,preset=worldPreset){
  worldSeed=String(seed||'BLOCKCRAFT').trim().slice(0,32)||'BLOCKCRAFT';
  worldSeedHash=seedToNumber(worldSeed);
  worldPreset=WORLD_PRESETS[preset]?preset:'classic';
- villagePlanCache.clear();
+ villagePlanCache.clear();spawnedVillageIds.clear();villagePopulationReady=false;
  player.x=0;player.z=0;
  player.vx=0;player.vy=0;player.grounded=false;
  lastChunkX=Infinity;lastChunkZ=Infinity;
@@ -2144,7 +2155,7 @@ async function generateWorldForCreation(seed,preset,onProgress=()=>{}){
  worldSeed=String(seed||'BLOCKCRAFT').trim().slice(0,32)||'BLOCKCRAFT';
  worldSeedHash=seedToNumber(worldSeed);
  worldPreset=WORLD_PRESETS[preset]?preset:'classic';
- villagePlanCache.clear();
+ villagePlanCache.clear();spawnedVillageIds.clear();villagePopulationReady=false;
  player.x=0;player.z=0;player.vx=0;player.vy=0;player.grounded=false;
  lastChunkX=0;lastChunkZ=0;
  const total=(RENDER_DISTANCE*2+1)**2;
