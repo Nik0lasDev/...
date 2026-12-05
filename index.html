@@ -1260,19 +1260,19 @@ function spawnMobs(){
  for(let cx=Math.floor((player.x-RENDER_DISTANCE*CHUNK_SIZE)/cell);cx<=Math.floor((player.x+RENDER_DISTANCE*CHUNK_SIZE)/cell);cx++){
   for(let cz=Math.floor((player.z-RENDER_DISTANCE*CHUNK_SIZE)/cell);cz<=Math.floor((player.z+RENDER_DISTANCE*CHUNK_SIZE)/cell);cz++){
    const roll=hash2(cx+2711,cz-1907),vx=cx*cell+24+Math.floor((hash2(cx+173,cz-811)+1)*24),vz=cz*cell+24+Math.floor((hash2(cx-419,cz+557)+1)*24);
-   if(roll<-.48||!['plains','taiga'].includes(biomeAt(vx,vz))||Math.hypot(vx-player.x,vz-player.z)>RENDER_DISTANCE*CHUNK_SIZE-8||riverSurfaceAt(vx,vz)!==null)continue;
+   if(roll<-.48||!['plains','taiga'].includes(biomeAt(vx,vz))||Math.hypot(vx-player.x,vz-player.z)>RENDER_DISTANCE*CHUNK_SIZE-34||riverSurfaceAt(vx,vz)!==null)continue;
    const radius=roll>.55?5:4;let low=Infinity,high=-Infinity;
    for(let dx=-radius;dx<=radius;dx++)for(let dz=-radius;dz<=radius;dz++){const h=terrainHeight(vx+dx,vz+dz);low=Math.min(low,h);high=Math.max(high,h);}
    if(high-low>4)continue;
    const vy=surfaceY(vx-.5,vz+2);if(vy===null)continue;
-   const roles=['farmer','librarian','armorer','butcher','cleric'],positions=[[-3,1],[-1.5,2],[1.5,2],[3,1],[0,4]];
+   const roles=['farmer','librarian','armorer','butcher','cleric','farmer','librarian','armorer','butcher','cleric'],positions=[[-5,-3],[-3,-1],[0,-4],[3,-1],[5,-3],[-5,3],[-3,5],[0,4],[3,5],[5,3]];
    const residents=roles.map((role,i)=>createMob('villager',vx+positions[i][0],vy,vz+positions[i][1],role));
    residents.forEach(v=>{
     v.homeX=vx;v.homeZ=vz+2;
-    const stations={farmer:[-8,-8],librarian:[8,-8],armorer:[-8,8],butcher:[8,8],cleric:[0,5]},station=stations[v.profession]||[0,0];
+    const stations={farmer:[-13,-13],librarian:[0,-16],armorer:[13,-13],butcher:[-16,0],cleric:[16,0]},station=stations[v.profession]||[0,0];
     v.workX=vx+station[0];v.workZ=vz+station[1];
    });
-   createMob('iron_golem',vx+2.5,vy,vz+3.5);
+   createMob('iron_golem',vx+2.5,vy,vz+3.5);createMob('iron_golem',vx-2.5,vy,vz-3.5);
   }
  }
  const hostile=['zombie','skeleton','creeper','spider','cave_spider','enderman','slime','magma_cube','witch','blaze','ghast','phantom','silverfish','gloom'];
@@ -1686,7 +1686,7 @@ function generateStructureBlocks(chunk){
  for(let cx=Math.floor((sx-24)/cell);cx<=Math.floor((ex+24)/cell);cx++)for(let cz=Math.floor((sz-24)/cell);cz<=Math.floor((ez+24)/cell);cz++){
   const roll=hash2(cx+2711,cz-1907);if(roll<-.48)continue;
   const ax=cx*cell+24+Math.floor((hash2(cx+173,cz-811)+1)*24),az=cz*cell+24+Math.floor((hash2(cx-419,cz+557)+1)*24);
-  if(ax<sx-22||ax>ex+22||az<sz-22||az>ez+22||(Math.abs(ax)<12&&Math.abs(az)<12))continue;
+  if(ax<sx-32||ax>ex+32||az<sz-32||az>ez+32||(Math.abs(ax)<12&&Math.abs(az)<12))continue;
   const biome=biomeAt(ax,az),radius=roll>.55?5:4;let low=Infinity,high=-Infinity;
   for(let dx=-radius;dx<=radius;dx++)for(let dz=-radius;dz<=radius;dz++){const h=terrainHeight(ax+dx,az+dz);low=Math.min(low,h);high=Math.max(high,h);}
   if(high-low>4||riverSurfaceAt(ax,az)!==null)continue;
@@ -1708,7 +1708,7 @@ function generateStructureBlocks(chunk){
    }
   }else if(biome==='plains'||biome==='taiga'){
    // Nivelamento determinístico por coluna: impede casas, caminhos e plantações de flutuarem ou ficarem enterrados.
-   for(let dx=-22;dx<=22;dx++)for(let dz=-22;dz<=22;dz++){
+   for(let dx=-32;dx<=32;dx++)for(let dz=-32;dz<=32;dz++){
     const x=ax+dx,z=az+dz;if(x<sx||x>ex||z<sz||z>ez)continue;
     const ground=terrainHeight(x,z),top=Math.max(ground,base)+3;
     for(let y=base+1;y<=top;y++){const id=key(x,y,z);if(blocks.has(id)){blocks.delete(id);chunk.blockKeys.delete(id);}}
@@ -1734,9 +1734,15 @@ function generateStructureBlocks(chunk){
     if(variant===1)put(ox+1,2,oz+1,'furnace');
     if(variant===2)put(ox-1,2,oz+1,'wood_crate');
    };
-   house(-8,-8,0);house(8,-8,1);house(-8,8,2);house(8,8,0);
-   put(-8,2,-8,'composter');put(8,2,-8,'lectern');put(-8,2,8,'blast_furnace');put(8,2,8,'smoker');put(0,2,5,'brewing_stand');
-   for(let d=-11;d<=11;d++){put(d,1,0,'gravel');put(0,1,d,'gravel');}
+   house(-13,-13,0);house(0,-16,1);house(13,-13,2);house(-16,0,0);house(16,0,1);house(-13,13,2);house(0,16,0);house(13,13,1);
+   put(-13,2,-13,'composter');put(0,2,-16,'lectern');put(13,2,-13,'blast_furnace');put(-16,2,0,'smoker');put(16,2,0,'brewing_stand');
+   // Caminhos largos conectam as oito casas à praça central.
+   for(let d=-30;d<=30;d++){put(d,1,0,'gravel');put(0,1,d,'gravel');}
+   for(const [x,z] of [[-13,-13],[0,-16],[13,-13],[-16,0],[16,0],[-13,13],[0,16],[13,13]]){
+    const sx=Math.sign(x),sz=Math.sign(z);
+    if(x!==0)for(let d=4;d<=Math.abs(x)-3;d++)for(let w=-1;w<=1;w++)put(sx*d,1,z===0?w:sz*d+w,'gravel');
+    if(z!==0)for(let d=4;d<=Math.abs(z)-3;d++)for(let w=-1;w<=1;w++)put(x===0?w:sx*Math.min(Math.abs(x)-3,Math.abs(d)),1,sz*d,'gravel');
+   }
    for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){put(dx,1,dz,'cobblestone');if(Math.abs(dx)===2||Math.abs(dz)===2)put(dx,2,dz,'cobblestone');}
    put(0,2,0,'water');put(0,3,0,'wood');put(0,4,0,'wood');
    // Horta cercada, com canteiros arados, canal de irrigação e trigo visível.
