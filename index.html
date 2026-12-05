@@ -2226,7 +2226,7 @@ function generateWorld(seed=worldSeed,preset=worldPreset){
  blockOverrides.clear();fluidLevels.clear();fireTimers.clear();lavaBurnTimers.clear();offhandItem=null;offhandBlocking=false;
  clearDroppedItems();
  worldSeed=String(seed||'BLOCKCRAFT').trim().slice(0,32)||'BLOCKCRAFT';
- iceBoss=null;iceBossSpawned=false;iceBossDefeated=false;iceBossPosition=null;iceBossCage.clear();
+ iceBoss=null;iceBossSpawned=false;iceBossDefeated=false;iceBossPosition=null;iceCrystalsAwakened=false;iceBossCage.clear();
  worldSeedHash=seedToNumber(worldSeed);
  worldPreset=WORLD_PRESETS[preset]?preset:'classic';
  villagePlanCache.clear();spawnedVillageIds.clear();villagePopulationReady=false;
