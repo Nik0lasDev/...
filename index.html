@@ -2506,7 +2506,22 @@ function getTarget(ignoreFluids=false){
   // Durante a mineração, água e lava não devem bloquear a seleção
   // dos blocos sólidos que estão submersos atrás delas.
   if(ignoreFluids&&(b.type==='water'||b.type==='lava'))continue;
-  return {block:b,normal:hit.face.normal.clone()};
+  // A normal de uma InstancedMesh está no espaço local da peça. Converte-a
+  // para o mundo usando também a matriz específica da instância (importante
+  // para os segmentos rotacionados dos trilhos).
+  const normal=hit.face.normal.clone();
+  if(hit.object.isInstancedMesh&&hit.instanceId!==undefined){
+   const instanceMatrix=new THREE.Matrix4(),worldMatrix=new THREE.Matrix4();
+   hit.object.getMatrixAt(hit.instanceId,instanceMatrix);
+   worldMatrix.multiplyMatrices(hit.object.matrixWorld,instanceMatrix);
+   normal.applyMatrix3(new THREE.Matrix3().getNormalMatrix(worldMatrix)).normalize();
+  }else normal.transformDirection(hit.object.matrixWorld);
+  // A posição adjacente deve ser uma única face de bloco, nunca uma diagonal.
+  const ax=Math.abs(normal.x),ay=Math.abs(normal.y),az=Math.abs(normal.z);
+  if(ax>=ay&&ax>=az)normal.set(Math.sign(normal.x)||1,0,0);
+  else if(ay>=az)normal.set(0,Math.sign(normal.y)||1,0);
+  else normal.set(0,0,Math.sign(normal.z)||1);
+  return {block:b,normal};
  }
  return null;
 }
