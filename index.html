@@ -1616,8 +1616,25 @@ function spawnMinecart(x,y,z,axis='z',velocity=0){
 }
 function findRailAt(x,z,nearY){
  const bx=Math.floor(x),bz=Math.floor(z),baseY=Math.floor(nearY);
- for(let y=baseY+1;y>=baseY-2;y--){const block=blocks.get(key(bx,y,bz));if(block&&(block.type==='rail_ns'||block.type==='rail_ew'))return block;}
+ for(let y=baseY+1;y>=baseY-2;y--){const block=blocks.get(key(bx,y,bz));if(block&&block.type.startsWith('rail_'))return block;}
  return null;
+}
+const RAIL_ENDPOINTS={rail_ns:['n','s'],rail_ew:['e','w'],rail_ne:['n','e'],rail_nw:['n','w'],rail_se:['s','e'],rail_sw:['s','w']};
+const RAIL_NEIGHBORS=[['n',0,-1,'s'],['e',1,0,'w'],['s',0,1,'n'],['w',-1,0,'e']];
+function chooseRailOrientation(x,y,z,yaw){
+ const connected=RAIL_NEIGHBORS.filter(([direction,dx,dz,opposite])=>{
+  const neighbor=blocks.get(key(x+dx,y,z+dz));
+  return neighbor?.type.startsWith('rail_')&&RAIL_ENDPOINTS[neighbor.type]?.includes(opposite);
+ }).map(([direction])=>direction);
+ const pairs=[['n','e','rail_ne'],['n','w','rail_nw'],['s','e','rail_se'],['s','w','rail_sw']];
+ const curve=pairs.find(([a,b])=>connected.includes(a)&&connected.includes(b));
+ if(curve)return curve[2];
+ if(connected.length>=2){
+  if(connected.includes('n')&&connected.includes('s'))return 'rail_ns';
+  if(connected.includes('e')&&connected.includes('w'))return 'rail_ew';
+ }
+ if(connected.length===1)return connected[0]==='n'||connected[0]==='s'?'rail_ns':'rail_ew';
+ return Math.abs(Math.cos(yaw))>=Math.abs(Math.sin(yaw))?'rail_ns':'rail_ew';
 }
 function railCurvePoint(type,t){
  const ends={rail_ne:[[.5,0],[1,.5]],rail_nw:[[.5,0],[0,.5]],rail_se:[[.5,1],[1,.5]],rail_sw:[[.5,1],[0,.5]]}[type];
@@ -2579,13 +2596,14 @@ function interact(e){
  if(b.type==="crafting_table"){e.preventDefault();openInventory(true);return;}
  if(b.type==="furnace"){e.preventDefault();openFurnace();return;}
  if(selected==='rail'){
+  if(b.type.startsWith('rail_')||blocks.get(key(b.x,b.y+1,b.z))?.type.startsWith('rail_')){
+   notify('Não é possível colocar um trilho sobre outro trilho.');return;
+  }
   if(n.y<.55){notify('Os trilhos precisam ser colocados sobre um bloco.');return;}
-  const x=b.x,y=b.y+1,z=b.z;if(blocks.has(key(x,y,z)))return;
+  const x=b.x,y=b.y+1,z=b.z;
+  if(blocks.has(key(x,y,z)))return;
   if(gameMode==='survival'&&(inventory.rail||0)<=0)return;
-  const neighbors=[['n',0,-1],['e',1,0],['s',0,1],['w',-1,0]].filter(([,dx,dz])=>{const r=blocks.get(key(x+dx,y,z+dz));return r&&r.type.startsWith('rail_');}).map(([d])=>d);
-  const pairs=[['n','e','rail_ne'],['n','w','rail_nw'],['s','e','rail_se'],['s','w','rail_sw']];
-  const corner=pairs.find(([a,b])=>neighbors.includes(a)&&neighbors.includes(b));
-  const railType=corner?corner[2]:(Math.abs(Math.cos(player.yaw))>=Math.abs(Math.sin(player.yaw))?'rail_ns':'rail_ew');
+  const railType=chooseRailOrientation(x,y,z,player.yaw);
   putBlock(x,y,z,railType);triggerFirstPersonAction('place',.26);
   if(gameMode==='survival'){inventory.rail--;updateInventoryHud();}saveWorldNow();return;
  }
@@ -2691,6 +2709,12 @@ function updateMining(dt){
  const target=getTarget();
  if(!target){miningBlockKey=null;miningElapsed=0;miningCrackStage=0;crackOverlay.visible=false;return;}
  const b=target.block,id=key(b.x,b.y,b.z);
+ // Trilhos são peças finas: quebram imediatamente quando o raio acerta sua geometria.
+ if(b.type.startsWith('rail_')){
+  removeBlock(b.x,b.y,b.z);
+  if(gameMode==='survival')spawnDroppedItem('rail',b.x+.5,b.y+.2,b.z+.5);
+  triggerFirstPersonAction('break',.22);resetMining();saveWorldNow();return;
+ }
  if(['redstone_wire','redstone_torch','lever','stone_button','stone_pressure_plate','redstone_repeater','redstone_comparator','piston','sticky_piston','observer','dispenser','dropper','hopper','target','tnt','note_block','daylight_detector','tripwire_hook'].includes(b.type)){removeBlock(b.x,b.y,b.z);triggerFirstPersonAction('break',.22);resetMining();return;}
  if(b.y===0){miningBlockKey=null;miningElapsed=0;miningCrackStage=0;crackOverlay.visible=false;return;}
  // Água e lava são fluidos: não podem ser removidos pelo ataque de mineração.
