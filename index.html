@@ -338,7 +338,7 @@ let ridingMinecart=null;
 const equippedArmor={helmet:null,chestplate:null,leggings:null,boots:null};
 const toolDurability={};
 const TOOL_MAX_DURABILITY={shears:238,wooden_pickaxe:59,wooden_axe:59,wooden_shovel:59,wooden_sword:59,wooden_hoe:59,stone_pickaxe:131,stone_axe:131,stone_shovel:131,stone_sword:131,stone_hoe:131,iron_pickaxe:250,iron_axe:250,iron_shovel:250,iron_sword:250,iron_hoe:250,gold_pickaxe:32,gold_axe:32,gold_shovel:32,gold_sword:32,gold_hoe:32,diamond_pickaxe:1561,diamond_axe:1561,diamond_shovel:1561,diamond_sword:1561,diamond_hoe:1561};
-const furnaceProcess={input:null,output:null,remaining:0,total:0,count:0};
+const furnaceProcess={input:null,inputCount:0,fuel:null,fuelCount:0,output:null,outputCount:0,burnRemaining:0,remaining:0,total:0};
 // Estado do jogador criado junto aos demais estados globais, antes de callbacks e rotinas do mundo.
 const player={x:0,y:0,z:0,vx:0,vy:0,grounded:false,yaw:0,pitch:0};
 // Cache da última região carregada, inicializado antes de qualquer rotina de chunks.
@@ -3053,44 +3053,38 @@ function updateMagicProjectiles(dt){for(let i=magicProjectiles.length-1;i>=0;i--
 function updateMagicCharge(dt){if(!magicCharging)return;magicChargeElapsed=Math.min(MAGIC_MAX_CHARGE,magicChargeElapsed+dt);}
 function ensureFurnaceUI(){
  if($('furnaceOverlay'))return;
- const style=document.createElement('style');style.textContent='#furnaceOverlay{position:fixed;inset:0;z-index:1500;display:grid;place-items:center;background:#0009;font-family:Arial,sans-serif}#furnacePanel{width:min(420px,92vw);padding:22px;background:#c6c6c6;border:4px solid #555;box-shadow:inset 3px 3px #fff,inset -3px -3px #777;color:#222}#furnacePanel h2{font-size:18px;margin:0 0 16px}#furnacePanel .furnace-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}#furnacePanel button{font-weight:bold;padding:9px;border:2px solid #555;background:#aaa;cursor:pointer}#furnacePanel button:disabled{opacity:.45;cursor:not-allowed}#furnacePanel .furnace-status{min-height:36px;font-size:13px}#furnaceProgress{height:12px;background:#555;border:2px solid #333;margin:10px 0}#furnaceProgressFill{height:100%;width:0;background:#e69b35;transition:width .1s linear}';document.head.append(style);
- const overlay=document.createElement('div');overlay.id='furnaceOverlay';overlay.className='hidden';overlay.innerHTML='<section id="furnacePanel"><h2>FORNALHA</h2><p>Combustível: carvão (1 unidade funde até 8 minérios)</p><div id="furnaceChoices" class="furnace-row"></div><div id="furnaceProgress"><div id="furnaceProgressFill"></div></div><p id="furnaceStatus" class="furnace-status">Escolha um minério para fundir.</p><button id="furnaceClose" type="button">FECHAR</button></section>';document.body.append(overlay);
- $('furnaceClose').addEventListener('click',closeFurnace);overlay.addEventListener('click',event=>{if(event.target===overlay)closeFurnace();});
+ const style=document.createElement('style');style.textContent='#furnaceOverlay{position:fixed;inset:0;z-index:1500;display:grid;place-items:center;background:#0009;font-family:Arial,sans-serif}#furnacePanel{width:min(520px,94vw);padding:20px;background:#c6c6c6;border:4px solid #555;box-shadow:inset 3px 3px #fff,inset -3px -3px #777;color:#222}#furnacePanel h2{font-size:18px;margin:0 0 14px}#furnaceSlots{display:grid;grid-template-columns:repeat(3,64px);gap:18px;justify-content:center;align-items:center;margin:18px 0}#furnaceSlots button{height:64px;border:3px solid #555;background:#999;font-size:11px;font-weight:bold;cursor:pointer}#furnaceSlots button.active{outline:3px solid #e6b94c}#furnaceSlots button span{display:block;font-size:10px;margin-top:5px}#furnaceArrow{text-align:center;font-size:26px}#furnaceProgress{height:10px;background:#555;border:2px solid #333;margin:8px auto;max-width:100px}#furnaceProgressFill{height:100%;width:0;background:#e69b35}#furnaceBurn{text-align:center;font-size:12px;margin:12px}#furnaceInventory{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:5px;max-height:170px;overflow:auto;margin:12px 0}#furnaceInventory button,#furnacePanel>button{font-size:12px;padding:8px 5px;border:2px solid #555;background:#aaa;cursor:pointer}#furnaceInventory button:disabled{opacity:.35}#furnaceStatus{min-height:18px;font-size:12px;text-align:center}#furnacePanel>button{display:block;margin:12px auto 0;padding:8px 20px}';document.head.append(style);
+ const overlay=document.createElement('div');overlay.id='furnaceOverlay';overlay.className='hidden';overlay.innerHTML='<section id="furnacePanel"><h2>FORNALHA</h2><div id="furnaceSlots"><button id="furnaceInputSlot" type="button">ENTRADA<span>Selecionar</span></button><button id="furnaceFuelSlot" type="button">COMBUSTÍVEL<span>Selecionar</span></button><div id="furnaceArrow">➜<div id="furnaceProgress"><div id="furnaceProgressFill"></div></div></div><button id="furnaceOutputSlot" type="button">SAÍDA<span>Vazio</span></button></div><div id="furnaceBurn">🔥 Sem combustível</div><p id="furnaceStatus">Escolha um espaço e coloque itens do inventário.</p><strong>Itens disponíveis</strong><div id="furnaceInventory"></div><button id="furnaceClose" type="button">FECHAR</button></section>';document.body.append(overlay);
+ $('furnaceInputSlot').addEventListener('click',()=>{furnaceSelectedSlot='input';renderFurnaceChoices();});$('furnaceFuelSlot').addEventListener('click',()=>{furnaceSelectedSlot='fuel';renderFurnaceChoices();});$('furnaceOutputSlot').addEventListener('click',collectFurnaceOutput);$('furnaceClose').addEventListener('click',closeFurnace);overlay.addEventListener('click',event=>{if(event.target===overlay)closeFurnace();});
 }
+let furnaceSelectedSlot='input';
+const FURNACE_RECIPES={raw_iron:'iron_ingot',raw_gold:'gold_ingot'};
+const FURNACE_FUELS={coal:80,wood:15,planks:15,stick:5};
 function openFurnace(){if(!locked||furnaceOpen)return;ensureFurnaceUI();furnaceOpen=true;keys.clear();resetMining();document.exitPointerLock?.();$('furnaceOverlay').classList.remove('hidden');renderFurnaceChoices();}
 function closeFurnace(){if(!furnaceOpen)return;furnaceOpen=false;$('furnaceOverlay').classList.add('hidden');saveWorldNow();if(started&&!dead)lock();}
 function renderFurnaceChoices(){
- const root=$('furnaceChoices');root.innerHTML='';
- for(const [input,output] of [['raw_iron','iron_ingot'],['raw_gold','gold_ingot']]){
-  const count=inventory[input]||0,button=document.createElement('button');button.type='button';button.textContent=BLOCK_LABELS[input]+' → '+BLOCK_LABELS[output]+' ('+Math.min(8,count)+')';button.disabled=furnaceProcess.remaining>0||(gameMode==='survival'&&(count<1||((furnaceFuelRemaining<1)&&(inventory.coal||0)<1)));button.addEventListener('click',()=>smeltInFurnace(input,output));root.append(button);
- }
- const status=$('furnaceStatus');
- status.textContent='Carvão: '+(gameMode==='creative'?'∞':inventory.coal||0)+' · combustível restante: '+(gameMode==='creative'?'∞':furnaceFuelRemaining)+' · ferro '+(inventory.raw_iron||0)+' · ouro '+(inventory.raw_gold||0);
- updateFurnaceProgress();
+ const root=$('furnaceInventory');if(!root)return;root.innerHTML='';const allowed=furnaceSelectedSlot==='fuel'?Object.keys(FURNACE_FUELS):Object.keys(FURNACE_RECIPES);
+ for(const type of allowed){const count=inventory[type]||0,button=document.createElement('button');button.type='button';button.textContent=(BLOCK_LABELS[type]||type)+' ×'+count;button.disabled=gameMode!=='creative'&&count<1;button.addEventListener('click',()=>loadFurnaceSlot(type));root.append(button);}
+ const input=$('furnaceInputSlot'),fuel=$('furnaceFuelSlot'),output=$('furnaceOutputSlot');input.classList.toggle('active',furnaceSelectedSlot==='input');fuel.classList.toggle('active',furnaceSelectedSlot==='fuel');
+ input.innerHTML='ENTRADA<span>'+(furnaceProcess.input?(BLOCK_LABELS[furnaceProcess.input]+' ×'+furnaceProcess.inputCount):'Selecionar')+'</span>';
+ fuel.innerHTML='COMBUSTÍVEL<span>'+(furnaceProcess.fuel?(BLOCK_LABELS[furnaceProcess.fuel]+' ×'+furnaceProcess.fuelCount):'Selecionar')+'</span>';
+ output.innerHTML='SAÍDA<span>'+(furnaceProcess.output?(BLOCK_LABELS[furnaceProcess.output]+' ×'+furnaceProcess.outputCount):'Vazio')+'</span>';
+ $('furnaceBurn').textContent=furnaceProcess.burnRemaining>0?'🔥 Aceso · '+Math.ceil(furnaceProcess.burnRemaining)+' s':'🔥 Sem combustível';$('furnaceStatus').textContent=furnaceProcess.input?'Fundindo '+(BLOCK_LABELS[furnaceProcess.input]||furnaceProcess.input)+'…':'Coloque minério e combustível nos espaços.';updateFurnaceProgress();
 }
-function updateFurnaceProgress(){
- const fill=$('furnaceProgressFill');if(fill)fill.style.width=(furnaceProcess.total>0?Math.max(0,Math.min(1,1-furnaceProcess.remaining/furnaceProcess.total))*100:0)+'%';
-}
-function smeltInFurnace(input,output){
- if(furnaceProcess.remaining>0)return;
- const available=inventory[input]||0;
- if(gameMode==='survival'&&available<1){$('furnaceStatus').textContent='Você não possui minério suficiente.';return;}
- if(gameMode==='survival'&&furnaceFuelRemaining<1){if((inventory.coal||0)<1){$('furnaceStatus').textContent='Você precisa de carvão como combustível.';return;}inventory.coal--;furnaceFuelRemaining=8;}
- const outputSpace=Math.max(0,64-(inventory[output]||0));const amount=Math.min(8,outputSpace,gameMode==='creative'?8:Math.min(available,furnaceFuelRemaining));if(outputSpace<1){$('furnaceStatus').textContent='Libere espaço no inventário para receber o resultado.';return;}
- if(amount<1)return;
- if(gameMode==='survival'){inventory[input]-=amount;furnaceFuelRemaining-=amount;}
- Object.assign(furnaceProcess,{input,output,count:amount,total:amount*2.5,remaining:amount*2.5});
+function loadFurnaceSlot(type){
+ if(furnaceSelectedSlot==='input'){if(!FURNACE_RECIPES[type])return;if(furnaceProcess.input&&furnaceProcess.input!==type){$('furnaceStatus').textContent='Esvazie a entrada antes de trocar o minério.';return;}if(furnaceProcess.inputCount>=64)return;if(gameMode!=='creative'&&(inventory[type]||0)<1)return;if(gameMode!=='creative')inventory[type]--;furnaceProcess.input=type;furnaceProcess.inputCount++;}
+ else{if(!FURNACE_FUELS[type])return;if(furnaceProcess.fuel&&furnaceProcess.fuel!==type){$('furnaceStatus').textContent='Esvazie o combustível antes de trocar o tipo.';return;}if(gameMode!=='creative'&&(inventory[type]||0)<1)return;if(gameMode!=='creative')inventory[type]--;furnaceProcess.fuel=type;furnaceProcess.fuelCount++;}
  updateInventoryHud();renderFurnaceChoices();saveWorldNow();
 }
+function collectFurnaceOutput(){if(!furnaceProcess.outputCount)return;const type=furnaceProcess.output,amount=Math.min(furnaceProcess.outputCount,64-(inventory[type]||0));if(amount<=0){$('furnaceStatus').textContent='Inventário cheio.';return;}furnaceProcess.outputCount-=amount;if(!furnaceProcess.outputCount)furnaceProcess.output=null;acquireInventoryItem(type,amount);renderFurnaceChoices();saveWorldNow();}
+function updateFurnaceProgress(){const fill=$('furnaceProgressFill');if(fill)fill.style.width=(furnaceProcess.total>0?Math.max(0,Math.min(1,1-furnaceProcess.remaining/furnaceProcess.total))*100:0)+'%';}
 function updateFurnace(dt){
- if(!started||dead||(!locked&&!inventoryOpen&&!furnaceOpen)||furnaceProcess.remaining<=0)return;
- furnaceProcess.remaining=Math.max(0,furnaceProcess.remaining-dt);
- updateFurnaceProgress();
- if(furnaceProcess.remaining===0){
-  const {output,count}=furnaceProcess;Object.assign(furnaceProcess,{input:null,output:null,count:0,total:0,remaining:0});
-  acquireInventoryItem(output,count);saveWorldNow();
-  if(furnaceOpen)renderFurnaceChoices();
+ if(!started||dead||gameMode==='creative')return;
+ if(furnaceProcess.remaining>0&&furnaceProcess.burnRemaining>0){const step=Math.min(dt,furnaceProcess.remaining,furnaceProcess.burnRemaining);furnaceProcess.remaining=Math.max(0,furnaceProcess.remaining-step);furnaceProcess.burnRemaining=Math.max(0,furnaceProcess.burnRemaining-step);
+  if(furnaceProcess.remaining<=0){const result=FURNACE_RECIPES[furnaceProcess.input];if(result&&furnaceProcess.outputCount<64&&(!furnaceProcess.output||furnaceProcess.output===result)){furnaceProcess.output=result;furnaceProcess.outputCount++;furnaceProcess.inputCount--;if(furnaceProcess.inputCount<=0){furnaceProcess.input=null;furnaceProcess.inputCount=0;}}furnaceProcess.total=0;furnaceProcess.remaining=0;saveWorldNow();}
  }
+ if(furnaceProcess.remaining<=0&&furnaceProcess.inputCount>0&&furnaceProcess.outputCount<64){if(furnaceProcess.burnRemaining<=0&&furnaceProcess.fuelCount>0){furnaceProcess.fuelCount--;furnaceProcess.burnRemaining=FURNACE_FUELS[furnaceProcess.fuel]||0;if(furnaceProcess.fuelCount<=0){furnaceProcess.fuel=null;furnaceProcess.fuelCount=0;}}if(furnaceProcess.burnRemaining>0){furnaceProcess.total=10;furnaceProcess.remaining=10;}}
+ if(furnaceOpen)renderFurnaceChoices();
 }
 function interact(e){
  if(!locked)return;
