@@ -1614,6 +1614,19 @@ function spawnMinecart(x,y,z,axis='z',velocity=0){
  const mesh=createMinecartModel();mesh.position.set(x,y+.035,z);scene.add(mesh);
  const cart={mesh,x,y,z,axis:axis==='x'?'x':'z',directionX:axis==='x'?1:0,directionZ:axis==='x'?0:1,velocity:Number.isFinite(velocity)?velocity:0};minecarts.push(cart);return cart;
 }
+function breakMinecart(cart){
+ const index=minecarts.indexOf(cart);
+ if(index<0)return;
+ if(ridingMinecart===cart){
+  ridingMinecart=null;
+  player.vy=-1;
+  player.grounded=false;
+ }
+ scene.remove(cart.mesh);
+ cart.mesh.traverse(node=>{node.geometry?.dispose();});
+ minecarts.splice(index,1);
+ spawnDroppedItem('minecart',cart.x,cart.y+.25,cart.z,{vy:1.4});
+}
 function findRailAt(x,z,nearY){
  const bx=Math.floor(x),bz=Math.floor(z),baseY=Math.floor(nearY);
  for(let y=baseY+1;y>=baseY-2;y--){const block=blocks.get(key(bx,y,bz));if(block&&block.type.startsWith('rail_'))return block;}
@@ -1654,10 +1667,11 @@ function railCurvePoint(type,t){
 }
 function advanceMinecart(cart,dt){
  const maxStep=.04,totalDistance=Math.abs(cart.velocity)*dt;
+ // Mesmo parado, o carrinho precisa continuar apoiado em um trilho.
+ if(!findRailAt(cart.x,cart.z,cart.y))return false;
  if(totalDistance<.000001)return true;
  let remaining=totalDistance;
  const travelSign=Math.sign(cart.velocity)||1;
- if(!findRailAt(cart.x,cart.z,cart.y)){cart.velocity=0;return false;}
  while(remaining>.000001){
   const step=Math.min(maxStep,remaining),rail=findRailAt(cart.x,cart.z,cart.y);
   if(!rail){cart.velocity=0;break;}
@@ -1704,13 +1718,17 @@ function updateMinecartRide(dt){
  const input=Number(keys.has('w'))-Number(keys.has('s'));
  if(input)cart.velocity+=input*Math.sign(forward.dot(axis)||1)*4.2*dt;else cart.velocity*=Math.exp(-1.15*dt);
  cart.velocity=THREE.MathUtils.clamp(cart.velocity,-8,8);if(Math.abs(cart.velocity)<.025)cart.velocity=0;
- if(!advanceMinecart(cart,dt)){ridingMinecart=null;notify('O carrinho saiu dos trilhos.');player.vy=-1;return;}
+ if(!advanceMinecart(cart,dt)){breakMinecart(cart);notify('O carrinho quebrou ao sair dos trilhos.');return;}
  player.x=cart.x;player.z=cart.z;player.y=cart.y+.52;player.vy=0;player.grounded=true;
  camera.position.set(player.x,player.y+eyeHeight,player.z);updateChunkWindow();
 }
 function updateMinecarts(dt){
- for(const cart of minecarts){if(cart===ridingMinecart||Math.abs(cart.velocity)<.025)continue;
-  if(!advanceMinecart(cart,dt))cart.velocity=0;
+ for(let i=minecarts.length-1;i>=0;i--){
+  const cart=minecarts[i];
+  if(cart===ridingMinecart)continue;
+  if(!findRailAt(cart.x,cart.z,cart.y)){breakMinecart(cart);continue;}
+  if(Math.abs(cart.velocity)<.025)continue;
+  if(!advanceMinecart(cart,dt)){breakMinecart(cart);continue;}
   cart.velocity*=Math.exp(-.9*dt);
  }
 }
