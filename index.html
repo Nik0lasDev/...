@@ -1769,6 +1769,9 @@ function rebuildChunk(chunk){
   }
   dummy.scale.set(1,1,1);
   mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();
+  // Areia e cascalho apresentavam recorte incorreto do frustum em certos ângulos.
+  // Mantém esses meshes visíveis enquanto o chunk estiver carregado.
+  if(type==='sand'||type==='gravel')mesh.frustumCulled=false;
   mesh.userData.blockList=list;mesh.userData.chunkKey=chunk.key;
   scene.add(mesh);chunk.meshes.push(mesh);
  }
