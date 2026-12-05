@@ -1380,6 +1380,56 @@ function spawnMobs(){
  spawnVillagePopulation();
  if(isHostileNight())spawnHostileWave(10);
 }
+let iceBossSealVisual=null;
+function clearIceBossSealVisual(){
+ if(!iceBossSealVisual)return;
+ scene.remove(iceBossSealVisual);
+ iceBossSealVisual.traverse(o=>{if(o.geometry)o.geometry.dispose();});
+ iceBossSealVisual=null;
+}
+function createAncientIceSeal(x,floorY,z){
+ clearIceBossSealVisual();
+ const seal=new THREE.Group();
+ const obsidian=new THREE.MeshLambertMaterial({color:0x101b35,roughness:.72});
+ const blueStone=new THREE.MeshLambertMaterial({color:0x263b67,roughness:.55});
+ const cyan=new THREE.MeshBasicMaterial({color:0x35f2ff});
+ const violet=new THREE.MeshBasicMaterial({color:0x9874ff});
+ const add=(geometry,material,px,py,pz,rx=0,ry=0,rz=0)=>{
+  const mesh=new THREE.Mesh(geometry,material);
+  mesh.position.set(px,py,pz);mesh.rotation.set(rx,ry,rz);seal.add(mesh);return mesh;
+ };
+ seal.position.set(x+.5,floorY,z+.5);
+ // Quatro obeliscos de pedra ancestral, diferentes dos blocos de gelo da prisão.
+ for(const sx of [-1,1])for(const sz of [-1,1]){
+  add(new THREE.BoxGeometry(.62,5.6,.62),obsidian,sx*2.05,2.8,sz*2.05);
+  add(new THREE.BoxGeometry(.78,.22,.78),blueStone,sx*2.05,.35,sz*2.05);
+  add(new THREE.BoxGeometry(.78,.22,.78),blueStone,sx*2.05,5.15,sz*2.05);
+  add(new THREE.OctahedronGeometry(.43,0),cyan,sx*2.05,5.65,sz*2.05,0,Math.PI/4,0);
+  for(const bandY of [1.35,2.8,4.25]){
+   add(new THREE.BoxGeometry(.69,.09,.69),cyan,sx*2.05,bandY,sz*2.05);
+  }
+ }
+ // Arcos rúnicos conectam os obeliscos e formam uma prisão ritual.
+ for(const y of [1.1,4.8]){
+  add(new THREE.BoxGeometry(3.5,.16,.18),blueStone,0,y,-2.05);
+  add(new THREE.BoxGeometry(3.5,.16,.18),blueStone,0,y,2.05);
+  add(new THREE.BoxGeometry(.18,.16,3.5),blueStone,-2.05,y,0);
+  add(new THREE.BoxGeometry(.18,.16,3.5),blueStone,2.05,y,0);
+  add(new THREE.BoxGeometry(3.5,.055,.07),cyan,0,y+.12,-2.05);
+  add(new THREE.BoxGeometry(3.5,.055,.07),cyan,0,y+.12,2.05);
+ }
+ // Símbolo suspenso no centro e estilhaços orbitais.
+ const rune=add(new THREE.TorusGeometry(1.25,.075,8,48),violet,0,3.1,0);
+ rune.rotation.x=Math.PI/2;
+ const inner=add(new THREE.TorusGeometry(.78,.045,8,40),cyan,0,3.1,0);
+ inner.rotation.x=Math.PI/2;
+ for(let i=0;i<8;i++){
+  const a=i*Math.PI/4,r=1.65;
+  const shard=add(new THREE.OctahedronGeometry(.25,0),i%2?cyan:violet,Math.cos(a)*r,2.9+Math.sin(i*2)*.35,Math.sin(a)*r);
+  shard.rotation.set(a*.4,a,a*.7);
+ }
+ scene.add(seal);iceBossSealVisual=seal;
+}
 function spawnFrozenIceBossAt(x,z){
  const ground=surfaceY(x,z);if(ground===null)return null;
  const floorY=ground+1;
@@ -3181,7 +3231,7 @@ function breakMagicArea(projectile){
  const p=projectile.mesh.position,range=projectile.radius*1.4,broken=[];
  if(iceBossCage.size&&projectile.power>=20&&[...iceBossCage].some(id=>{const b=blocks.get(id);return b&&Math.abs(b.x+.5-p.x)<=range&&Math.abs(b.y+.5-p.y)<=range&&Math.abs(b.z+.5-p.z)<=range;})){
   for(const id of [...iceBossCage]){const b=blocks.get(id);if(b)removeBlock(b.x,b.y,b.z);}
-  iceBossCage.clear();if(iceBoss){iceBoss.frozen=false;iceBoss.abilityCooldown=2;notify('O gelo ancestral se rompeu! O TITÃ GLACIAL despertou!');}
+  iceBossCage.clear();clearIceBossSealVisual();if(iceBoss){iceBoss.frozen=false;iceBoss.abilityCooldown=2;notify('O gelo ancestral se rompeu! O TITÃ GLACIAL despertou!');}
  }
  for(const block of blocks.values()){
   if(block.type==='bedrock'||(iceBossCage.has(key(block.x,block.y,block.z))&&projectile.power<20))continue;
