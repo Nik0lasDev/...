@@ -1874,8 +1874,8 @@ function generateChunk(cx,cz){
  const startX=cx*CHUNK_SIZE,startZ=cz*CHUNK_SIZE;
  for(let x=startX;x<startX+CHUNK_SIZE;x++){
   for(let z=startZ;z<startZ+CHUNK_SIZE;z++){
-   const biome=biomeAt(x,z),baseHeight=baseTerrainHeight(x,z),riverSurface=riverSurfaceAt(x,z,baseHeight);
-   const height=terrainHeight(x,z);
+   const biome=biomeAt(x,z),baseHeight=baseTerrainHeight(x,z),riverProfile=riverProfileAt(x,z,baseHeight),riverSurface=riverSurfaceAt(x,z,baseHeight,riverProfile);
+   const height=terrainHeight(x,z,riverProfile);
    const entranceDistance=caveEntranceDistance(x,z);
    for(let y=0;y<=height;y++){
     let type;
@@ -1884,14 +1884,14 @@ function generateChunk(cx,cz){
     const isEntranceChamber=entranceDistance<=6&&entranceDepth>18&&entranceDepth<=27;
     if(isEntranceOpening||isEntranceChamber)type=null;
     else if(y===0)type="bedrock";
-    else if(y===height)type=riverSurface!==null?"sand":biome==="desert"?"sand":biome==="snowy"?"snow":biome==="mountains"?(height>=(WORLD_PRESETS[worldPreset]||WORLD_PRESETS.classic).base+18?"snow":height>=(WORLD_PRESETS[worldPreset]||WORLD_PRESETS.classic).base+9?"stone":"grass"):"grass";
-    else if(y>=height-3)type=biome==="desert"?(y>=height-2?"sand":"sandstone"):"dirt";
+    else if(y===height)type=riverSurface!==null||riverProfile?.bank?"gravel":["desert","badlands"].includes(biome)?"sand":biome==="snowy"?"snow":biome==="swamp"?"coarse_dirt":biome==="mountains"?(height>=(WORLD_PRESETS[worldPreset]||WORLD_PRESETS.classic).base+18?"snow":height>=(WORLD_PRESETS[worldPreset]||WORLD_PRESETS.classic).base+9?"stone":"grass"):"grass";
+    else if(y>=height-3)type=["desert","badlands"].includes(biome)?(y>=height-2?"sand":"sandstone"):"dirt";
     else type=generatedUndergroundBlock(x,y,z,height,biome,entranceDistance);
     if(y>=2&&y<=5&&hash2(x+811,z-199)>.997)type='lava';
    if(type)addLoadedBlock(chunk,x,y,z,type);
    }
    if(riverSurface!==null){for(let waterY=height+1;waterY<=riverSurface;waterY++)if(!blocks.has(key(x,waterY,z)))addLoadedBlock(chunk,x,waterY,z,'water');}
-   if(biome==="snowy"&&height>0&&hash2(x+71,z-93)>.25){const layers=1+Math.floor(hash2(x-317,z+191)*5);addLoadedBlock(chunk,x,height+1,z,"snow_layer_"+layers);}
+   if(biome==="snowy"&&height>0&&hash2(x+71,z-93)>.25){const layers=Math.max(1,Math.min(5,1+Math.floor((hash2(x-317,z+191)+1)*2.5)));addLoadedBlock(chunk,x,height+1,z,"snow_layer_"+layers);}
    if(biome==="desert"&&hash2(x-517,z+211)>.985){
     for(let h=1;h<=2+(Math.abs(Math.floor(hash2(x,z)*1000))%2);h++)addLoadedBlock(chunk,x,height+h,z,"cactus");
    }
@@ -1902,15 +1902,17 @@ function generateChunk(cx,cz){
   for(let baseX=x-2;baseX<=x+2;baseX++)for(let baseZ=z-2;baseZ<=z+2;baseZ++){
    if(Math.abs(baseX)<5&&Math.abs(baseZ)<5)continue;
    const biome=biomeAt(baseX,baseZ);
-   if(!["forest","plains","taiga"].includes(biome)||hash2(baseX+901,baseZ-733)<(biome==="forest"?.94:.985))continue;
-   const ground=terrainHeight(baseX,baseZ),trunkHeight=biome==="taiga"?5:4+(Math.abs(Math.floor(hash2(baseX-211,baseZ+419)*1000))%2);
+   if(!["forest","birch_forest","plains","taiga","jungle","swamp","savanna"].includes(biome)||villagePlanAt(baseX,baseZ))continue;
+    const treeChance=biome==="jungle"?.84:biome==="forest"||biome==="birch_forest"?.91:biome==="taiga"?.94:biome==="swamp"?.965:.99;
+    if(hash2(baseX+901,baseZ-733)<treeChance)continue;
+   const ground=terrainHeight(baseX,baseZ),trunkHeight=biome==="jungle"?6+(Math.abs(Math.floor(hash2(baseX-211,baseZ+419)*1000))%3):biome==="taiga"?5:4+(Math.abs(Math.floor(hash2(baseX-211,baseZ+419)*1000))%2);
    const dx=x-baseX,dz=z-baseZ,spread=Math.max(Math.abs(dx),Math.abs(dz));
    for(let y=ground+1;y<=ground+trunkHeight;y++){
     if(dx===0&&dz===0)addLoadedBlock(chunk,x,y,z,'wood');
    }
    const crown=ground+trunkHeight;
    for(const layer of [-1,0,1]){
-    const radius=layer===1?1:2;
+    const radius=layer===1?1:biome==="jungle"?3:2;
     if(spread>radius|| (dx===0&&dz===0))continue;
     const leafY=crown+layer;
     addLoadedBlock(chunk,x,leafY,z,'leaves');
@@ -2124,6 +2126,7 @@ function generateWorld(seed=worldSeed,preset=worldPreset){
  worldSeed=String(seed||'BLOCKCRAFT').trim().slice(0,32)||'BLOCKCRAFT';
  worldSeedHash=seedToNumber(worldSeed);
  worldPreset=WORLD_PRESETS[preset]?preset:'classic';
+ villagePlanCache.clear();
  player.x=0;player.z=0;
  player.vx=0;player.vy=0;player.grounded=false;
  lastChunkX=Infinity;lastChunkZ=Infinity;
