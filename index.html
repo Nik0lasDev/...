@@ -1329,14 +1329,14 @@ function spawnMobs(){
  for(let cellX=Math.floor((player.x-reach-42)/cell);cellX<=Math.floor((player.x+reach+42)/cell);cellX++){
   for(let cellZ=Math.floor((player.z-reach-42)/cell);cellZ<=Math.floor((player.z+reach+42)/cell);cellZ++){
    const plan=villagePlanForCell(cellX,cellZ);if(!plan||Math.hypot(plan.x-player.x,plan.z-player.z)>reach-8)continue;
-   const residents=[[-15,-12,'farmer'],[0,-18,'librarian'],[15,-12,'armorer'],[-15,12,'butcher'],[0,18,'cleric'],[15,12,'farmer'],[-8,0,'farmer'],[8,0,'librarian']];
+   const residents=[[-6,-6,'farmer'],[6,-6,'librarian'],[-6,6,'armorer'],[6,6,'butcher'],[-10,0,'cleric'],[10,0,'farmer'],[0,-10,'librarian'],[0,10,'armorer']];
    for(const [dx,dz,role] of residents){
     const x=plan.x+dx,z=plan.z+dz,y=surfaceY(x,z);if(y===null)continue;
     const villager=createMob('villager',x,y,z,role);villager.homeX=x;villager.homeZ=z;
-    const workOffsets={farmer:[21,0],librarian:[0,-18],armorer:[15,-12],butcher:[-15,12],cleric:[0,18]},work=workOffsets[role]||[0,0];
+    const workOffsets={farmer:[21,0],librarian:[0,-14],armorer:[15,-8],butcher:[-15,16],cleric:[0,23]},work=workOffsets[role]||[0,0];
     villager.workX=plan.x+work[0];villager.workZ=plan.z+work[1];
    }
-   for(const [dx,dz] of [[2,3],[-2,-3]]){const x=plan.x+dx,z=plan.z+dz,y=surfaceY(x,z);if(y!==null)createMob('iron_golem',x,y,z);}
+   for(const [dx,dz] of [[3,4],[-3,-4]]){const x=plan.x+dx,z=plan.z+dz,y=surfaceY(x,z);if(y!==null)createMob('iron_golem',x,y,z);}
   }
  }
  if(isHostileNight())spawnHostileWave(10);
@@ -1646,7 +1646,7 @@ function villagePlanForCell(cellX,cellZ){
  let low=Infinity,high=-Infinity,total=0,count=0;
  for(let dx=-12;dx<=12;dx+=4)for(let dz=-12;dz<=12;dz+=4){const h=baseTerrainHeight(x+dx,z+dz);low=Math.min(low,h);high=Math.max(high,h);total+=h;count++;}
  if(high-low>6){villagePlanCache.set(id,null);return null;}
- const plan={id,cellX,cellZ,x,z,biome,baseHeight:Math.round(total/count),radius:29};
+ const plan={id,cellX,cellZ,x,z,biome,baseHeight:Math.round(total/count),radius:46};
  villagePlanCache.set(id,plan);return plan;
 }
 function villagePlanAt(x,z){
@@ -1658,7 +1658,7 @@ function terrainHeight(x,z,riverProfile=undefined){
  let height=baseHeight;
  if(river){const t=THREE.MathUtils.clamp(river.distance/.115,0,1),smooth=t*t*(3-2*t);height=Math.min(baseHeight,Math.round(THREE.MathUtils.lerp(river.bedHeight,baseHeight,smooth)));}
  const village=villagePlanAt(x,z);
- if(village){const distance=Math.hypot(x-village.x,z-village.z),blend=THREE.MathUtils.clamp((village.radius-7-distance)/8,0,1),weight=blend*blend*(3-2*blend);height=Math.round(THREE.MathUtils.lerp(height,village.baseHeight,weight));}
+ if(village){const distance=Math.hypot(x-village.x,z-village.z),blend=THREE.MathUtils.clamp((village.radius-18-distance)/8,0,1),weight=blend*blend*(3-2*blend);height=Math.round(THREE.MathUtils.lerp(height,village.baseHeight,weight));}
  return height;
 }
 function caveEntranceDistance(x,z){
@@ -1819,7 +1819,7 @@ function rebuildChunk(chunk){
  }
 }
 function generateStructureBlocks(chunk){
- const sx=chunk.cx*CHUNK_SIZE,sz=chunk.cz*CHUNK_SIZE,ex=sx+CHUNK_SIZE-1,ez=sz+CHUNK_SIZE-1,cell=128,margin=42;
+ const sx=chunk.cx*CHUNK_SIZE,sz=chunk.cz*CHUNK_SIZE,ex=sx+CHUNK_SIZE-1,ez=sz+CHUNK_SIZE-1,cell=128,margin=58;
  for(let cellX=Math.floor((sx-margin)/cell);cellX<=Math.floor((ex+margin)/cell);cellX++){
   for(let cellZ=Math.floor((sz-margin)/cell);cellZ<=Math.floor((ez+margin)/cell);cellZ++){
    const plan=villagePlanForCell(cellX,cellZ);if(!plan)continue;
@@ -1848,13 +1848,13 @@ function generateStructureBlocks(chunk){
     put(ox-1,2,oz-1,station);if(index%2===1)put(ox+1,2,oz-1,'furnace');
    };
    houses.forEach(([hx,hz,role],index)=>house(hx,hz,role,index));
+   for(let d=-19;d<=19;d++){put(d,1,0,'gravel');put(0,1,d,'gravel');}
    for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){
     if(Math.abs(dx)===2||Math.abs(dz)===2)put(dx,1,dz,'cobblestone');
     else if(dx===0&&dz===0)put(dx,1,dz,'water');
     else put(dx,1,dz,'gravel');
    }
-   for(let dy=2;dy<=4;dy++)put(0,dy,0,'wood');put(0,5,0,'glowstone');
-   for(let d=-19;d<=19;d++){put(d,1,0,'gravel');put(0,1,d,'gravel');}
+   for(const [px,pz] of [[-2,-2],[2,-2],[-2,2],[2,2]]){put(px,2,pz,'wood');put(px,3,pz,'wood');put(px,4,pz,'wood');put(px,5,pz,'glowstone');}
    for(const [hx,hz] of houses){const doorZ=hz+4,step=Math.sign(-doorZ);for(let z=doorZ;z!==0;z+=step)for(let dx=-1;dx<=1;dx++)put(hx+dx,1,z,'gravel');}
    for(const [lx,lz] of [[-8,-8],[8,-8],[-8,8],[8,8]]){put(lx,1,lz,'wood');put(lx,2,lz,'wood');put(lx,3,lz,'glowstone');}
    for(let dx=-4;dx<=4;dx++){put(21+dx,1,-5,'wood');put(21+dx,1,5,'wood');}
@@ -2143,6 +2143,7 @@ async function generateWorldForCreation(seed,preset,onProgress=()=>{}){
  worldSeed=String(seed||'BLOCKCRAFT').trim().slice(0,32)||'BLOCKCRAFT';
  worldSeedHash=seedToNumber(worldSeed);
  worldPreset=WORLD_PRESETS[preset]?preset:'classic';
+ villagePlanCache.clear();
  player.x=0;player.z=0;player.vx=0;player.vy=0;player.grounded=false;
  lastChunkX=0;lastChunkZ=0;
  const total=(RENDER_DISTANCE*2+1)**2;
