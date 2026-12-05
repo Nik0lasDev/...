@@ -2517,11 +2517,12 @@ function closeChat(){
  chatOpen=false;$('chat').classList.add('hidden');if(started)lock();
 }
 function commandHelp(){
- addChatLine('BLOCOS: grama, pedra, terra, madeira e folhas. ITENS: gravetos, picaretas, machados, pás, espadas e enxadas.');
- addChatLine('MUNDO: /seed | /world seed <texto> | /world preset <classic|plains|mountains|valleys> | /world info');
- addChatLine('JOGADOR: /player spawn | /player tp <x> <y> <z> | /player speed <multiplicador> | /player jump <multiplicador>');
- addChatLine('MODO: /gamemode survival | /gamemode creative');
- addChatLine('Atalhos: /w = /world · /p = /player · /tp <x> <y> <z> · /speed <multiplicador> · /jump <multiplicador>');
+ addChatLine('JOGADOR: /gamemode survival|creative · /tp x y z · /spawn · /speed valor · /jump valor · /heal');
+ addChatLine('ITENS: /give <item> [quantidade] · /summon <criatura> [x y z] · /kill [tipo|@e]');
+ addChatLine('MUNDO: /seed · /world info|seed <texto>|preset <tipo> · /time set day|night|noon|midnight');
+ addChatLine('BLOCOS: /setblock x y z <bloco> · /fill x1 y1 z1 x2 y2 z2 <bloco> (máximo 512 blocos)');
+ addChatLine('JOGADOR: /player spawn|tp x y z|speed valor|jump valor · /w = /world · /p = /player');
+ addChatLine('Utilize IDs em inglês, como diamond, stone, zombie, iron_golem e wooden_pickaxe.');
 }
 function runCommand(raw){
  const input=raw.trim();if(!input)return;
@@ -2594,6 +2595,48 @@ function runCommand(raw){
    addChatLine((sub==='speed'?'Velocidade':'Força do pulo')+' ajustada para '+value+'x.');return;
   }
   addChatLine('Uso: /player spawn | tp <x> <y> <z> | speed <multiplicador> | jump <multiplicador>','error');return;
+ }
+ if(root==='spawn'){runCommand('/player spawn');return;}
+ if(root==='give'){
+  const type=(args[0]||'').toLowerCase(),amount=args[1]===undefined?1:number(args[1]);
+  if(!BLOCK_TYPES.includes(type)||amount===null||!Number.isInteger(amount)||amount<1||amount>64){addChatLine('Uso: /give <id_do_item> [quantidade de 1 a 64]','error');return;}
+  inventory[type]=Math.min(999,(inventory[type]||0)+amount);if(!inventoryOrder.includes(type))inventoryOrder.push(type);
+  updateInventoryHud();saveWorldNow();addChatLine('Recebido: '+amount+' × '+(BLOCK_LABELS[type]||type)+'.');return;
+ }
+ if(root==='summon'){
+  const type=(args[0]||'').toLowerCase(),validTypes=Object.keys(mobMaterials);
+  if(!validTypes.includes(type)){addChatLine('Uso: /summon <criatura> [x y z]. Criaturas: '+validTypes.join(', '),'error');return;}
+  let x=player.x+Math.sin(player.yaw)*3,z=player.z-Math.cos(player.yaw)*3,y;
+  if(args.length>=4){const tx=number(args[1]),ty=number(args[2]),tz=number(args[3]);if(tx===null||ty===null||tz===null||ty<0||ty>512||Math.abs(tx)>WORLD_LIMIT||Math.abs(tz)>WORLD_LIMIT){addChatLine('Coordenadas inválidas.','error');return;}x=tx;z=tz;y=ty;}
+  else y=surfaceY(x,z);
+  if(y===null||blocks.has(key(Math.floor(x),Math.floor(y),Math.floor(z)))||blocks.has(key(Math.floor(x),Math.floor(y+1),Math.floor(z)))){addChatLine('Não há espaço livre para criar a criatura.','error');return;}
+  createMob(type,x,y,z);saveWorldNow();addChatLine('Criatura criada: '+type+'.');return;
+ }
+ if(root==='kill'){
+  const target=(args[0]||'@e').toLowerCase();
+  if(target==='@e'||target==='all'){const count=mobs.length;for(const mob of [...mobs])killMob(mob);saveWorldNow();addChatLine(count+' criaturas removidas.');return;}
+  const matches=mobs.filter(m=>m.type===target&&!m.dead);
+  if(!matches.length){addChatLine('Nenhuma criatura encontrada com esse tipo. Use /kill @e para remover todas.','error');return;}
+  for(const mob of [...matches])killMob(mob);saveWorldNow();addChatLine(matches.length+' criatura(s) removida(s): '+target+'.');return;
+ }
+ if(root==='heal'){health=20;hunger=20;updateSurvivalHud();saveWorldNow();addChatLine('Vida e fome restauradas.');return;}
+ if(root==='time'){
+  const sub=(args[0]||'').toLowerCase(),value=(args[1]||'').toLowerCase();
+  if(sub!=='set'||!['day','night','noon','midnight'].includes(value)){addChatLine('Uso: /time set day|night|noon|midnight','error');return;}
+  dayNightTime=value==='day'||value==='noon'?.25:.75;updateDayNight(0);saveWorldNow();addChatLine('Horário alterado: '+value+'.');return;
+ }
+ if(root==='setblock'){
+  const x=number(args[0]),y=number(args[1]),z=number(args[2]),type=(args[3]||'').toLowerCase();
+  if(x===null||y===null||z===null||!Number.isInteger(x)||!Number.isInteger(y)||!Number.isInteger(z)||y<0||y>512||Math.abs(x)>WORLD_LIMIT||Math.abs(z)>WORLD_LIMIT||!PLACEABLE_BLOCK_TYPES.includes(type)){addChatLine('Uso: /setblock <x> <y> <z> <id_do_bloco>','error');return;}
+  putBlock(x,y,z,type);saveWorldNow();addChatLine('Bloco colocado em '+x+', '+y+', '+z+'.');return;
+ }
+ if(root==='fill'){
+  const coords=args.slice(0,6).map(number),type=(args[6]||'').toLowerCase();
+  if(coords.length!==6||coords.some(v=>v===null||!Number.isInteger(v))||!PLACEABLE_BLOCK_TYPES.includes(type)){addChatLine('Uso: /fill <x1> <y1> <z1> <x2> <y2> <z2> <id_do_bloco>','error');return;}
+  const [x1,y1,z1,x2,y2,z2]=coords,minX=Math.min(x1,x2),maxX=Math.max(x1,x2),minY=Math.min(y1,y2),maxY=Math.max(y1,y2),minZ=Math.min(z1,z2),maxZ=Math.max(z1,z2),volume=(maxX-minX+1)*(maxY-minY+1)*(maxZ-minZ+1);
+  if(minY<0||maxY>512||Math.abs(minX)>WORLD_LIMIT||Math.abs(maxX)>WORLD_LIMIT||Math.abs(minZ)>WORLD_LIMIT||Math.abs(maxZ)>WORLD_LIMIT||volume>512){addChatLine('Região inválida. O preenchimento aceita no máximo 512 blocos e Y entre 0 e 512.','error');return;}
+  for(let x=minX;x<=maxX;x++)for(let y=minY;y<=maxY;y++)for(let z=minZ;z<=maxZ;z++)putBlock(x,y,z,type);
+  saveWorldNow();addChatLine(volume+' bloco(s) preenchido(s) com '+type+'.');return;
  }
  if(root==='tp'){runCommand('/player tp '+args.join(' '));return;}
  if(root==='speed'||root==='jump'){runCommand('/player '+root+' '+args.join(' '));return;}
