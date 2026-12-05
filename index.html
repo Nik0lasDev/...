@@ -291,7 +291,7 @@ const CHUNK_SIZE=16;
 const RENDER_DISTANCE=6;
 
 // Catálogos de itens declarados antes de qualquer rotina que possa consultá-los.
-const PLACEABLE_BLOCK_TYPES=['grass','stone','dirt','wood','leaves','planks','crafting_table','furnace','composter','lectern','blast_furnace','smoker','brewing_stand','stone_bricks','polished_stone','coarse_dirt','wood_crate','sand','sandstone','gravel','cobblestone','bedrock','coal_ore','iron_ore','gold_ore','lapis_ore','diamond_ore','emerald_ore','obsidian','clay','snow','snow_layer_1','snow_layer_2','snow_layer_3','snow_layer_4','snow_layer_5','ice','netherrack','glowstone','mossy_cobblestone','bricks','cactus','wool','water','lava','fire','rail_ns','rail_ew','rail_ne','rail_nw','rail_se','rail_sw'];
+const PLACEABLE_BLOCK_TYPES=['grass','stone','dirt','wood','leaves','planks','crafting_table','furnace','door_bottom','door_top','glass','farmland','wheat_crop','composter','lectern','blast_furnace','smoker','brewing_stand','stone_bricks','polished_stone','coarse_dirt','wood_crate','sand','sandstone','gravel','cobblestone','bedrock','coal_ore','iron_ore','gold_ore','lapis_ore','diamond_ore','emerald_ore','obsidian','clay','snow','snow_layer_1','snow_layer_2','snow_layer_3','snow_layer_4','snow_layer_5','ice','netherrack','glowstone','mossy_cobblestone','bricks','cactus','wool','water','lava','fire','rail_ns','rail_ew','rail_ne','rail_nw','rail_se','rail_sw'];
 const ITEM_TYPES=['stick','coal','raw_iron','raw_gold','iron_ingot','gold_ingot','lapis_lazuli','diamond','emerald','wheat','apple','bread','raw_mutton','raw_porkchop','raw_beef','raw_chicken','rotten_flesh','raw_fish','snowball','bone','string','feather','flint','bow','arrow','wooden_pickaxe','stone_pickaxe','wooden_axe','stone_axe','wooden_shovel','stone_shovel','wooden_sword','stone_sword','wooden_hoe','stone_hoe','iron_pickaxe','iron_axe','iron_shovel','iron_sword','iron_hoe','gold_pickaxe','gold_axe','gold_shovel','gold_sword','gold_hoe','diamond_pickaxe','diamond_axe','diamond_shovel','diamond_sword','diamond_hoe','iron_helmet','iron_chestplate','iron_leggings','iron_boots','gold_helmet','gold_chestplate','gold_leggings','gold_boots','diamond_helmet','diamond_chestplate','diamond_leggings','diamond_boots','sheep_spawn_egg','pig_spawn_egg','cow_spawn_egg','chicken_spawn_egg','zombie_spawn_egg','skeleton_spawn_egg','creeper_spawn_egg','spider_spawn_egg','cave_spider_spawn_egg','enderman_spawn_egg','slime_spawn_egg','magma_cube_spawn_egg','witch_spawn_egg','blaze_spawn_egg','ghast_spawn_egg','phantom_spawn_egg','silverfish_spawn_egg','gloom_spawn_egg','villager_spawn_egg','iron_golem_spawn_egg','shears','flint_and_steel','bucket','fishing_rod','shield','water_bucket','lava_bucket','rail','minecart'];
 const BLOCK_TYPES=[...PLACEABLE_BLOCK_TYPES,...ITEM_TYPES];
 // Utilitários de coordenadas como declarações de função: hoisted e livres de TDZ.
@@ -734,7 +734,7 @@ const REDSTONE_VISUAL_MATERIALS={
  quartz:new THREE.MeshLambertMaterial({color:0xe6e0d2}),lamp:new THREE.MeshLambertMaterial({color:0xd8bd78,emissive:0x2b1605}),
  green:new THREE.MeshLambertMaterial({color:0x5b9c55}),black:new THREE.MeshLambertMaterial({color:0x242729}),
 };
-const REDSTONE_MODEL_TYPES=new Set(['redstone_block','redstone_lamp','redstone_torch','redstone_wire','lever','stone_button','stone_pressure_plate','redstone_repeater','redstone_comparator','piston','sticky_piston','observer','dispenser','dropper','hopper','target','tnt','note_block','daylight_detector','tripwire_hook','piston_head']);
+const REDSTONE_MODEL_TYPES=new Set(['door_bottom','door_top','redstone_block','redstone_lamp','redstone_torch','redstone_wire','lever','stone_button','stone_pressure_plate','redstone_repeater','redstone_comparator','piston','sticky_piston','observer','dispenser','dropper','hopper','target','tnt','note_block','daylight_detector','tripwire_hook','piston_head']);
 const REDSTONE_MODEL_TEMPLATES=new Map();
 function getRedstoneModelTemplate(type){
  let model=REDSTONE_MODEL_TEMPLATES.get(type);
@@ -746,7 +746,11 @@ function createRedstoneModel(type){
  const box=(w,h,d,mat,x=0,y=0,z=0)=>itemBox(g,w,h,d,mat,x,y,z);
  const cyl=(r1,r2,h,mat,x,y,z,n=8)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n),mat);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o;};
  const dot=(r,mat,x,y,z)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),mat);o.position.set(x,y,z);g.add(o);return o;};
- if(type==='redstone_dust'||type==='redstone_wire'){
+ if(type==='door_bottom'||type==='door_top'){
+  const bottom=type==='door_bottom',h=.5,y=bottom?.25:.75;
+  box(.78,h,.075,m.wood,0,y,.43);box(.68,.055,.025,m.woodTop,0,bottom?.12:.62,.475);box(.68,.055,.025,m.woodTop,0,bottom?.38:.88,.475);
+  box(.06,h,.035,m.darkStone,-.34,y,.49);box(.06,h,.035,m.darkStone,.34,y,.49);box(.045,.07,.025,m.gold,.23,bottom?.25:.75,.5);
+ }else if(type==='redstone_dust'||type==='redstone_wire'){
   const y=type==='redstone_wire'?0.035:0.015;
   box(.7,.035,.12,m.red,0,y,0);box(.12,.035,.7,m.red,0,y,0);
   for(const p of [[-.25,-.25],[.25,-.25],[-.25,.25],[.25,.25]])box(.12,.025,.12,m.redBright,p[0],y+.02,p[1]);
@@ -1005,6 +1009,8 @@ const lecternTexture=stationMaterial(ctx=>{ctx.fillStyle='#704326';ctx.fillRect(
 const blastFurnaceTexture=stationMaterial(ctx=>{ctx.fillStyle='#687078';ctx.fillRect(0,0,16,16);ctx.fillStyle='#aeb5b8';ctx.fillRect(1,1,14,2);ctx.fillRect(1,13,14,2);ctx.fillRect(1,3,2,10);ctx.fillRect(13,3,2,10);ctx.fillStyle='#333a40';ctx.fillRect(4,4,8,8);ctx.fillStyle='#ed7b25';ctx.fillRect(5,7,6,4);ctx.fillStyle='#ffd05b';ctx.fillRect(7,6,2,2);});
 const smokerTexture=stationMaterial(ctx=>{ctx.fillStyle='#62442f';ctx.fillRect(0,0,16,16);ctx.fillStyle='#302b29';ctx.fillRect(4,1,8,14);ctx.fillStyle='#8b8981';ctx.fillRect(5,2,6,3);ctx.fillStyle='#b94b22';ctx.fillRect(6,8,4,4);ctx.fillStyle='#f0a13b';ctx.fillRect(7,7,2,3);ctx.fillStyle='#302b29';ctx.fillRect(2,0,2,16);ctx.fillRect(12,0,2,16);});
 const brewingStandTexture=stationMaterial(ctx=>{ctx.fillStyle='#80603b';ctx.fillRect(0,0,16,16);ctx.fillStyle='#c7a24e';ctx.fillRect(6,2,4,12);ctx.fillRect(3,12,10,2);ctx.fillRect(4,10,2,3);ctx.fillRect(10,10,2,3);ctx.fillStyle='#9b5cba';ctx.fillRect(2,5,3,5);ctx.fillRect(11,5,3,5);ctx.fillStyle='#d5a8ee';ctx.fillRect(3,6,1,2);ctx.fillRect(12,6,1,2);});
+const farmlandTexture=pixelTexture(ctx=>{ctx.fillStyle='#76502f';ctx.fillRect(0,0,16,16);speckle(ctx,['#624027','#8a6038','#a07849'],18);ctx.fillStyle='#4f3826';ctx.fillRect(0,0,16,2);});
+const wheatCropTexture=pixelTexture(ctx=>{ctx.fillStyle='#547b32';for(let x of [4,7,10,12]){ctx.fillRect(x,5,1,10);ctx.fillRect(x-2,8,2,2);ctx.fillRect(x+1,6,2,2);}ctx.fillStyle='#d4b64c';for(let x of [4,7,10,12]){ctx.fillRect(x-1,2,2,3);ctx.fillRect(x,1,2,2);}});
 const materials = {
  grass:[
   new THREE.MeshLambertMaterial({map:grassSide}),
@@ -1027,7 +1033,7 @@ const materials = {
  stone_bricks:new THREE.MeshLambertMaterial({map:stoneBricksTexture}),
  polished_stone:new THREE.MeshLambertMaterial({map:polishedStoneTexture}),
  coarse_dirt:new THREE.MeshLambertMaterial({map:coarseDirtTexture}),
- wood_crate:new THREE.MeshLambertMaterial({map:crateTexture}),furnace:new THREE.MeshLambertMaterial({map:furnaceTexture}),composter:new THREE.MeshLambertMaterial({map:composterTexture}),lectern:new THREE.MeshLambertMaterial({map:lecternTexture}),blast_furnace:new THREE.MeshLambertMaterial({map:blastFurnaceTexture}),smoker:new THREE.MeshLambertMaterial({map:smokerTexture}),brewing_stand:new THREE.MeshLambertMaterial({map:brewingStandTexture}),sand:new THREE.MeshLambertMaterial({map:sandTexture}),sandstone:new THREE.MeshLambertMaterial({map:sandstoneTexture}),gravel:new THREE.MeshLambertMaterial({map:gravelTexture}),cobblestone:new THREE.MeshLambertMaterial({map:cobblestoneTexture}),bedrock:new THREE.MeshLambertMaterial({map:bedrockTexture}),coal_ore:new THREE.MeshLambertMaterial({map:coalOreTexture}),iron_ore:new THREE.MeshLambertMaterial({map:ironOreTexture}),gold_ore:new THREE.MeshLambertMaterial({map:goldOreTexture}),redstone_ore:new THREE.MeshLambertMaterial({map:redstoneOreTexture}),lapis_ore:new THREE.MeshLambertMaterial({map:lapisOreTexture}),diamond_ore:new THREE.MeshLambertMaterial({map:diamondOreTexture}),emerald_ore:new THREE.MeshLambertMaterial({map:emeraldOreTexture}),obsidian:new THREE.MeshLambertMaterial({map:obsidianTexture}),clay:new THREE.MeshLambertMaterial({map:clayTexture}),snow:new THREE.MeshLambertMaterial({map:snowTexture}),snow_layer_1:new THREE.MeshLambertMaterial({map:snowTexture}),snow_layer_2:new THREE.MeshLambertMaterial({map:snowTexture}),snow_layer_3:new THREE.MeshLambertMaterial({map:snowTexture}),snow_layer_4:new THREE.MeshLambertMaterial({map:snowTexture}),snow_layer_5:new THREE.MeshLambertMaterial({map:snowTexture}),ice:new THREE.MeshLambertMaterial({map:iceTexture}),netherrack:new THREE.MeshLambertMaterial({map:netherrackTexture}),glowstone:new THREE.MeshLambertMaterial({map:glowstoneTexture}),mossy_cobblestone:new THREE.MeshLambertMaterial({map:mossyCobbleTexture}),bricks:new THREE.MeshLambertMaterial({map:brickTexture}),cactus:new THREE.MeshLambertMaterial({map:cactusTexture}),wool:new THREE.MeshLambertMaterial({color:0xece8df}),
+ wood_crate:new THREE.MeshLambertMaterial({map:crateTexture}),furnace:new THREE.MeshLambertMaterial({map:furnaceTexture}),glass:new THREE.MeshLambertMaterial({color:0x9bd9ef,transparent:true,opacity:.38,depthWrite:false}),farmland:new THREE.MeshLambertMaterial({map:farmlandTexture}),wheat_crop:new THREE.MeshLambertMaterial({map:wheatCropTexture,side:THREE.DoubleSide}),composter:new THREE.MeshLambertMaterial({map:composterTexture}),lectern:new THREE.MeshLambertMaterial({map:lecternTexture}),blast_furnace:new THREE.MeshLambertMaterial({map:blastFurnaceTexture}),smoker:new THREE.MeshLambertMaterial({map:smokerTexture}),brewing_stand:new THREE.MeshLambertMaterial({map:brewingStandTexture}),sand:new THREE.MeshLambertMaterial({map:sandTexture}),sandstone:new THREE.MeshLambertMaterial({map:sandstoneTexture}),gravel:new THREE.MeshLambertMaterial({map:gravelTexture}),cobblestone:new THREE.MeshLambertMaterial({map:cobblestoneTexture}),bedrock:new THREE.MeshLambertMaterial({map:bedrockTexture}),coal_ore:new THREE.MeshLambertMaterial({map:coalOreTexture}),iron_ore:new THREE.MeshLambertMaterial({map:ironOreTexture}),gold_ore:new THREE.MeshLambertMaterial({map:goldOreTexture}),redstone_ore:new THREE.MeshLambertMaterial({map:redstoneOreTexture}),lapis_ore:new THREE.MeshLambertMaterial({map:lapisOreTexture}),diamond_ore:new THREE.MeshLambertMaterial({map:diamondOreTexture}),emerald_ore:new THREE.MeshLambertMaterial({map:emeraldOreTexture}),obsidian:new THREE.MeshLambertMaterial({map:obsidianTexture}),clay:new THREE.MeshLambertMaterial({map:clayTexture}),snow:new THREE.MeshLambertMaterial({map:snowTexture}),snow_layer_1:new THREE.MeshLambertMaterial({map:snowTexture}),snow_layer_2:new THREE.MeshLambertMaterial({map:snowTexture}),snow_layer_3:new THREE.MeshLambertMaterial({map:snowTexture}),snow_layer_4:new THREE.MeshLambertMaterial({map:snowTexture}),snow_layer_5:new THREE.MeshLambertMaterial({map:snowTexture}),ice:new THREE.MeshLambertMaterial({map:iceTexture}),netherrack:new THREE.MeshLambertMaterial({map:netherrackTexture}),glowstone:new THREE.MeshLambertMaterial({map:glowstoneTexture}),mossy_cobblestone:new THREE.MeshLambertMaterial({map:mossyCobbleTexture}),bricks:new THREE.MeshLambertMaterial({map:brickTexture}),cactus:new THREE.MeshLambertMaterial({map:cactusTexture}),wool:new THREE.MeshLambertMaterial({color:0xece8df}),
  redstone_block:new THREE.MeshLambertMaterial({color:0x9b1717}),redstone_lamp:new THREE.MeshLambertMaterial({color:0x6d4b28,emissive:0x000000}),redstone_torch:new THREE.MeshLambertMaterial({color:0xb82b20,emissive:0x9b180d,emissiveIntensity:.55}),redstone_wire:new THREE.MeshLambertMaterial({color:0x9e1717}),lever:new THREE.MeshLambertMaterial({color:0x78634b}),stone_button:new THREE.MeshLambertMaterial({color:0x858585}),stone_pressure_plate:new THREE.MeshLambertMaterial({color:0x999999}),redstone_repeater:new THREE.MeshLambertMaterial({color:0x9b8c78}),redstone_comparator:new THREE.MeshLambertMaterial({color:0x9b8c78}),piston:new THREE.MeshLambertMaterial({color:0x9b8057}),sticky_piston:new THREE.MeshLambertMaterial({color:0x6c9b58}),observer:new THREE.MeshLambertMaterial({color:0x777777}),dispenser:new THREE.MeshLambertMaterial({color:0x858585}),dropper:new THREE.MeshLambertMaterial({color:0x777777}),hopper:new THREE.MeshLambertMaterial({color:0x55585b}),target:new THREE.MeshLambertMaterial({color:0xf2f2f2}),tnt:new THREE.MeshLambertMaterial({color:0xb52d25}),note_block:new THREE.MeshLambertMaterial({color:0x75482d}),daylight_detector:new THREE.MeshLambertMaterial({color:0x9b8061}),tripwire_hook:new THREE.MeshLambertMaterial({color:0x999999}),piston_head:new THREE.MeshLambertMaterial({color:0x9b8057}),
  water:new THREE.MeshLambertMaterial({map:waterSurfaceTexture,color:0xb8e5ff,transparent:true,opacity:.86,depthWrite:false,side:THREE.DoubleSide}),
  lava:new THREE.MeshLambertMaterial({map:lavaSurfaceTexture,color:0xffc05a,emissive:0xff4b08,emissiveMap:lavaSurfaceTexture,emissiveIntensity:1.15}),
@@ -1238,7 +1244,8 @@ function createMob(type,x,y,z,professionOverride=null){
 function disposeMobMesh(mesh){const shared=new Set(Object.values(mobMaterials)),geometries=new Set(),materials=new Set();mesh.traverse(node=>{if(node.geometry&&!geometries.has(node.geometry)){geometries.add(node.geometry);node.geometry.dispose();}if(node.material){for(const material of Array.isArray(node.material)?node.material:[node.material])if(material&&!shared.has(material))materials.add(material);}});for(const material of materials)material.dispose();}
 function clearMobs(){for(const mob of mobs){scene.remove(mob.mesh);disposeMobMesh(mob.mesh);}mobs.length=0;}
 function surfaceY(x,z){
- for(let y=Math.floor(player.y+24);y>=0;y--){const block=blocks.get(key(Math.floor(x),y,Math.floor(z))),height=blockCollisionHeight(block);if(height!==null)return y+height;}
+ const maxY=Math.max(...Object.values(WORLD_PRESETS).map(p=>p.max))+24;
+ for(let y=maxY;y>=0;y--){const block=blocks.get(key(Math.floor(x),y,Math.floor(z))),height=blockCollisionHeight(block);if(height!==null)return y+height;}
  return null;
 }
 function spawnMobs(){
@@ -1248,8 +1255,26 @@ function spawnMobs(){
   const angle=Math.random()*Math.PI*2,distance=9+Math.random()*19,x=player.x+Math.cos(angle)*distance,z=player.z+Math.sin(angle)*distance,y=surfaceY(x,z);
   if(y!==null)createMob(passive[i%passive.length],x,y,z);
  }
- // Habitantes aparecem nas aldeias geradas pela mesma seed do terreno.
- const cell=96;for(let cx=Math.floor((player.x-RENDER_DISTANCE*CHUNK_SIZE)/cell);cx<=Math.floor((player.x+RENDER_DISTANCE*CHUNK_SIZE)/cell);cx++)for(let cz=Math.floor((player.z-RENDER_DISTANCE*CHUNK_SIZE)/cell);cz<=Math.floor((player.z+RENDER_DISTANCE*CHUNK_SIZE)/cell);cz++){const roll=hash2(cx+2711,cz-1907),vx=cx*cell+24+Math.floor((hash2(cx+173,cz-811)+1)*24),vz=cz*cell+24+Math.floor((hash2(cx-419,cz+557)+1)*24);if(roll<-.48||!['plains','taiga'].includes(biomeAt(vx,vz))||Math.hypot(vx-player.x,vz-player.z)>RENDER_DISTANCE*CHUNK_SIZE-8)continue;const vy=surfaceY(vx+.5,vz+.5);if(vy===null)continue;const roles=['farmer','librarian','armorer','butcher','cleric'],residents=roles.map((role,i)=>createMob('villager',vx+.5+(i%3)*.65,vy,vz+.5+Math.floor(i/3)*.7,role));residents.forEach((v,i)=>{v.homeX=vx+.5+(i%3)*.65;v.homeZ=vz+.5+Math.floor(i/3)*.7;const stations={farmer:[-8,-8],librarian:[8,-8],armorer:[-8,8],butcher:[8,8],cleric:[0,5]},station=stations[v.profession]||[0,0];v.workX=vx+station[0];v.workZ=vz+station[1];});createMob('iron_golem',vx-.8,vy,vz-.8);}
+ // Aldeões e golens só aparecem quando a mesma verificação de terreno permite construir a aldeia.
+ const cell=96;
+ for(let cx=Math.floor((player.x-RENDER_DISTANCE*CHUNK_SIZE)/cell);cx<=Math.floor((player.x+RENDER_DISTANCE*CHUNK_SIZE)/cell);cx++){
+  for(let cz=Math.floor((player.z-RENDER_DISTANCE*CHUNK_SIZE)/cell);cz<=Math.floor((player.z+RENDER_DISTANCE*CHUNK_SIZE)/cell);cz++){
+   const roll=hash2(cx+2711,cz-1907),vx=cx*cell+24+Math.floor((hash2(cx+173,cz-811)+1)*24),vz=cz*cell+24+Math.floor((hash2(cx-419,cz+557)+1)*24);
+   if(roll<-.48||!['plains','taiga'].includes(biomeAt(vx,vz))||Math.hypot(vx-player.x,vz-player.z)>RENDER_DISTANCE*CHUNK_SIZE-8||riverSurfaceAt(vx,vz)!==null)continue;
+   const radius=roll>.55?5:4;let low=Infinity,high=-Infinity;
+   for(let dx=-radius;dx<=radius;dx++)for(let dz=-radius;dz<=radius;dz++){const h=terrainHeight(vx+dx,vz+dz);low=Math.min(low,h);high=Math.max(high,h);}
+   if(high-low>4)continue;
+   const vy=surfaceY(vx-.5,vz+2);if(vy===null)continue;
+   const roles=['farmer','librarian','armorer','butcher','cleric'],positions=[[-3,1],[-1.5,2],[1.5,2],[3,1],[0,4]];
+   const residents=roles.map((role,i)=>createMob('villager',vx+positions[i][0],vy,vz+positions[i][1],role));
+   residents.forEach(v=>{
+    v.homeX=vx;v.homeZ=vz+2;
+    const stations={farmer:[-8,-8],librarian:[8,-8],armorer:[-8,8],butcher:[8,8],cleric:[0,5]},station=stations[v.profession]||[0,0];
+    v.workX=vx+station[0];v.workZ=vz+station[1];
+   });
+   createMob('iron_golem',vx+2.5,vy,vz+3.5);
+  }
+ }
  const hostile=['zombie','skeleton','creeper','spider','cave_spider','enderman','slime','magma_cube','witch','blaze','ghast','phantom','silverfish','gloom'];
  for(let i=0;i<10;i++){
   const angle=Math.random()*Math.PI*2,distance=14+Math.random()*22,x=player.x+Math.cos(angle)*distance,z=player.z+Math.sin(angle)*distance,y=surfaceY(x,z);
@@ -1622,8 +1647,8 @@ function rebuildChunk(chunk){
    const fluidHeight=isFluid?Math.max(.28,1-flowLevel*(b.type==='water'?.18:.22)):1;
    const snowHeight=b.type.startsWith('snow_layer_')?Number(b.type.slice(-1))/5:1;
    const thinHeight=b.type==='redstone_wire'?.055:['stone_pressure_plate','stone_button'].includes(b.type)?.12:1;
-   const height=isFluid?fluidHeight:snowHeight*thinHeight;
-   dummy.scale.set(1,height,1);
+   const isCrop=b.type==='wheat_crop',height=isFluid?fluidHeight:isCrop?.78:snowHeight*thinHeight;
+   dummy.scale.set(isCrop?.42:1,height,isCrop?.42:1);
    dummy.position.set(b.x+.5,b.y+height/2,b.z+.5);
    dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
   }
@@ -1656,9 +1681,13 @@ function generateStructureBlocks(chunk){
   if(ax<sx-22||ax>ex+22||az<sz-22||az>ez+22||(Math.abs(ax)<12&&Math.abs(az)<12))continue;
   const biome=biomeAt(ax,az),radius=roll>.55?5:4;let low=Infinity,high=-Infinity;
   for(let dx=-radius;dx<=radius;dx++)for(let dz=-radius;dz<=radius;dz++){const h=terrainHeight(ax+dx,az+dz);low=Math.min(low,h);high=Math.max(high,h);}
-  if(high-low>1||riverSurfaceAt(ax,az)!==null)continue;
+  if(high-low>4||riverSurfaceAt(ax,az)!==null)continue;
   const base=terrainHeight(ax,az);
-  const put=(dx,dy,dz,type)=>{const x=ax+dx,z=az+dz,y=base+dy;if(x<sx||x>ex||z<sz||z>ez||y<1)return;const old=blocks.get(key(x,y,z));if(!old||y>terrainHeight(x,z))addLoadedBlock(chunk,x,y,z,type);};
+  const put=(dx,dy,dz,type)=>{
+   const x=ax+dx,z=az+dz,y=base+dy;
+   if(x<sx||x>ex||z<sz||z>ez||y<1)return;
+   const id=key(x,y,z);if(blocks.has(id))blocks.delete(id);chunk.blockKeys.delete(id);addLoadedBlock(chunk,x,y,z,type);
+  };
   if(biome==='desert'){
    if(roll>.55){
     for(let dx=-5;dx<=5;dx++)for(let dz=-5;dz<=5;dz++){put(dx,1,dz,'sandstone');if(Math.abs(dx)===5||Math.abs(dz)===5){put(dx,2,dz,'sandstone');put(dx,3,dz,'sandstone');put(dx,4,dz,'sandstone');}}
@@ -1670,12 +1699,45 @@ function generateStructureBlocks(chunk){
     for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)put(dx,3,dz,'sandstone');
    }
   }else if(biome==='plains'||biome==='taiga'){
+   // Nivelamento determinístico por coluna: impede casas, caminhos e plantações de flutuarem ou ficarem enterrados.
+   for(let dx=-22;dx<=22;dx++)for(let dz=-22;dz<=22;dz++){
+    const x=ax+dx,z=az+dz;if(x<sx||x>ex||z<sz||z>ez)continue;
+    const ground=terrainHeight(x,z),top=Math.max(ground,base)+3;
+    for(let y=base+1;y<=top;y++){const id=key(x,y,z);if(blocks.has(id)){blocks.delete(id);chunk.blockKeys.delete(id);}}
+    for(let y=ground+1;y<base;y++)addLoadedBlock(chunk,x,y,z,'dirt');
+    const groundId=key(x,base,z);if(blocks.has(groundId)){blocks.delete(groundId);chunk.blockKeys.delete(groundId);}
+    addLoadedBlock(chunk,x,base,z,'grass');
+   }
    const wall=biome==='taiga'?'wood':'planks',roof='stone_bricks';
-   const house=(ox,oz,variant)=>{for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++){put(ox+dx,1,oz+dz,'cobblestone');if(Math.abs(dx)===3||Math.abs(dz)===3){put(ox+dx,2,oz+dz,wall);put(ox+dx,3,oz+dz,wall);if((Math.abs(dx)===3&&Math.abs(dz)===1)||(Math.abs(dz)===3&&Math.abs(dx)===1))put(ox+dx,2,oz+dz,'ice');}if(Math.abs(dx)+Math.abs(dz)<=5)put(ox+dx,4,oz+dz,roof);}put(ox,2,oz+3,'wood');put(ox,3,oz+3,'wood');put(ox-1,2,oz-1,'crafting_table');if(variant===1)put(ox+1,2,oz+1,'furnace');if(variant===2)put(ox-1,2,oz+1,'wood_crate');};
-   house(-8,-8,0);house(8,-8,1);house(-8,8,2);house(8,8,0);put(-8,2,-8,'composter');put(8,2,-8,'lectern');put(-8,2,8,'blast_furnace');put(8,2,8,'smoker');put(0,2,5,'brewing_stand');
+   const house=(ox,oz,variant)=>{
+    for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++){
+     put(ox+dx,1,oz+dz,'cobblestone');
+     const edgeX=Math.abs(dx)===3,edgeZ=Math.abs(dz)===3;
+     if(edgeX||edgeZ){
+      const doorway=dz===3&&dx===0;
+      const window=(edgeX&&Math.abs(dz)===1)||(edgeZ&&Math.abs(dx)===1);
+      if(doorway){put(ox+dx,2,oz+dz,'door_bottom');put(ox+dx,3,oz+dz,'door_top');}
+      else if(window){put(ox+dx,2,oz+dz,'glass');put(ox+dx,3,oz+dz,'glass');}
+      else{put(ox+dx,2,oz+dz,wall);put(ox+dx,3,oz+dz,wall);}
+     }
+     put(ox+dx,4,oz+dz,roof);
+    }
+    put(ox-1,2,oz-1,'crafting_table');
+    if(variant===1)put(ox+1,2,oz+1,'furnace');
+    if(variant===2)put(ox-1,2,oz+1,'wood_crate');
+   };
+   house(-8,-8,0);house(8,-8,1);house(-8,8,2);house(8,8,0);
+   put(-8,2,-8,'composter');put(8,2,-8,'lectern');put(-8,2,8,'blast_furnace');put(8,2,8,'smoker');put(0,2,5,'brewing_stand');
    for(let d=-11;d<=11;d++){put(d,1,0,'gravel');put(0,1,d,'gravel');}
-   for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){put(dx,1,dz,'cobblestone');if(Math.abs(dx)===2||Math.abs(dz)===2)put(dx,2,dz,'cobblestone');}put(0,2,0,'water');put(0,3,0,'wood');put(0,4,0,'wood');
-   for(let dx=-5;dx<=5;dx++){put(dx,1,13,'wood');put(dx,1,21,'wood');}for(let dz=13;dz<=21;dz++){put(-5,1,dz,'wood');put(5,1,dz,'wood');}for(let dx=-3;dx<=3;dx++)for(let dz=14;dz<=20;dz++){if(dx===0)put(dx,1,dz,'water');else if(Math.abs(dx)%2===1)put(dx,1,dz,'dirt');else put(dx,1,dz,'leaves');}
+   for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){put(dx,1,dz,'cobblestone');if(Math.abs(dx)===2||Math.abs(dz)===2)put(dx,2,dz,'cobblestone');}
+   put(0,2,0,'water');put(0,3,0,'wood');put(0,4,0,'wood');
+   // Horta cercada, com canteiros arados, canal de irrigação e trigo visível.
+   for(let dx=-5;dx<=5;dx++){put(dx,1,13,'wood');put(dx,1,21,'wood');}
+   for(let dz=13;dz<=21;dz++){put(-5,1,dz,'wood');put(5,1,dz,'wood');}
+   for(let dx=-3;dx<=3;dx++)for(let dz=14;dz<=20;dz++){
+    if(dx===0)put(dx,1,dz,'water');
+    else{put(dx,1,dz,'farmland');if(Math.abs(dx)%2===1)put(dx,2,dz,'wheat_crop');}
+   }
   }else if(biome==='forest'&&roll>.25){
    for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++)if(Math.abs(dx)===3||Math.abs(dz)===3){put(dx,1,dz,'mossy_cobblestone');if((dx+dz)%2===0)put(dx,2,dz,'stone_bricks');}
    put(-2,2,-2,'mossy_cobblestone');put(2,2,2,'mossy_cobblestone');put(0,1,0,'glowstone');
@@ -2592,7 +2654,7 @@ document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('mousedown',e=>{if(e.button===2&&locked&&offhandItem==='shield')offhandBlocking=true;});document.addEventListener('mouseup',e=>{if(e.button===2)offhandBlocking=false;});
 
 function blockAt(x,y,z){return blocks.get(key(Math.floor(x),Math.floor(y),Math.floor(z)));}
-function blockCollisionHeight(block){if(!block||['water','lava','fire','rail_ns','rail_ew','redstone_wire','redstone_torch','lever','stone_button','tripwire_hook'].includes(block.type))return null;if(block.type==='stone_pressure_plate')return .12;if(block.type.startsWith('snow_layer_'))return Number(block.type.slice(-1))/5;return 1;}
+function blockCollisionHeight(block){if(!block||['water','lava','fire','wheat_crop','door_top','rail_ns','rail_ew','redstone_wire','redstone_torch','lever','stone_button','tripwire_hook'].includes(block.type))return null;if(block.type==='stone_pressure_plate')return .12;if(block.type.startsWith('snow_layer_'))return Number(block.type.slice(-1))/5;return 1;}
 function collidesAt(x,y,z){
  const minX=Math.floor(x-radius),maxX=Math.floor(x+radius);
  const minZ=Math.floor(z-radius),maxZ=Math.floor(z+radius);
