@@ -1668,9 +1668,12 @@ function advanceMinecart(cart,dt){
     if(d<bestDistance){bestDistance=d;bestT=t;}
    }
    const before=railCurvePoint(rail.type,Math.max(0,bestT-.01)),after=railCurvePoint(rail.type,Math.min(1,bestT+.01));
-   dx=(after.x-before.x)*travelSign;dz=(after.z-before.z)*travelSign;
-  }else if(rail.type==='rail_ew')dx=travelSign;
-  else dz=travelSign;
+   const tangentX=after.x-before.x,tangentZ=after.z-before.z;
+   const directionDot=tangentX*(cart.directionX||0)+tangentZ*(cart.directionZ||0);
+   const curveSign=Math.abs(directionDot)>.000001?Math.sign(directionDot):travelSign;
+   dx=tangentX*curveSign;dz=tangentZ*curveSign;
+  }else if(rail.type==='rail_ew')dx=Math.sign(cart.directionX||travelSign);
+  else dz=Math.sign(cart.directionZ||travelSign);
   const length=Math.hypot(dx,dz)||1;dx/=length;dz/=length;
   const nx=cart.x+dx*step,nz=cart.z+dz*step;
   const nextRail=findRailAt(nx,nz,rail.y);
