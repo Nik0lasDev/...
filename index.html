@@ -1040,6 +1040,28 @@ function createItemTexture(type){
   if(type==='wheat'){ctx.strokeStyle='#92702c';ctx.lineWidth=2;for(let x of [4,8,12]){ctx.beginPath();ctx.moveTo(x,15);ctx.lineTo(x,4);ctx.stroke();ctx.fillStyle='#e9c65c';ctx.fillRect(x-2,3,2,4);ctx.fillRect(x+1,5,2,4);}return;}
   if(type==='apple'){ctx.fillStyle='#9e211b';ctx.fillRect(4,4,8,9);ctx.fillRect(3,6,10,5);ctx.fillStyle='#e44a32';ctx.fillRect(5,5,3,4);ctx.fillStyle='#68452a';ctx.fillRect(8,2,2,3);ctx.fillStyle='#4b9a36';ctx.fillRect(9,1,4,2);return;}
   if(type==='bread'){ctx.fillStyle='#9a602c';ctx.fillRect(2,6,12,7);ctx.fillRect(4,4,8,3);ctx.fillStyle='#e9c17a';ctx.fillRect(4,5,8,5);ctx.fillStyle='#fff0c5';ctx.fillRect(5,6,2,1);ctx.fillRect(9,6,2,1);return;}
+  if(type==='raw_fish'){ctx.fillStyle='#8d9ca2';ctx.beginPath();ctx.moveTo(2,8);ctx.lineTo(6,4);ctx.lineTo(12,5);ctx.lineTo(14,8);ctx.lineTo(11,12);ctx.lineTo(5,12);ctx.closePath();ctx.fill();ctx.fillStyle='#d5e1df';ctx.fillRect(5,6,6,2);ctx.fillStyle='#273b49';ctx.fillRect(10,7,2,2);ctx.fillStyle='#b5c4c5';ctx.beginPath();ctx.moveTo(2,8);ctx.lineTo(0,5);ctx.lineTo(0,11);ctx.closePath();ctx.fill();return;}
+  if(type==='snowball'){ctx.fillStyle='#a9c9d8';ctx.beginPath();ctx.arc(8,9,6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(5,4,5,2);ctx.fillRect(3,7,3,3);ctx.fillStyle='#dff7ff';ctx.fillRect(9,9,4,4);return;}
+  if(type.endsWith('_spawn_egg')){
+   const eggColors={sheep_spawn_egg:['#eee9dc','#b7a99a'],pig_spawn_egg:['#ef9fae','#b85e70'],cow_spawn_egg:['#f0e9d7','#4a3932'],chicken_spawn_egg:['#f1e6bd','#d6a43a'],zombie_spawn_egg:['#70a65a','#345c43'],skeleton_spawn_egg:['#ddd9c8','#858b88'],creeper_spawn_egg:['#65b84d','#245a32'],spider_spawn_egg:['#454044','#b34b36'],cave_spider_spawn_egg:['#2c766b','#72d4b5'],enderman_spawn_egg:['#272333','#a77bdb'],slime_spawn_egg:['#7bdc63','#348d45'],magma_cube_spawn_egg:['#e36a24','#55251d'],witch_spawn_egg:['#67458d','#b38acb'],blaze_spawn_egg:['#f1a52b','#9c391d'],ghast_spawn_egg:['#eee9e5','#9e4b4b'],phantom_spawn_egg:['#6576b5','#27335f'],silverfish_spawn_egg:['#aab2b4','#58666b'],gloom_spawn_egg:['#45324f','#b44eaa'],villager_spawn_egg:['#b98b54','#69503a'],iron_golem_spawn_egg:['#b9c3c1','#718b87']};
+   const [base,spots]=eggColors[type]||['#d8d8d8','#666'];
+   ctx.fillStyle=base;ctx.beginPath();ctx.ellipse(8,8,5,7,0,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle='#555';ctx.lineWidth=1;ctx.stroke();
+   ctx.fillStyle=spots;ctx.fillRect(5,5,2,2);ctx.fillRect(9,9,2,2);ctx.fillRect(6,11,2,2);
+   ctx.fillStyle='#fff';ctx.fillRect(6,3,2,2);return;
+  }
+  if(type==='shears'){ctx.strokeStyle='#b9c4c8';ctx.lineWidth=2;ctx.beginPath();ctx.arc(4,11,2.5,0,Math.PI*2);ctx.arc(12,11,2.5,0,Math.PI*2);ctx.moveTo(5,9);ctx.lineTo(12,2);ctx.moveTo(11,9);ctx.lineTo(4,2);ctx.stroke();ctx.fillStyle='#727e83';ctx.fillRect(7,6,2,3);return;}
+  if(type==='flint_and_steel'){ctx.fillStyle='#777f83';ctx.fillRect(4,3,3,10);ctx.fillRect(6,10,7,3);ctx.fillStyle='#d4dadd';ctx.fillRect(5,2,2,3);ctx.fillStyle='#f4a52e';ctx.fillRect(10,3,3,4);ctx.fillStyle='#fff0a1';ctx.fillRect(11,1,2,3);return;}
+  if(type==='bucket'||type==='water_bucket'||type==='lava_bucket'){
+   ctx.fillStyle='#aeb9bd';ctx.fillRect(3,6,10,8);ctx.fillRect(4,4,8,2);ctx.fillStyle='#626e74';ctx.fillRect(2,5,12,2);ctx.clearRect(5,7,6,5);
+   if(type==='water_bucket'){ctx.fillStyle='#278bd0';ctx.fillRect(4,8,8,5);ctx.fillStyle='#8ce5ff';ctx.fillRect(5,8,5,1);}
+   if(type==='lava_bucket'){ctx.fillStyle='#e34b12';ctx.fillRect(4,8,8,5);ctx.fillStyle='#ffd04a';ctx.fillRect(6,8,3,2);ctx.fillStyle='#fff0a0';ctx.fillRect(9,10,2,2);}
+   ctx.strokeStyle='#dce5e7';ctx.lineWidth=1;ctx.beginPath();ctx.arc(8,6,5,Math.PI,0);ctx.stroke();return;
+  }
+  if(type==='fishing_rod'){ctx.strokeStyle='#80502d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(12,14);ctx.lineTo(5,2);ctx.stroke();ctx.strokeStyle='#d7e5e9';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(5,2);ctx.lineTo(13,11);ctx.lineTo(13,14);ctx.stroke();ctx.fillStyle='#d5dce0';ctx.fillRect(11,13,3,2);return;}
+  if(type==='shield'){ctx.fillStyle='#80502d';ctx.fillRect(4,2,8,2);ctx.fillRect(3,4,10,7);ctx.fillRect(5,11,6,3);ctx.fillStyle='#aeb9bd';ctx.fillRect(5,3,6,7);ctx.fillRect(4,5,8,5);ctx.fillStyle='#4d86a8';ctx.fillRect(6,5,4,5);ctx.fillStyle='#dcebf0';ctx.fillRect(7,6,2,3);return;}
+  if(type==='rail'){ctx.fillStyle='#80502d';ctx.fillRect(3,4,2,10);ctx.fillRect(11,4,2,10);ctx.fillStyle='#b7c1c5';ctx.fillRect(2,3,12,2);ctx.fillRect(2,7,12,2);ctx.fillRect(2,11,12,2);ctx.fillStyle='#e4b94e';ctx.fillRect(4,4,1,8);ctx.fillRect(11,4,1,8);return;}
+  if(type==='minecart'){ctx.fillStyle='#89969c';ctx.fillRect(2,5,12,7);ctx.fillStyle='#c4cdd0';ctx.fillRect(3,4,10,2);ctx.fillStyle='#424c52';ctx.fillRect(3,12,3,2);ctx.fillRect(10,12,3,2);ctx.fillStyle='#626f75';ctx.fillRect(4,7,8,3);return;}
   const meatColors={raw_mutton:['#8e3735','#d77d72'],raw_porkchop:['#a84759','#f0a0a3'],raw_beef:['#752020','#c84a42'],raw_chicken:['#c47a43','#f1c99a'],rotten_flesh:['#46552e','#89954d']};
   if(meatColors[type]){const [dark,light]=meatColors[type];ctx.fillStyle=dark;ctx.fillRect(3,5,10,7);ctx.fillRect(5,3,7,10);ctx.fillStyle=light;ctx.fillRect(5,5,5,3);ctx.fillRect(4,9,3,2);ctx.fillStyle='#f0d8c5';ctx.fillRect(10,9,3,3);return;}
   if(type==='bone'){ctx.fillStyle='#e8dfcb';ctx.fillRect(6,3,4,10);ctx.fillRect(4,2,3,3);ctx.fillRect(9,2,3,3);ctx.fillRect(4,11,3,3);ctx.fillRect(9,11,3,3);return;}
