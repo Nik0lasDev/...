@@ -2993,7 +2993,6 @@ function getTarget(ignoreFluids=false){
 }
 let miningPointerHeld=false,miningBlockKey=null,miningElapsed=0,miningCrackStage=0;
 let magicCharging=false,magicChargeElapsed=0,magicChargeVisual=null;
-const MAGIC_MAX_CHARGE=2.5;
 const MINING_SECONDS={grass:.45,stone:2.0,dirt:.35,wood:1.5,leaves:.25};
 function createCrackTexture(stage){
  const canvas=document.createElement('canvas');canvas.width=64;canvas.height=64;
@@ -3066,7 +3065,7 @@ function startMagicCharge(){
 function cancelMagicCharge(){magicCharging=false;magicChargeElapsed=0;removeMagicChargeVisual();}
 function releaseMagicWand(){
  if(!magicCharging)return;
- const charge=Math.min(MAGIC_MAX_CHARGE,magicChargeElapsed),power=1+Math.floor(charge/MAGIC_MAX_CHARGE*5),cost=power;
+ const charge=magicChargeElapsed,power=1+Math.floor(charge*2),cost=power;
  magicCharging=false;magicChargeElapsed=0;removeMagicChargeVisual();
  if(gameMode==='survival'&&(inventory.magic_ore||0)<cost){notify('Faltam '+cost+' minérios de magia para este disparo.');return;}
  if(gameMode==='survival')inventory.magic_ore-=cost;
@@ -3088,11 +3087,58 @@ function createMagicProjectile(origin,direction,power){
  magicProjectiles.push({mesh:group,outer,auraEdges,velocity:direction.clone().normalize().multiplyScalar(17+power*2.1),power,damage:3+power*4,radius:size,age:0});
 }
 function removeMagicProjectile(index){const projectile=magicProjectiles[index];scene.remove(projectile.mesh);projectile.mesh.traverse(node=>{node.geometry?.dispose();if(node.material)node.material.dispose();});magicProjectiles.splice(index,1);}
-function updateMagicProjectiles(dt){for(let i=magicProjectiles.length-1;i>=0;i--){const projectile=magicProjectiles[i];projectile.age+=dt;projectile.mesh.position.addScaledVector(projectile.velocity,dt);projectile.mesh.rotation.x+=dt*3;projectile.mesh.rotation.y+=dt*4;if(projectile.auraEdges){projectile.auraEdges.rotation.set(projectile.mesh.rotation.x,projectile.mesh.rotation.y,projectile.mesh.rotation.z);}if(projectile.outer){const pulse=1+Math.sin(projectile.age*18)*.12;projectile.outer.scale.setScalar(pulse);if(projectile.auraEdges)projectile.auraEdges.scale.setScalar(pulse);}const p=projectile.mesh.position;let hitMob=null;for(const mob of mobs){if(mob.dead)continue;const target=mob.mesh.position.clone().add(new THREE.Vector3(0,1,0));if(target.distanceTo(p)<.62+projectile.radius){hitMob=mob;break;}}if(hitMob){damageMob(hitMob,projectile.damage,false);removeMagicProjectile(i);continue;}const block=blocks.get(key(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z)));if(block){const thresholds={dirt:1,grass:1,sand:1,gravel:1,leaves:1,snow:1,wood:3,planks:3,glass:3,cobblestone:5,stone:5,sandstone:5,bricks:5,stone_bricks:5};const required=thresholds[block.type];if(required&&projectile.power>=required&&block.type!=='bedrock'){removeBlock(block.x,block.y,block.z);const drop=block.type==='grass'?'dirt':block.type;if(gameMode==='survival')spawnDroppedItem(drop,block.x+.5,block.y+.5,block.z+.5,{vy:1.3});saveWorldNow();}removeMagicProjectile(i);continue;}if(projectile.age>3.5)removeMagicProjectile(i);}}
+function breakMagicArea(projectile){
+ const p=projectile.mesh.position,range=projectile.radius*1.4,broken=[];
+ for(const block of blocks.values()){
+  if(block.type==='bedrock')continue;
+  if(Math.abs(block.x+.5-p.x)<=range&&Math.abs(block.y+.5-p.y)<=range&&Math.abs(block.z+.5-p.z)<=range)broken.push(block);
+ }
+ for(const block of broken){
+  if(!blocks.has(key(block.x,block.y,block.z)))continue;
+  removeBlock(block.x,block.y,block.z);
+  const drop=block.type==='grass'?'dirt':block.type;
+  if(gameMode==='survival')spawnDroppedItem(drop,block.x+.5,block.y+.5,block.z+.5,{vy:1.3});
+ }
+ if(broken.length)saveWorldNow();
+}
+function updateMagicProjectiles(dt){
+ for(let i=magicProjectiles.length-1;i>=0;i--){
+  const projectile=magicProjectiles[i];
+  projectile.age+=dt;
+  projectile.mesh.position.addScaledVector(projectile.velocity,dt);
+  projectile.mesh.rotation.x+=dt*3;projectile.mesh.rotation.y+=dt*4;
+  if(projectile.auraEdges){
+   projectile.auraEdges.rotation.set(projectile.mesh.rotation.x,projectile.mesh.rotation.y,projectile.mesh.rotation.z);
+  }
+  if(projectile.outer){
+   const pulse=1+Math.sin(projectile.age*18)*.12;
+   projectile.outer.scale.setScalar(pulse);
+   if(projectile.auraEdges)projectile.auraEdges.scale.setScalar(pulse);
+  }
+  const p=projectile.mesh.position,blastRadius=projectile.radius*1.4;
+  let hitMob=false;
+  for(const mob of mobs){
+   if(mob.dead)continue;
+   const target=mob.mesh.position.clone().add(new THREE.Vector3(0,1,0));
+   if(target.distanceTo(p)<=.62+blastRadius){
+    damageMob(mob,projectile.damage,false);hitMob=true;
+   }
+  }
+  if(hitMob){
+   breakMagicArea(projectile);removeMagicProjectile(i);continue;
+  }
+  const block=blocks.get(key(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z)));
+  if(block){
+   if(block.type!=='bedrock')breakMagicArea(projectile);
+   removeMagicProjectile(i);continue;
+  }
+  if(projectile.age>3.5)removeMagicProjectile(i);
+ }
+}
 function updateMagicCharge(dt){
  if(!magicCharging||!magicChargeVisual)return;
- magicChargeElapsed=Math.min(MAGIC_MAX_CHARGE,magicChargeElapsed+dt);
- const progress=magicChargeElapsed/MAGIC_MAX_CHARGE,scale=.45+progress*1.65;
+ magicChargeElapsed+=dt;
+ const progress=magicChargeElapsed,scale=.45+progress*.66;
  const direction=new THREE.Vector3();camera.getWorldDirection(direction);
  magicChargeVisual.position.copy(camera.position).addScaledVector(direction,1.05+progress*.18);
  magicChargeVisual.position.y-=.04;
@@ -3102,9 +3148,9 @@ function updateMagicCharge(dt){
  aura.scale.setScalar(scale*(1+Math.sin(magicChargeElapsed*14)*.055));
  edges.scale.setScalar(scale);
  core.scale.setScalar(scale);heart.scale.setScalar(scale);
- aura.material.opacity=.2+progress*.2;
+ aura.material.opacity=.2+Math.min(.35,progress*.04);
  const light=magicChargeVisual.children.find(node=>node.isPointLight);
- if(light)light.intensity=2+progress*5;
+ if(light)light.intensity=2+Math.min(20,progress*1.5);
 }
 function ensureFurnaceUI(){
  if($('furnaceOverlay'))return;
@@ -3565,7 +3611,7 @@ function animate(now){
  if(actionProgress>=1)firstPersonAction.type=null;
  firstPersonArm.rotation.x=armX;firstPersonArm.rotation.z=armZ;firstPersonArm.position.y=armY;
  if(wandCharging){
-  const chargeProgress=Math.min(1,magicChargeElapsed/MAGIC_MAX_CHARGE);
+  const chargeProgress=magicChargeElapsed;
   armX=-.08;armZ=-.32;armY=-.48;
   itemX=.42-chargeProgress*.12;itemZ=.18-chargeProgress*.72;itemY=-.38+chargeProgress*.02;
  }
