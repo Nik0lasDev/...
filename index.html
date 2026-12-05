@@ -1111,7 +1111,13 @@ function createMob(type,x,y,z){
    const robe=new THREE.MeshLambertMaterial({color:0x49304f}),hat=new THREE.MeshLambertMaterial({color:0x241a2d}),skin=new THREE.MeshLambertMaterial({color:0xb78b78}),wart=new THREE.MeshLambertMaterial({color:0x6d463d});
    part(.58,.8,.42,robe,0,.78,0);part(.42,.46,.4,skin,0,1.45,-.02);part(.08,.22,.08,wart,0,1.36,-.24);
    part(.66,.1,.66,hat,0,1.72,0);part(.42,.28,.42,hat,0,1.88,0);part(.2,.35,.2,hat,0,2.14,0);part(.12,.12,.12,hat,.1,2.31,0);
-   for(const side of [-1,1]){part(.09,.08,.025,new THREE.MeshBasicMaterial({color:0x5b2424}),side*.12,1.5,-.23);const arm=new THREE.Group();arm.position.set(side*.34,1.12,0);group.add(arm);part(arm,.15,.62,.15,robe,0,-.28,0);arms.push(arm);const leg=new THREE.Group();leg.position.set(side*.13,.4,0);group.add(leg);part(leg,.18,.48,.2,robe,0,-.22,0);legs.push(leg);}
+   for(const side of [-1,1]){
+    part(.09,.08,.025,new THREE.MeshBasicMaterial({color:0x5b2424}),side*.12,1.5,-.23);
+    const arm=new THREE.Group();arm.position.set(side*.34,1.12,0);group.add(arm);
+    makeMobPart(arm,new THREE.BoxGeometry(.15,.62,.15),robe,0,-.28,0);arms.push(arm);
+    const leg=new THREE.Group();leg.position.set(side*.16,.4,0);group.add(leg);
+    makeMobPart(leg,new THREE.BoxGeometry(.18,.48,.2),robe,0,-.22,0);legs.push(leg);
+   }
   }else if(type==='blaze'){
    const core=new THREE.MeshLambertMaterial({color:0xf4c34c}),rod=new THREE.MeshLambertMaterial({color:0xb85b24}),glow=new THREE.MeshBasicMaterial({color:0xffe77a});
    part(.48,.65,.48,core,0,1.12,0);part(.32,.25,.32,glow,0,1.12,0);
@@ -1139,7 +1145,12 @@ function createMob(type,x,y,z){
    for(let side of [-1,1])for(let i=0;i<4;i++){const leg=new THREE.Group();leg.position.set(side*.28,.57,(i-1.5)*.2);group.add(leg);makeMobPart(leg,new THREE.BoxGeometry(.62,.075,.075),mat,side*.3,0,(i-1.5)*.08);legs.push(leg);}
   }else if(type==='enderman'){
    part(.34,1.05,.3,mat,0,1.2,0);part(.42,.52,.38,mat,0,2.05,0);part(.12,.07,.025,eye,-.12,2.08,-.2);part(.12,.07,.025,eye,.12,2.08,-.2);
-   for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.27,1.55,0);group.add(arm);part(.12,.9,.12,mat,0,-.43,0);arms.push(arm);const leg=new THREE.Group();leg.position.set(side*.11,.7,0);group.add(leg);part(.13,.9,.14,mat,0,-.42,0);legs.push(leg);}
+   for(const side of [-1,1]){
+    const arm=new THREE.Group();arm.position.set(side*.29,1.55,0);group.add(arm);
+    makeMobPart(arm,new THREE.BoxGeometry(.14,1.05,.14),mat,0,-.52,0);arms.push(arm);
+    const leg=new THREE.Group();leg.position.set(side*.11,.68,0);group.add(leg);
+    makeMobPart(leg,new THREE.BoxGeometry(.16,1.15,.17),mat,0,-.57,0);legs.push(leg);
+   }
   }else if(type==='slime'){
    part(.82,.82,.82,mat,0,.55,0);part(.18,.15,.035,eye,-.18,.65,-.42);part(.18,.15,.035,eye,.18,.65,-.42);
   }else{
