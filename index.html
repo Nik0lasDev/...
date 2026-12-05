@@ -1277,6 +1277,13 @@ function getMobTarget(){
  for(const mob of mobs){const point=mob.mesh.position.clone().add(new THREE.Vector3(0,1,0)),to=point.clone().sub(origin),distance=to.length();if(distance>best.distance)continue;if(direction.dot(to.normalize())<.94)continue;best.mob=mob;best.distance=distance;}
  return best.mob;
 }
+let tradingOpen=false,activeTradingVillager=null;
+const VILLAGER_ROLES={farmer:'FAZENDEIRO',librarian:'BIBLIOTECÁRIO',armorer:'ARMEIRO',butcher:'AÇOUGUEIRO',cleric:'CLÉRIGO'};
+const VILLAGER_TRADES={farmer:[{cost:'wheat',amount:12,reward:'emerald',rewardAmount:1},{cost:'bread',amount:4,reward:'emerald',rewardAmount:1},{cost:'emerald',amount:2,reward:'bread',rewardAmount:3}],librarian:[{cost:'emerald',amount:2,reward:'bread',rewardAmount:5},{cost:'coal',amount:8,reward:'emerald',rewardAmount:1},{cost:'emerald',amount:3,reward:'lapis_lazuli',rewardAmount:4}],armorer:[{cost:'iron_ingot',amount:5,reward:'emerald',rewardAmount:1},{cost:'emerald',amount:4,reward:'iron_ingot',rewardAmount:2},{cost:'coal',amount:10,reward:'iron_ingot',rewardAmount:1}],butcher:[{cost:'raw_beef',amount:5,reward:'emerald',rewardAmount:1},{cost:'raw_porkchop',amount:5,reward:'emerald',rewardAmount:1},{cost:'emerald',amount:2,reward:'bread',rewardAmount:4}],cleric:[{cost:'rotten_flesh',amount:8,reward:'emerald',rewardAmount:1},{cost:'emerald',amount:2,reward:'glowstone',rewardAmount:2},{cost:'emerald',amount:4,reward:'lapis_lazuli',rewardAmount:5}]};
+function openNearbyVillagerTrade(){let target=null,nearest=4.2;for(const mob of mobs){if(mob.type!=='villager'||mob.dead)continue;const distance=Math.hypot(mob.mesh.position.x-player.x,mob.mesh.position.z-player.z);if(distance<nearest){nearest=distance;target=mob;}}if(!target){notify('Nenhum aldeão por perto');return;}activeTradingVillager=target;tradingOpen=true;document.exitPointerLock?.();renderVillagerTrade();}
+function renderVillagerTrade(){const mob=activeTradingVillager;if(!mob||mob.dead){closeVillagerTrade();return;}const role=mob.profession||'farmer',offers=VILLAGER_TRADES[role]||VILLAGER_TRADES.farmer,root=$('villagerTradeOffers');$('villagerTradeRole').textContent=VILLAGER_ROLES[role]||'ALDEÃO';$('villagerTradeName').textContent='Aldeão';$('villagerTradeDescription').textContent='Trocas disponíveis · Ofertas realizadas: '+mob.tradeUses+'/16';root.replaceChildren();for(const offer of offers){const row=document.createElement('div'),info=document.createElement('div'),cost=document.createElement('strong'),reward=document.createElement('div'),stock=document.createElement('div'),button=document.createElement('button');row.className='trade-row';cost.textContent=offer.amount+' × '+(BLOCK_LABELS[offer.cost]||offer.cost);reward.textContent='Recebe '+offer.rewardAmount+' × '+(BLOCK_LABELS[offer.reward]||offer.reward);stock.className='trade-stock';stock.textContent='Disponível: '+(inventory[offer.cost]||0);info.append(cost,reward,stock);button.type='button';button.textContent='TROCAR';button.disabled=(inventory[offer.cost]||0)<offer.amount||mob.tradeUses>=16;button.addEventListener('click',()=>{if(mob.dead||(inventory[offer.cost]||0)<offer.amount||mob.tradeUses>=16)return;inventory[offer.cost]-=offer.amount;acquireInventoryItem(offer.reward,offer.rewardAmount);mob.tradeUses++;updateInventoryHud();saveWorldNow();renderVillagerTrade();});row.append(info,button);root.append(row);} $('villagerTrade').classList.remove('hidden');}
+function closeVillagerTrade(){tradingOpen=false;activeTradingVillager=null;$('villagerTrade').classList.add('hidden');if(started&&!dead)lock();}
+$('villagerTradeClose').addEventListener('click',closeVillagerTrade);
 function updateMobs(dt){
  for(const mob of [...mobs]){
   mob.age+=dt;
@@ -2532,10 +2539,10 @@ document.addEventListener('pointerlockchange',()=>{
  if(!locked)resetMining();
  $('inventoryScreen').classList.toggle('hidden',!inventoryOpen);
  $('startScreen').classList.toggle('hidden',started);
- $('pauseScreen').classList.toggle('hidden',!started||locked||chatOpen||inventoryOpen||dead);
+ $('pauseScreen').classList.toggle('hidden',!started||locked||chatOpen||inventoryOpen||tradingOpen||dead);
  $('deathScreen').classList.toggle('hidden',!dead);
- if(started&&!locked&&!chatOpen&&!inventoryOpen)saveWorldNow(true);
- $('hud').classList.toggle('hidden',dead||(!locked&&!chatOpen&&!inventoryOpen));
+ if(started&&!locked&&!chatOpen&&!inventoryOpen&&!tradingOpen)saveWorldNow(true);
+ $('hud').classList.toggle('hidden',dead||(!locked&&!chatOpen&&!inventoryOpen&&!tradingOpen));
  $('crosshair').classList.toggle('hidden',!locked);
  if(locked){last=performance.now();}
 });
@@ -2551,8 +2558,10 @@ document.addEventListener('keydown',e=>{
  if(furnaceOpen&&k==='escape'){e.preventDefault();e.stopPropagation();closeFurnace();return;}
  if(furnaceOpen&&k==='escape'){e.preventDefault();e.stopPropagation();closeFurnace();return;}
  if(inventoryOpen){if(k==='e'||k==='escape'){e.preventDefault();e.stopPropagation();closeInventory();}return;}
+ if(tradingOpen){if(k==='escape'||k==='v'){e.preventDefault();e.stopPropagation();closeVillagerTrade();}return;}
  if(chatOpen)return;
  if(k==='e'&&locked&&started){e.preventDefault();openInventory();return;}
+ if(k==='v'&&locked&&started&&gameMode==='survival'){e.preventDefault();openNearbyVillagerTrade();return;}
  if(k==='f'&&locked&&started&&gameMode==='survival'){const slot=selectedHotbarIndex,previous=offhandItem;offhandItem=selected;hotbarSlots[slot]=previous&&(inventory[previous]||0)>0?previous:null;selected=hotbarSlots[slot]||null;updateInventoryHud();updateOffhandModel();saveWorldNow();notify('Mão secundária atualizada');return;}
  if((k==='t'||e.key==='Enter')&&locked){e.preventDefault();openChat();return;}
  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
