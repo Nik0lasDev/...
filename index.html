@@ -1706,7 +1706,7 @@ function rebuildChunk(chunk){
   const template=getRedstoneModelTemplate(type);
   for(const part of template.children){
    if(!part.isMesh)continue;
-   const mesh=new THREE.InstancedMesh(part.geometry.clone(),part.material,list.length);
+   const mesh=new THREE.InstancedMesh(part.geometry.clone(),part.material,list.length);mesh.frustumCulled=false;
    mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
    mesh.castShadow=false;mesh.receiveShadow=false;mesh.userData.ownsGeometry=true;
    for(let i=0;i<list.length;i++){
@@ -1722,7 +1722,7 @@ function rebuildChunk(chunk){
 
  if(railBlocks.length){
   const tieCount=4,segmentCount=8;
-  const ties=[],rails=[],tieMesh=new THREE.InstancedMesh(railTieGeometry,railWoodMaterial,railBlocks.length*tieCount),railMesh=new THREE.InstancedMesh(railSideGeometry,railMetalMaterial,railBlocks.length*segmentCount*2);
+  const ties=[],rails=[],tieMesh=new THREE.InstancedMesh(railTieGeometry,railWoodMaterial,railBlocks.length*tieCount),railMesh=new THREE.InstancedMesh(railSideGeometry,railMetalMaterial,railBlocks.length*segmentCount*2);tieMesh.frustumCulled=false;railMesh.frustumCulled=false;
   tieMesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);railMesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
   const dummyRail=new THREE.Object3D();
   const railPath=type=>{
@@ -1757,7 +1757,7 @@ function rebuildChunk(chunk){
  }
  for(const type of BLOCK_TYPES){
   const list=grouped[type];if(!list.length)continue;
-  const mesh=new THREE.InstancedMesh(cube,materials[type],list.length);
+  const mesh=new THREE.InstancedMesh(cube,materials[type],list.length);mesh.frustumCulled=false;
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   for(let i=0;i<list.length;i++){
    const b=list[i],isFluid=b.type==='water'||b.type==='lava';
@@ -1775,13 +1775,13 @@ function rebuildChunk(chunk){
   mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();
   // Areia e cascalho apresentavam recorte incorreto do frustum em certos ângulos.
   // Mantém esses meshes visíveis enquanto o chunk estiver carregado.
-  if(type==='sand'||type==='gravel')mesh.frustumCulled=false;
+  // O recorte de visibilidade fica desativado para todos os blocos deste chunk.
   mesh.userData.blockList=list;mesh.userData.chunkKey=chunk.key;
   scene.add(mesh);chunk.meshes.push(mesh);
  }
  if(fireBlocks.length){
   const front=new THREE.InstancedMesh(fireFlameGeometry,fireVisualMaterial,fireBlocks.length);
-  const cross=new THREE.InstancedMesh(fireFlameGeometry,fireVisualMaterial,fireBlocks.length);
+  const cross=new THREE.InstancedMesh(fireFlameGeometry,fireVisualMaterial,fireBlocks.length);front.frustumCulled=false;cross.frustumCulled=false;
   front.instanceMatrix.setUsage(THREE.DynamicDrawUsage);cross.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   const rotation=new THREE.Quaternion(),position=new THREE.Vector3(),scale=new THREE.Vector3(1,1,1);
   for(let i=0;i<fireBlocks.length;i++){
