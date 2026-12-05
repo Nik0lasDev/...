@@ -1612,7 +1612,7 @@ function clearMinecarts(){
 }
 function spawnMinecart(x,y,z,axis='z',velocity=0){
  const mesh=createMinecartModel();mesh.position.set(x,y+.035,z);scene.add(mesh);
- const cart={mesh,x,y,z,axis:axis==='x'?'x':'z',velocity:Number.isFinite(velocity)?velocity:0};minecarts.push(cart);return cart;
+ const cart={mesh,x,y,z,axis:axis==='x'?'x':'z',directionX:axis==='x'?1:0,directionZ:axis==='x'?0:1,velocity:Number.isFinite(velocity)?velocity:0};minecarts.push(cart);return cart;
 }
 function findRailAt(x,z,nearY){
  const bx=Math.floor(x),bz=Math.floor(z),baseY=Math.floor(nearY);
@@ -1655,33 +1655,43 @@ function railCurvePoint(type,t){
 function advanceMinecart(cart,dt){
  const maxStep=.04,totalDistance=Math.abs(cart.velocity)*dt;
  if(totalDistance<.000001)return true;
- let remaining=totalDistance,travelSign=Math.sign(cart.velocity)||1;
+ let remaining=totalDistance;
+ const travelSign=Math.sign(cart.velocity)||1;
  if(!findRailAt(cart.x,cart.z,cart.y)){cart.velocity=0;return false;}
  while(remaining>.000001){
   const step=Math.min(maxStep,remaining),rail=findRailAt(cart.x,cart.z,cart.y);
   if(!rail){cart.velocity=0;break;}
-  let dx=0,dz=0;
+  let forwardX=0,forwardZ=0;
   if(railCurvePoint(rail.type,.5)){
    let bestT=0,bestDistance=Infinity;
    for(let i=0;i<=40;i++){
-    const t=i/40,p=railCurvePoint(rail.type,t),d=(cart.x-(rail.x+p.x))**2+(cart.z-(rail.z+p.z))**2;
-    if(d<bestDistance){bestDistance=d;bestT=t;}
+    const t=i/40,p=railCurvePoint(rail.type,t);
+    const distance=(cart.x-(rail.x+p.x))**2+(cart.z-(rail.z+p.z))**2;
+    if(distance<bestDistance){bestDistance=distance;bestT=t;}
    }
-   const before=railCurvePoint(rail.type,Math.max(0,bestT-.01)),after=railCurvePoint(rail.type,Math.min(1,bestT+.01));
-   const tangentX=after.x-before.x,tangentZ=after.z-before.z;
-   const directionDot=tangentX*(cart.directionX||0)+tangentZ*(cart.directionZ||0);
-   const curveSign=Math.abs(directionDot)>.000001?Math.sign(directionDot):travelSign;
-   dx=tangentX*curveSign;dz=tangentZ*curveSign;
-  }else if(rail.type==='rail_ew')dx=Math.sign(cart.directionX||travelSign);
-  else dz=Math.sign(cart.directionZ||travelSign);
-  const length=Math.hypot(dx,dz)||1;dx/=length;dz/=length;
+   const before=railCurvePoint(rail.type,Math.max(0,bestT-.01));
+   const after=railCurvePoint(rail.type,Math.min(1,bestT+.01));
+   forwardX=after.x-before.x;forwardZ=after.z-before.z;
+   const headingDot=forwardX*(cart.directionX||0)+forwardZ*(cart.directionZ||0);
+   if(Math.abs(headingDot)>.000001&&headingDot<0){forwardX=-forwardX;forwardZ=-forwardZ;}
+  }else if(rail.type==='rail_ew'){
+   forwardX=Math.sign(cart.directionX||1);
+  }else{
+   forwardZ=Math.sign(cart.directionZ||1);
+  }
+  const length=Math.hypot(forwardX,forwardZ)||1;
+  forwardX/=length;forwardZ/=length;
+  // directionX/Z guardam a orientação de referência do trilho; o sinal
+  // da velocidade decide se o carrinho avança ou recua nessa orientação.
+  const dx=forwardX*travelSign,dz=forwardZ*travelSign;
   const nx=cart.x+dx*step,nz=cart.z+dz*step;
   const nextRail=findRailAt(nx,nz,rail.y);
   if(!nextRail){cart.velocity=0;break;}
   const obstruction=blocks.get(key(Math.floor(nx),nextRail.y+1,Math.floor(nz)));
   if(blockCollisionHeight(obstruction)!==null){cart.velocity=0;break;}
   cart.x=nx;cart.z=nz;cart.y=nextRail.y;
-  cart.directionX=dx;cart.directionZ=dz;remaining-=step;
+  cart.directionX=forwardX;cart.directionZ=forwardZ;
+  remaining-=step;
  }
  cart.axis=Math.abs(cart.directionX||0)>=Math.abs(cart.directionZ||0)?'x':'z';
  cart.mesh.rotation.y=Math.atan2(cart.directionX||0,cart.directionZ||1);
