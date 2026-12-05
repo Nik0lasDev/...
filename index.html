@@ -3053,27 +3053,70 @@ function updateMagicProjectiles(dt){for(let i=magicProjectiles.length-1;i>=0;i--
 function updateMagicCharge(dt){if(!magicCharging)return;magicChargeElapsed=Math.min(MAGIC_MAX_CHARGE,magicChargeElapsed+dt);}
 function ensureFurnaceUI(){
  if($('furnaceOverlay'))return;
- const style=document.createElement('style');style.textContent='#furnaceOverlay{position:fixed;inset:0;z-index:1500;display:grid;place-items:center;background:#0009;font-family:Arial,sans-serif}#furnacePanel{width:min(520px,94vw);padding:20px;background:#c6c6c6;border:4px solid #555;box-shadow:inset 3px 3px #fff,inset -3px -3px #777;color:#222}#furnacePanel h2{font-size:18px;margin:0 0 14px}#furnaceSlots{display:grid;grid-template-columns:repeat(3,64px);gap:18px;justify-content:center;align-items:center;margin:18px 0}#furnaceSlots button{height:64px;border:3px solid #555;background:#999;font-size:11px;font-weight:bold;cursor:pointer}#furnaceSlots button.active{outline:3px solid #e6b94c}#furnaceSlots button span{display:block;font-size:10px;margin-top:5px}#furnaceArrow{text-align:center;font-size:26px}#furnaceProgress{height:10px;background:#555;border:2px solid #333;margin:8px auto;max-width:100px}#furnaceProgressFill{height:100%;width:0;background:#e69b35}#furnaceBurn{text-align:center;font-size:12px;margin:12px}#furnaceInventory{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:5px;max-height:170px;overflow:auto;margin:12px 0}#furnaceInventory button,#furnacePanel>button{font-size:12px;padding:8px 5px;border:2px solid #555;background:#aaa;cursor:pointer}#furnaceInventory button:disabled{opacity:.35}#furnaceStatus{min-height:18px;font-size:12px;text-align:center}#furnacePanel>button{display:block;margin:12px auto 0;padding:8px 20px}';document.head.append(style);
- const overlay=document.createElement('div');overlay.id='furnaceOverlay';overlay.className='hidden';overlay.innerHTML='<section id="furnacePanel"><h2>FORNALHA</h2><div id="furnaceSlots"><button id="furnaceInputSlot" type="button">ENTRADA<span>Selecionar</span></button><button id="furnaceFuelSlot" type="button">COMBUSTÍVEL<span>Selecionar</span></button><div id="furnaceArrow">➜<div id="furnaceProgress"><div id="furnaceProgressFill"></div></div></div><button id="furnaceOutputSlot" type="button">SAÍDA<span>Vazio</span></button></div><div id="furnaceBurn">🔥 Sem combustível</div><p id="furnaceStatus">Escolha um espaço e coloque itens do inventário.</p><strong>Itens disponíveis</strong><div id="furnaceInventory"></div><button id="furnaceClose" type="button">FECHAR</button></section>';document.body.append(overlay);
- $('furnaceInputSlot').addEventListener('click',()=>{furnaceSelectedSlot='input';renderFurnaceChoices();});$('furnaceFuelSlot').addEventListener('click',()=>{furnaceSelectedSlot='fuel';renderFurnaceChoices();});$('furnaceOutputSlot').addEventListener('click',collectFurnaceOutput);$('furnaceClose').addEventListener('click',closeFurnace);overlay.addEventListener('click',event=>{if(event.target===overlay)closeFurnace();});
+ const style=document.createElement('style');
+ style.textContent='#furnaceOverlay{position:fixed;inset:0;z-index:1500;display:grid;place-items:center;background:#0009;font-family:Arial,sans-serif}#furnacePanel{width:min(560px,94vw);padding:20px;background:#c6c6c6;border:4px solid #555;box-shadow:inset 3px 3px #fff,inset -3px -3px #777;color:#222}#furnacePanel h2{font-size:18px;margin:0 0 14px}#furnaceSlots{display:grid;grid-template-columns:76px 76px 76px;grid-template-rows:76px 76px;gap:10px 16px;justify-content:center;align-items:center;margin:18px 0}#furnaceInputSlot{grid-column:1;grid-row:1}#furnaceFuelSlot{grid-column:1;grid-row:2}#furnaceArrow{grid-column:2;grid-row:1;text-align:center;font-size:30px;align-self:center}#furnaceOutputSlot{grid-column:3;grid-row:1}#furnaceSlots button{width:76px;height:76px;border:3px solid #555;background:#999;font-size:10px;font-weight:bold;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;overflow:hidden}#furnaceSlots button.active{outline:3px solid #e6b94c}#furnaceSlots button span{font-size:10px;font-weight:normal;max-width:68px;overflow-wrap:anywhere}#furnaceProgress{height:10px;width:70px;background:#555;border:2px solid #333;margin:8px auto}#furnaceProgressFill{height:100%;width:0;background:#e69b35}#furnaceBurn{text-align:center;font-size:12px;margin:12px}#furnaceInventory{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:5px;max-height:190px;overflow:auto;margin:12px 0;padding:5px;background:#888;border:2px solid #666}#furnaceInventory button{height:54px;min-width:0;border:2px solid #555;background:#aaa;cursor:grab;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}#furnaceInventory button.selected{outline:3px solid #e6b94c;background:#d8c48b}#furnaceInventory button:disabled{opacity:.4;cursor:not-allowed}#furnaceStatus{min-height:18px;font-size:12px;text-align:center}#furnacePanel>button{display:block;margin:12px auto 0;padding:8px 20px;font-size:12px;border:2px solid #555;background:#aaa;cursor:pointer}#furnaceSlots button.drop-target{outline:3px solid #e6b94c}';
+ document.head.append(style);
+ const overlay=document.createElement('div');overlay.id='furnaceOverlay';overlay.className='hidden';
+ overlay.innerHTML='<section id="furnacePanel"><h2>FORNALHA</h2><div id="furnaceSlots"><button id="furnaceInputSlot" type="button">ENTRADA<span>Vazio</span></button><div id="furnaceArrow">➜<div id="furnaceProgress"><div id="furnaceProgressFill"></div></div></div><button id="furnaceOutputSlot" type="button">SAÍDA<span>Vazio</span></button><button id="furnaceFuelSlot" type="button">COMBUSTÍVEL<span>Vazio</span></button></div><div id="furnaceBurn">🔥 Sem combustível</div><p id="furnaceStatus">Arraste os itens do inventário ou selecione um item e clique no espaço correspondente.</p><strong>Inventário</strong><div id="furnaceInventory"></div><button id="furnaceClose" type="button">FECHAR</button></section>';
+ document.body.append(overlay);
+ for(const slot of ['input','fuel']){
+  const element=$('furnace'+(slot==='input'?'Input':'Fuel')+'Slot');
+  element.addEventListener('click',()=>{if(furnaceCursorItem)moveItemToFurnace(slot);});
+  element.addEventListener('dragover',event=>{event.preventDefault();element.classList.add('drop-target');});
+  element.addEventListener('dragleave',()=>element.classList.remove('drop-target'));
+  element.addEventListener('drop',event=>{event.preventDefault();element.classList.remove('drop-target');const type=event.dataTransfer.getData('text/plain');if(type)moveItemToFurnace(slot,type);});
+  element.addEventListener('contextmenu',event=>{event.preventDefault();returnFurnaceItem(slot);});
+ }
+ $('furnaceOutputSlot').addEventListener('click',collectFurnaceOutput);
+ $('furnaceClose').addEventListener('click',closeFurnace);
+ overlay.addEventListener('click',event=>{if(event.target===overlay)closeFurnace();});
 }
-let furnaceSelectedSlot='input';
+let furnaceSelectedSlot='input',furnaceCursorItem=null;
 const FURNACE_RECIPES={raw_iron:'iron_ingot',raw_gold:'gold_ingot'};
 const FURNACE_FUELS={coal:80,wood:15,planks:15,stick:5};
-function openFurnace(){if(!locked||furnaceOpen)return;ensureFurnaceUI();furnaceOpen=true;keys.clear();resetMining();document.exitPointerLock?.();$('furnaceOverlay').classList.remove('hidden');renderFurnaceChoices();}
-function closeFurnace(){if(!furnaceOpen)return;furnaceOpen=false;$('furnaceOverlay').classList.add('hidden');saveWorldNow();if(started&&!dead)lock();}
+function openFurnace(){if(!locked||furnaceOpen)return;ensureFurnaceUI();furnaceOpen=true;furnaceCursorItem=null;keys.clear();resetMining();document.exitPointerLock?.();$('furnaceOverlay').classList.remove('hidden');renderFurnaceChoices();}
+function closeFurnace(){if(!furnaceOpen)return;furnaceOpen=false;furnaceCursorItem=null;$('furnaceOverlay').classList.add('hidden');saveWorldNow();if(started&&!dead)lock();}
 function renderFurnaceChoices(){
- const root=$('furnaceInventory');if(!root)return;root.innerHTML='';const allowed=furnaceSelectedSlot==='fuel'?Object.keys(FURNACE_FUELS):Object.keys(FURNACE_RECIPES);
- for(const type of allowed){const count=inventory[type]||0,button=document.createElement('button');button.type='button';button.textContent=(BLOCK_LABELS[type]||type)+' ×'+count;button.disabled=gameMode!=='creative'&&count<1;button.addEventListener('click',()=>loadFurnaceSlot(type));root.append(button);}
- const input=$('furnaceInputSlot'),fuel=$('furnaceFuelSlot'),output=$('furnaceOutputSlot');input.classList.toggle('active',furnaceSelectedSlot==='input');fuel.classList.toggle('active',furnaceSelectedSlot==='fuel');
- input.innerHTML='ENTRADA<span>'+(furnaceProcess.input?(BLOCK_LABELS[furnaceProcess.input]+' ×'+furnaceProcess.inputCount):'Selecionar')+'</span>';
- fuel.innerHTML='COMBUSTÍVEL<span>'+(furnaceProcess.fuel?(BLOCK_LABELS[furnaceProcess.fuel]+' ×'+furnaceProcess.fuelCount):'Selecionar')+'</span>';
+ const root=$('furnaceInventory');if(!root)return;root.innerHTML='';
+ const available=[...new Set([...inventoryOrder,...Object.keys(inventory)])].filter(type=>BLOCK_TYPES.includes(type)&&(gameMode==='creative'||(inventory[type]||0)>0));
+ for(const type of available){
+  const count=gameMode==='creative'?(inventory[type]||0):inventory[type]||0;
+  const button=document.createElement('button');button.type='button';button.draggable=count>0;
+  button.classList.toggle('selected',furnaceCursorItem===type);
+  button.innerHTML='<span>'+(BLOCK_LABELS[type]||type)+'</span><b>×'+(gameMode==='creative'&&count===0?'∞':count)+'</b>';
+  button.disabled=gameMode!=='creative'&&count<1;
+  button.addEventListener('click',()=>{furnaceCursorItem=furnaceCursorItem===type?null:type;renderFurnaceChoices();});
+  button.addEventListener('dragstart',event=>{if(count<1&&gameMode!=='creative'){event.preventDefault();return;}event.dataTransfer.setData('text/plain',type);event.dataTransfer.effectAllowed='move';furnaceCursorItem=type;});
+  root.append(button);
+ }
+ const input=$('furnaceInputSlot'),fuel=$('furnaceFuelSlot'),output=$('furnaceOutputSlot');
+ input.innerHTML='ENTRADA<span>'+(furnaceProcess.input?(BLOCK_LABELS[furnaceProcess.input]+' ×'+furnaceProcess.inputCount):'Vazio')+'</span>';
+ fuel.innerHTML='COMBUSTÍVEL<span>'+(furnaceProcess.fuel?(BLOCK_LABELS[furnaceProcess.fuel]+' ×'+furnaceProcess.fuelCount):'Vazio')+'</span>';
  output.innerHTML='SAÍDA<span>'+(furnaceProcess.output?(BLOCK_LABELS[furnaceProcess.output]+' ×'+furnaceProcess.outputCount):'Vazio')+'</span>';
- $('furnaceBurn').textContent=furnaceProcess.burnRemaining>0?'🔥 Aceso · '+Math.ceil(furnaceProcess.burnRemaining)+' s':'🔥 Sem combustível';$('furnaceStatus').textContent=furnaceProcess.input?'Fundindo '+(BLOCK_LABELS[furnaceProcess.input]||furnaceProcess.input)+'…':'Coloque minério e combustível nos espaços.';updateFurnaceProgress();
+ $('furnaceBurn').textContent=furnaceProcess.burnRemaining>0?'🔥 Aceso · '+Math.ceil(furnaceProcess.burnRemaining)+' s':'🔥 Sem combustível';
+ $('furnaceStatus').textContent=furnaceProcess.input?'Fundindo '+(BLOCK_LABELS[furnaceProcess.input]||furnaceProcess.input)+'…':'Arraste os itens para os espaços ou selecione e clique neles.';
+ updateFurnaceProgress();
 }
-function loadFurnaceSlot(type){
- if(furnaceSelectedSlot==='input'){if(!FURNACE_RECIPES[type])return;if(furnaceProcess.input&&furnaceProcess.input!==type){$('furnaceStatus').textContent='Esvazie a entrada antes de trocar o minério.';return;}if(furnaceProcess.inputCount>=64)return;if(gameMode!=='creative'&&(inventory[type]||0)<1)return;if(gameMode!=='creative')inventory[type]--;furnaceProcess.input=type;furnaceProcess.inputCount++;}
- else{if(!FURNACE_FUELS[type])return;if(furnaceProcess.fuel&&furnaceProcess.fuel!==type){$('furnaceStatus').textContent='Esvazie o combustível antes de trocar o tipo.';return;}if(gameMode!=='creative'&&(inventory[type]||0)<1)return;if(gameMode!=='creative')inventory[type]--;furnaceProcess.fuel=type;furnaceProcess.fuelCount++;}
+function moveItemToFurnace(slot,type=furnaceCursorItem){
+ if(!type)return;
+ const isInput=slot==='input',valid=isInput?FURNACE_RECIPES[type]:FURNACE_FUELS[type];
+ if(!valid){$('furnaceStatus').textContent=isInput?'Esse item não pode ser fundido.':'Esse item não serve como combustível.';return;}
+ const currentType=isInput?furnaceProcess.input:furnaceProcess.fuel;
+ const currentCount=isInput?furnaceProcess.inputCount:furnaceProcess.fuelCount;
+ if(currentType&&currentType!==type){$('furnaceStatus').textContent='Retire os itens do espaço antes de trocar o tipo.';return;}
+ if(currentCount>=64)return;
+ if(gameMode!=='creative'){if((inventory[type]||0)<1)return;inventory[type]--;if(inventory[type]<=0)inventoryOrder=inventoryOrder.filter(item=>item!==type);}
+ if(isInput){furnaceProcess.input=type;furnaceProcess.inputCount++;}else{furnaceProcess.fuel=type;furnaceProcess.fuelCount++;}
+ furnaceCursorItem=(gameMode==='creative'||(inventory[type]||0)>0)?type:null;
+ updateInventoryHud();renderFurnaceChoices();saveWorldNow();
+}
+function returnFurnaceItem(slot){
+ const isInput=slot==='input',type=isInput?furnaceProcess.input:furnaceProcess.fuel;
+ const count=isInput?furnaceProcess.inputCount:furnaceProcess.fuelCount;
+ if(!type||count<=0)return;
+ if(isInput){furnaceProcess.inputCount--;if(!furnaceProcess.inputCount)furnaceProcess.input=null;}
+ else{furnaceProcess.fuelCount--;if(!furnaceProcess.fuelCount){furnaceProcess.fuel=null;furnaceProcess.burnRemaining=0;}}
+ if(gameMode!=='creative')acquireInventoryItem(type,1);
  updateInventoryHud();renderFurnaceChoices();saveWorldNow();
 }
 function collectFurnaceOutput(){if(!furnaceProcess.outputCount)return;const type=furnaceProcess.output,amount=Math.min(furnaceProcess.outputCount,64-(inventory[type]||0));if(amount<=0){$('furnaceStatus').textContent='Inventário cheio.';return;}furnaceProcess.outputCount-=amount;if(!furnaceProcess.outputCount)furnaceProcess.output=null;acquireInventoryItem(type,amount);renderFurnaceChoices();saveWorldNow();}
@@ -3081,10 +3124,16 @@ function updateFurnaceProgress(){const fill=$('furnaceProgressFill');if(fill)fil
 function updateFurnace(dt){
  if(!started||dead)return;
  if(gameMode==='creative'&&furnaceProcess.inputCount>0&&furnaceProcess.remaining<=0&&furnaceProcess.outputCount<64){furnaceProcess.total=10;furnaceProcess.remaining=10;furnaceProcess.burnRemaining=10;}
- if(furnaceProcess.remaining>0&&(gameMode==='creative'||furnaceProcess.burnRemaining>0)){const step=Math.min(dt,furnaceProcess.remaining,gameMode==='creative'?dt:furnaceProcess.burnRemaining);furnaceProcess.remaining=Math.max(0,furnaceProcess.remaining-step);if(gameMode!=='creative')furnaceProcess.burnRemaining=Math.max(0,furnaceProcess.burnRemaining-step);
+ if(furnaceProcess.remaining>0&&(gameMode==='creative'||furnaceProcess.burnRemaining>0)){
+  const step=Math.min(dt,furnaceProcess.remaining,gameMode==='creative'?dt:furnaceProcess.burnRemaining);
+  furnaceProcess.remaining=Math.max(0,furnaceProcess.remaining-step);
+  if(gameMode!=='creative')furnaceProcess.burnRemaining=Math.max(0,furnaceProcess.burnRemaining-step);
   if(furnaceProcess.remaining<=0){const result=FURNACE_RECIPES[furnaceProcess.input];if(result&&furnaceProcess.outputCount<64&&(!furnaceProcess.output||furnaceProcess.output===result)){furnaceProcess.output=result;furnaceProcess.outputCount++;furnaceProcess.inputCount--;if(furnaceProcess.inputCount<=0){furnaceProcess.input=null;furnaceProcess.inputCount=0;}}furnaceProcess.total=0;furnaceProcess.remaining=0;saveWorldNow();}
  }
- if(furnaceProcess.remaining<=0&&furnaceProcess.inputCount>0&&furnaceProcess.outputCount<64){if(furnaceProcess.burnRemaining<=0&&furnaceProcess.fuelCount>0){furnaceProcess.fuelCount--;furnaceProcess.burnRemaining=FURNACE_FUELS[furnaceProcess.fuel]||0;if(furnaceProcess.fuelCount<=0){furnaceProcess.fuel=null;furnaceProcess.fuelCount=0;}}if(furnaceProcess.burnRemaining>0){furnaceProcess.total=10;furnaceProcess.remaining=10;}}
+ if(furnaceProcess.remaining<=0&&furnaceProcess.inputCount>0&&furnaceProcess.outputCount<64){
+  if(furnaceProcess.burnRemaining<=0&&furnaceProcess.fuelCount>0){furnaceProcess.fuelCount--;furnaceProcess.burnRemaining=FURNACE_FUELS[furnaceProcess.fuel]||0;if(furnaceProcess.fuelCount<=0){furnaceProcess.fuel=null;furnaceProcess.fuelCount=0;}}
+  if(furnaceProcess.burnRemaining>0){furnaceProcess.total=10;furnaceProcess.remaining=10;}
+ }
  if(furnaceOpen)renderFurnaceChoices();
 }
 function interact(e){
