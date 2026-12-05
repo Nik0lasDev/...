@@ -1653,35 +1653,35 @@ function railCurvePoint(type,t){
  return {x:u*u*a[0]+2*u*t*.5+t*t*b[0],z:u*u*a[1]+2*u*t*.5+t*t*b[1]};
 }
 function advanceMinecart(cart,dt){
- const oldX=cart.x,oldZ=cart.z;
- const rail=findRailAt(cart.x,cart.z,cart.y);
- if(!rail){cart.velocity=0;return false;}
- const curve=railCurvePoint(rail.type,.5);
- if(curve){
-  let bestT=.5,bestDistance=Infinity;
-  for(let i=0;i<=32;i++){const t=i/32,p=railCurvePoint(rail.type,t),d=(cart.x-(rail.x+p.x))**2+(cart.z-(rail.z+p.z))**2;if(d<bestDistance){bestDistance=d;bestT=t;}}
-  const p0=railCurvePoint(rail.type,Math.max(0,bestT-.01)),p1=railCurvePoint(rail.type,Math.min(1,bestT+.01));
-  let sign=cart.curveDirection||Math.sign(cart.velocity)||1;
-  const directionDot=(p1.x-p0.x)*(cart.directionX||0)+(p1.z-p0.z)*(cart.directionZ||0);
-  if(Math.abs(directionDot)>.000001)sign=Math.sign(directionDot);
-  cart.curveDirection=sign;
-  const step=Math.abs(cart.velocity)*dt/1.12;
-  bestT=THREE.MathUtils.clamp(bestT+sign*step,0,1);
-  const point=railCurvePoint(rail.type,bestT),before=railCurvePoint(rail.type,Math.max(0,bestT-.01)),after=railCurvePoint(rail.type,Math.min(1,bestT+.01));
-  const dx=after.x-before.x,dz=after.z-before.z;
-  cart.x=rail.x+point.x;cart.z=rail.z+point.z;cart.y=rail.y;
-  cart.mesh.rotation.y=Math.atan2(dx,dz);
-  cart.axis=Math.abs(dx)>=Math.abs(dz)?'x':'z';
- }else{
-  const axis=rail.type==='rail_ew'?'x':'z';
-  const delta=axis==='x'?(cart.directionX||0):(cart.directionZ||0);
-  if(Math.abs(delta)>.000001)cart.velocity=Math.sign(delta)*Math.abs(cart.velocity);
-  cart.axis=axis;
-  const nx=cart.x+(axis==='x'?cart.velocity*dt:0),nz=cart.z+(axis==='z'?cart.velocity*dt:0),next=findRailAt(nx,nz,cart.y);
-  if(next){cart.x=nx;cart.z=nz;cart.y=next.y;}else cart.velocity*=Math.exp(-7*dt);
-  cart.mesh.rotation.y=axis==='x'?Math.PI/2:0;
+ const maxStep=.04,totalDistance=Math.abs(cart.velocity)*dt;
+ if(totalDistance<.000001)return true;
+ let remaining=totalDistance,travelSign=Math.sign(cart.velocity)||1;
+ if(!findRailAt(cart.x,cart.z,cart.y)){cart.velocity=0;return false;}
+ while(remaining>.000001){
+  const step=Math.min(maxStep,remaining),rail=findRailAt(cart.x,cart.z,cart.y);
+  if(!rail){cart.velocity=0;break;}
+  let dx=0,dz=0;
+  if(railCurvePoint(rail.type,.5)){
+   let bestT=0,bestDistance=Infinity;
+   for(let i=0;i<=40;i++){
+    const t=i/40,p=railCurvePoint(rail.type,t),d=(cart.x-(rail.x+p.x))**2+(cart.z-(rail.z+p.z))**2;
+    if(d<bestDistance){bestDistance=d;bestT=t;}
+   }
+   const before=railCurvePoint(rail.type,Math.max(0,bestT-.01)),after=railCurvePoint(rail.type,Math.min(1,bestT+.01));
+   dx=(after.x-before.x)*travelSign;dz=(after.z-before.z)*travelSign;
+  }else if(rail.type==='rail_ew')dx=travelSign;
+  else dz=travelSign;
+  const length=Math.hypot(dx,dz)||1;dx/=length;dz/=length;
+  const nx=cart.x+dx*step,nz=cart.z+dz*step;
+  const nextRail=findRailAt(nx,nz,rail.y);
+  if(!nextRail){cart.velocity=0;break;}
+  const obstruction=blocks.get(key(Math.floor(nx),nextRail.y+1,Math.floor(nz)));
+  if(blockCollisionHeight(obstruction)!==null){cart.velocity=0;break;}
+  cart.x=nx;cart.z=nz;cart.y=nextRail.y;
+  cart.directionX=dx;cart.directionZ=dz;remaining-=step;
  }
- const movedX=cart.x-oldX,movedZ=cart.z-oldZ;if(Math.abs(movedX)+Math.abs(movedZ)>.000001){cart.directionX=movedX;cart.directionZ=movedZ;}
+ cart.axis=Math.abs(cart.directionX||0)>=Math.abs(cart.directionZ||0)?'x':'z';
+ cart.mesh.rotation.y=Math.atan2(cart.directionX||0,cart.directionZ||1);
  cart.mesh.position.set(cart.x,cart.y+.035,cart.z);
  return true;
 }
