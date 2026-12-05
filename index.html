@@ -1253,6 +1253,13 @@ function surfaceY(x,z){
  for(let y=maxY;y>=0;y--){const block=blocks.get(key(Math.floor(x),y,Math.floor(z))),height=blockCollisionHeight(block);if(height!==null)return y+height;}
  return null;
 }
+let hostileSpawnClock=0;
+function isHostileNight(){return Math.sin(dayNightTime*Math.PI*2)<=.12;}
+function hasDirectSky(mob){
+ const p=mob.mesh.position,x=Math.floor(p.x),z=Math.floor(p.z),start=Math.floor(p.y+1.8),maxY=Math.max(...Object.values(WORLD_PRESETS).map(preset=>preset.max))+24;
+ for(let y=start;y<=maxY;y++){const block=blocks.get(key(x,y,z));if(block&&block.type!=='glass'&&block.type!=='leaves')return false;}
+ return true;
+}
 function spawnMobs(){
  clearMobs();
  const passive=['sheep','pig','cow','chicken'];
@@ -1280,11 +1287,18 @@ function spawnMobs(){
    createMob('iron_golem',vx+2.5,vy,vz+3.5);createMob('iron_golem',vx-2.5,vy,vz-3.5);
   }
  }
+ if(isHostileNight())spawnHostileWave(10);
+}
+function spawnHostileWave(amount=1){
+ if(!isHostileNight())return 0;
  const hostile=['zombie','skeleton','creeper','spider','cave_spider','enderman','slime','magma_cube','witch','blaze','ghast','phantom','silverfish','gloom'];
- for(let i=0;i<10;i++){
-  const angle=Math.random()*Math.PI*2,distance=14+Math.random()*22,x=player.x+Math.cos(angle)*distance,z=player.z+Math.sin(angle)*distance,y=surfaceY(x,z);
-  if(y!==null){const type=hostile[Math.floor(Math.random()*hostile.length)];createMob(type,x,y,z);}
+ const current=mobs.filter(mob=>mob.hostile&&!mob.dead).length,limit=10;let spawned=0;
+ for(let i=0;i<Math.min(amount,limit-current);i++){
+  const angle=Math.random()*Math.PI*2,distance=18+Math.random()*18,x=player.x+Math.cos(angle)*distance,z=player.z+Math.sin(angle)*distance,y=surfaceY(x,z);
+  if(y===null)continue;
+  createMob(hostile[Math.floor(Math.random()*hostile.length)],x,y,z);spawned++;
  }
+ return spawned;
 }
 function killMob(mob){
  if(!mob||mob.dead)return;mob.dead=true;scene.remove(mob.mesh);
@@ -1344,6 +1358,10 @@ function renderVillagerTrade(){const mob=activeTradingVillager;if(!mob||mob.dead
 function closeVillagerTrade(){tradingOpen=false;activeTradingVillager=null;$('villagerTrade').classList.add('hidden');if(started&&!dead)lock();}
 $('villagerTradeClose').addEventListener('click',closeVillagerTrade);
 function updateMobs(dt){
+ if(isHostileNight()){
+  hostileSpawnClock-=dt;
+  if(hostileSpawnClock<=0){spawnHostileWave(2);hostileSpawnClock=8;}
+ }else hostileSpawnClock=0;
  for(const mob of [...mobs]){
   mob.age+=dt;
   if(mob.baby){mob.growth=Math.max(0,mob.growth-dt);const scale=.5+.5*(1-mob.growth/120);mob.mesh.scale.setScalar(scale);if(mob.growth===0){mob.baby=false;mob.speed=Math.max(.65,mob.speed/1.12);}}
@@ -1351,6 +1369,10 @@ function updateMobs(dt){
   const p=mob.mesh.position;
   if(mob.type==='sheep'&&mob.woolSheared){const ground=blocks.get(key(Math.floor(p.x),Math.floor(p.y-.05),Math.floor(p.z)));if(ground?.type==='grass')mob.woolRegrowTimer+=dt;if(mob.woolRegrowTimer>=24){mob.woolSheared=false;mob.woolRegrowTimer=0;for(const part of mob.woolParts)part.visible=true;if(mob.woolBody)mob.woolBody.material.color.set(0xe8e5de);}}
   mob.attackCooldown=Math.max(0,mob.attackCooldown-dt);mob.turnCooldown=Math.max(0,mob.turnCooldown-dt);mob.hitTimer=Math.max(0,mob.hitTimer-dt);mob.hazardCooldown=Math.max(0,mob.hazardCooldown-dt);
+  mob.sunBurnCooldown=Math.max(0,(mob.sunBurnCooldown||0)-dt);
+  if(mob.hostile&&['zombie','skeleton','phantom'].includes(mob.type)&&!isHostileNight()&&mob.sunBurnCooldown<=0&&hasDirectSky(mob)){
+   damageMob(mob,2,false);mob.sunBurnCooldown=1;
+  }
   // Verifica fogo e lava em toda a altura do corpo da criatura, não apenas nos pés.
   if(mob.hazardCooldown<=0){
    let hazard=null;
