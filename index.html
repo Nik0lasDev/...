@@ -1429,7 +1429,7 @@ function rebuildChunk(chunk){
  }
 
  if(railBlocks.length){
-  const tieCount=9,segmentCount=8;
+  const tieCount=4,segmentCount=8;
   const ties=[],rails=[],tieMesh=new THREE.InstancedMesh(railTieGeometry,railWoodMaterial,railBlocks.length*tieCount),railMesh=new THREE.InstancedMesh(railSideGeometry,railMetalMaterial,railBlocks.length*segmentCount*2);
   tieMesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);railMesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
   const dummyRail=new THREE.Object3D();
