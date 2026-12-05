@@ -296,8 +296,8 @@ const CHUNK_SIZE=16;
 const RENDER_DISTANCE=6;
 
 // Catálogos de itens declarados antes de qualquer rotina que possa consultá-los.
-const PLACEABLE_BLOCK_TYPES=['grass','stone','dirt','wood','leaves','planks','crafting_table','furnace','stone_bricks','polished_stone','coarse_dirt','wood_crate','sand','sandstone','gravel','cobblestone','bedrock','coal_ore','iron_ore','gold_ore','redstone_ore','lapis_ore','diamond_ore','emerald_ore','obsidian','clay','snow','snow_layer_1','snow_layer_2','snow_layer_3','snow_layer_4','snow_layer_5','ice','netherrack','glowstone','mossy_cobblestone','bricks','cactus','wool','water','lava','fire','redstone_block','redstone_lamp','redstone_torch','redstone_wire','lever','stone_button','stone_pressure_plate','redstone_repeater','redstone_comparator','piston','sticky_piston','observer','dispenser','dropper','hopper','target','tnt','note_block','daylight_detector','tripwire_hook','piston_head'];
-const ITEM_TYPES=['stick','coal','raw_iron','raw_gold','iron_ingot','gold_ingot','redstone_dust','lapis_lazuli','diamond','emerald','wheat','apple','bread','raw_mutton','raw_porkchop','raw_beef','raw_chicken','rotten_flesh','raw_fish','snowball','bone','string','feather','flint','bow','arrow','wooden_pickaxe','stone_pickaxe','wooden_axe','stone_axe','wooden_shovel','stone_shovel','wooden_sword','stone_sword','wooden_hoe','stone_hoe','iron_pickaxe','iron_axe','iron_shovel','iron_sword','iron_hoe','gold_pickaxe','gold_axe','gold_shovel','gold_sword','gold_hoe','diamond_pickaxe','diamond_axe','diamond_shovel','diamond_sword','diamond_hoe','iron_helmet','iron_chestplate','iron_leggings','iron_boots','gold_helmet','gold_chestplate','gold_leggings','gold_boots','diamond_helmet','diamond_chestplate','diamond_leggings','diamond_boots','sheep_spawn_egg','pig_spawn_egg','cow_spawn_egg','chicken_spawn_egg','zombie_spawn_egg','skeleton_spawn_egg','shears','flint_and_steel','bucket','fishing_rod','shield','water_bucket','lava_bucket','redstone_repeater','redstone_comparator','piston','sticky_piston','observer','dispenser','dropper','hopper','target','tnt','note_block','daylight_detector','tripwire_hook'];
+const PLACEABLE_BLOCK_TYPES=['grass','stone','dirt','wood','leaves','planks','crafting_table','furnace','stone_bricks','polished_stone','coarse_dirt','wood_crate','sand','sandstone','gravel','cobblestone','bedrock','coal_ore','iron_ore','gold_ore','lapis_ore','diamond_ore','emerald_ore','obsidian','clay','snow','snow_layer_1','snow_layer_2','snow_layer_3','snow_layer_4','snow_layer_5','ice','netherrack','glowstone','mossy_cobblestone','bricks','cactus','wool','water','lava','fire'];
+const ITEM_TYPES=['stick','coal','raw_iron','raw_gold','iron_ingot','gold_ingot','lapis_lazuli','diamond','emerald','wheat','apple','bread','raw_mutton','raw_porkchop','raw_beef','raw_chicken','rotten_flesh','raw_fish','snowball','bone','string','feather','flint','bow','arrow','wooden_pickaxe','stone_pickaxe','wooden_axe','stone_axe','wooden_shovel','stone_shovel','wooden_sword','stone_sword','wooden_hoe','stone_hoe','iron_pickaxe','iron_axe','iron_shovel','iron_sword','iron_hoe','gold_pickaxe','gold_axe','gold_shovel','gold_sword','gold_hoe','diamond_pickaxe','diamond_axe','diamond_shovel','diamond_sword','diamond_hoe','iron_helmet','iron_chestplate','iron_leggings','iron_boots','gold_helmet','gold_chestplate','gold_leggings','gold_boots','diamond_helmet','diamond_chestplate','diamond_leggings','diamond_boots','sheep_spawn_egg','pig_spawn_egg','cow_spawn_egg','chicken_spawn_egg','zombie_spawn_egg','skeleton_spawn_egg','shears','flint_and_steel','bucket','fishing_rod','shield','water_bucket','lava_bucket'];
 const BLOCK_TYPES=[...PLACEABLE_BLOCK_TYPES,...ITEM_TYPES];
 // Utilitários de coordenadas como declarações de função: hoisted e livres de TDZ.
 function key(x,y,z){return x+','+y+','+z;}
@@ -1347,7 +1347,6 @@ function generatedUndergroundBlock(x,y,z,height,biome,entranceDistance=Infinity)
  const oreRoll=(hash2(x*31+y*17,z*29-y*11)+1)*.5;
  // Veios distribuídos por faixas verticais: minérios raros ficam mais profundos.
  if(y>=1&&y<=12&&oreRoll>.994)return "diamond_ore";
- if(y>=1&&y<=16&&oreRoll>.989)return "redstone_ore";
  if(y>=3&&y<=28&&oreRoll>.992)return "gold_ore";
  if(y>=5&&y<=35&&biome==="mountains"&&oreRoll>.993)return "emerald_ore";
  if(y>=8&&y<=38&&oreRoll>.987)return "lapis_ore";
@@ -1663,7 +1662,7 @@ function updateInventoryHud(){
 }
 let inventoryTab="inventory";
 let creativeCategory="blocks";
-const CREATIVE_CATEGORIES={blocks:{label:"Blocos",items:PLACEABLE_BLOCK_TYPES},tools:{label:"Ferramentas",items:ITEM_TYPES.filter(type=>/(pickaxe|axe|shovel|hoe)$/.test(type)||["shears","flint_and_steel","fishing_rod"].includes(type))},combat:{label:"Combate",items:ITEM_TYPES.filter(type=>type.endsWith("_sword")||["bow","arrow","shield"].includes(type))},armor:{label:"Armaduras",items:ITEM_TYPES.filter(type=>/(helmet|chestplate|leggings|boots)$/.test(type))},materials:{label:"Materiais",items:ITEM_TYPES.filter(type=>["stick","coal","raw_iron","raw_gold","iron_ingot","gold_ingot","redstone_dust","lapis_lazuli","diamond","emerald"].includes(type))},food:{label:"Comida",items:ITEM_TYPES.filter(type=>["wheat","apple","bread","raw_mutton","raw_porkchop","raw_beef","raw_chicken","rotten_flesh","raw_fish"].includes(type))},redstone:{label:"Redstone",items:["redstone_dust","redstone_block","redstone_lamp","redstone_torch","lever","stone_button","stone_pressure_plate","redstone_repeater","redstone_comparator","piston","sticky_piston","observer","dispenser","dropper","hopper","target","tnt","note_block","daylight_detector","tripwire_hook"]},other:{label:"Outros",items:ITEM_TYPES.filter(type=>["string","feather","flint","bucket","water_bucket","lava_bucket"].includes(type))},spawnEggs:{label:"Ovos de criação",items:ITEM_TYPES.filter(type=>type.endsWith("_spawn_egg"))}};
+const CREATIVE_CATEGORIES={blocks:{label:"Blocos",items:PLACEABLE_BLOCK_TYPES},tools:{label:"Ferramentas",items:ITEM_TYPES.filter(type=>/(pickaxe|axe|shovel|hoe)$/.test(type)||["shears","flint_and_steel","fishing_rod"].includes(type))},combat:{label:"Combate",items:ITEM_TYPES.filter(type=>type.endsWith("_sword")||["bow","arrow","shield"].includes(type))},armor:{label:"Armaduras",items:ITEM_TYPES.filter(type=>/(helmet|chestplate|leggings|boots)$/.test(type))},materials:{label:"Materiais",items:ITEM_TYPES.filter(type=>["stick","coal","raw_iron","raw_gold","iron_ingot","gold_ingot","lapis_lazuli","diamond","emerald"].includes(type))},food:{label:"Comida",items:ITEM_TYPES.filter(type=>["wheat","apple","bread","raw_mutton","raw_porkchop","raw_beef","raw_chicken","rotten_flesh","raw_fish"].includes(type))},other:{label:"Outros",items:ITEM_TYPES.filter(type=>["string","feather","flint","bucket","water_bucket","lava_bucket"].includes(type))},spawnEggs:{label:"Ovos de criação",items:ITEM_TYPES.filter(type=>type.endsWith("_spawn_egg"))}};
 let craftingGridSize=2;
 const craftingItems=Array(9).fill(null);
 const craftingSlotCounts=Array(9).fill(0);
@@ -1722,24 +1721,6 @@ const CRAFTING_RECIPES=[
  {size:3,pattern:["I.I",".I.","..."],output:"bucket",count:1,label:"1 balde"},
  {size:3,pattern:["..T",".TL","T.L"],output:"fishing_rod",count:1,label:"1 vara de pesca"},
  {size:3,pattern:["PIP","PPP",".P."],output:"shield",count:1,label:"1 escudo"},
- {size:3,pattern:["RRR","R.R","RRR"],output:"redstone_block",count:1,label:"1 bloco de redstone"},
- {size:3,pattern:["R.R","R.R",".S."],output:"redstone_torch",count:1,label:"1 tocha de redstone"},
- {size:3,pattern:["RRR","S.S","..."],output:"redstone_repeater",count:1,label:"1 repetidor"},
- {size:3,pattern:["IRI","R.R","R.R"],output:"redstone_comparator",count:1,label:"1 comparador"},
- {size:3,pattern:["WWW","SRS","..."],output:"piston",count:1,label:"1 pistão"},
- {size:3,pattern:["WWW","SRS",".O."],output:"sticky_piston",count:1,label:"1 pistão grudento"},
- {size:3,pattern:["SSS","SRS","SSS"],output:"observer",count:1,label:"1 observador"},
- {size:3,pattern:["CSC","C.C","CRC"],output:"dispenser",count:1,label:"1 distribuidor"},
- {size:3,pattern:["CCC","C.C","CRC"],output:"dropper",count:1,label:"1 ejetor"},
- {size:3,pattern:["I.I","ICI","III"],output:"hopper",count:1,label:"1 funil"},
- {size:3,pattern:["S.S","SRS","S.S"],output:"redstone_lamp",count:1,label:"1 lâmpada de redstone"},
- {size:2,pattern:["S.","R."],output:"lever",count:1,label:"1 alavanca"},
- {size:2,pattern:["S.","S."],output:"stone_button",count:1,label:"1 botão de pedra"},
- {size:2,pattern:["SS",".."],output:"stone_pressure_plate",count:1,label:"1 placa de pressão"},
- {size:3,pattern:["PPP","PRP","PPP"],output:"target",count:1,label:"1 alvo"},
- {size:3,pattern:["PPP","GRG","PPP"],output:"tnt",count:1,label:"1 TNT"},
- {size:3,pattern:["PPP","PRP","PPP"],output:"note_block",count:1,label:"1 bloco musical"},
- {size:3,pattern:["PPP","PGP","PPP"],output:"daylight_detector",count:1,label:"1 sensor de luz solar"},
 ];
 let activeCraftingRecipe=null;
 let craftingCursor=null;
@@ -1812,7 +1793,7 @@ function renderCraftingSlots(){
  const hint=$("craftingHint");
  if(hint)hint.textContent=craftingCursor?"Na mão: "+BLOCK_LABELS[craftingCursor.type]+" × "+craftingCursor.count+". Clique esquerdo coloca tudo; direito coloca 1.":activeCraftingRecipe?"Receita encontrada: "+activeCraftingRecipe.label+". Clique no resultado para fabricar.":"Clique esquerdo pega/coloca tudo; clique direito pega/coloca apenas 1 item.";
 }
-const RECIPE_SYMBOLS={W:"wood",P:"planks",S:"stone",B:"stone_bricks",D:"dirt",T:"stick",I:"iron_ingot",G:"gold_ingot",M:"diamond",F:"flint",E:"feather",L:"string",C:"cobblestone",H:"wheat",N:"snowball",R:"redstone_dust",Q:"quartz",O:"obsidian"};
+const RECIPE_SYMBOLS={W:"wood",P:"planks",S:"stone",B:"stone_bricks",D:"dirt",T:"stick",I:"iron_ingot",G:"gold_ingot",M:"diamond",F:"flint",E:"feather",L:"string",C:"cobblestone",H:"wheat",N:"snowball",Q:"quartz",O:"obsidian"};
 let selectedBookRecipe=0;
 function recipeRequirements(recipe){const required=Object.create(null);for(let y=0;y<recipe.size;y++)for(let x=0;x<recipe.size;x++){const type=RECIPE_SYMBOLS[recipe.pattern[y]?.[x]||"."];if(type)required[type]=(required[type]||0)+1;}return required;}
 function canCraftFromInventory(recipe){return gameMode==="creative"||Object.entries(recipeRequirements(recipe)).every(([type,count])=>(inventory[type]||0)>=count);}
@@ -2575,7 +2556,7 @@ function updateMining(dt){
  if(miningElapsed>=duration){
   removeBlock(b.x,b.y,b.z);
   triggerFirstPersonAction('break',.22);
-  const oreDrops={coal_ore:'coal',iron_ore:'raw_iron',gold_ore:'raw_gold',redstone_ore:'redstone_dust',lapis_ore:'lapis_lazuli',diamond_ore:'diamond',emerald_ore:'emerald'};
+  const oreDrops={coal_ore:'coal',iron_ore:'raw_iron',gold_ore:'raw_gold',lapis_ore:'lapis_lazuli',diamond_ore:'diamond',emerald_ore:'emerald'};
   const dropType=oreDrops[b.type]||b.type;
   const direction=new THREE.Vector3(player.x-(b.x+.5),0,player.z-(b.z+.5)).normalize();
   if(b.type.startsWith('snow_layer_')){const count=1+Math.floor(Math.random()*4);for(let i=0;i<count;i++)spawnDroppedItem('snowball',b.x+.5+(Math.random()-.5)*.25,b.y+.2,b.z+.5+(Math.random()-.5)*.25,{vx:(Math.random()-.5)*.8,vy:1.5+Math.random(),vz:(Math.random()-.5)*.8});}
