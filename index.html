@@ -1633,7 +1633,17 @@ function chooseRailOrientation(x,y,z,yaw){
   if(connected.includes('n')&&connected.includes('s'))return 'rail_ns';
   if(connected.includes('e')&&connected.includes('w'))return 'rail_ew';
  }
- if(connected.length===1)return connected[0]==='n'||connected[0]==='s'?'rail_ns':'rail_ew';
+ if(connected.length===1){
+  const incoming=connected[0];
+  const wantsNS=Math.abs(Math.cos(yaw))>=Math.abs(Math.sin(yaw));
+  const intended=wantsNS?(Math.cos(yaw)>=0?'n':'s'):(Math.sin(yaw)>=0?'e':'w');
+  const incomingNS=incoming==='n'||incoming==='s';
+  if(wantsNS!==incomingNS){
+   const curve=pairs.find(([a,b])=>(a===incoming&&b===intended)||(b===incoming&&a===intended));
+   if(curve)return curve[2];
+  }
+  return incomingNS?'rail_ns':'rail_ew';
+ }
  return Math.abs(Math.cos(yaw))>=Math.abs(Math.sin(yaw))?'rail_ns':'rail_ew';
 }
 function railCurvePoint(type,t){
