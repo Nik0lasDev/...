@@ -1647,6 +1647,18 @@ function riverFieldAt(x,z){
 function riverSurfaceAt(x,z,baseHeight=baseTerrainHeight(x,z),profile=riverProfileAt(x,z,baseHeight)){
  return profile?.channel?profile.waterLevel:null;
 }
+function isNearRiverWater(x,z,radius=1){
+ for(let dx=-radius;dx<=radius;dx++)for(let dz=-radius;dz<=radius;dz++){
+  const waterX=x+dx,waterZ=z+dz,baseHeight=baseTerrainHeight(waterX,waterZ);
+  const surface=riverSurfaceAt(waterX,waterZ,baseHeight);
+  if(surface===null)continue;
+  for(let y=baseHeight+1;y<=surface;y++){
+   if(blocks.get(key(waterX,y,waterZ))?.type==='water'||riverProfileAt(waterX,waterZ,baseHeight)?.channel)return true;
+  }
+  if(riverProfileAt(waterX,waterZ,baseHeight)?.channel)return true;
+ }
+ return false;
+}
 function villagePlanForCell(cellX,cellZ){
  const id=cellX+','+cellZ;if(villagePlanCache.has(id))return villagePlanCache.get(id);
  const roll=hash2(cellX+2711,cellZ-1907);
@@ -1905,7 +1917,7 @@ function generateChunk(cx,cz){
    }
    if(riverSurface!==null){for(let waterY=height+1;waterY<=riverSurface;waterY++)if(!blocks.has(key(x,waterY,z)))addLoadedBlock(chunk,x,waterY,z,'water');}
    if(biome==="snowy"&&height>0&&hash2(x+71,z-93)>.25){const layers=Math.max(1,Math.min(5,1+Math.floor((hash2(x-317,z+191)+1)*2.5)));addLoadedBlock(chunk,x,height+1,z,"snow_layer_"+layers);}
-   if(biome==="desert"&&hash2(x-517,z+211)>.985){
+   if(biome==="desert"&&!isNearRiverWater(x,z,1)&&hash2(x-517,z+211)>.985){
     for(let h=1;h<=2+(Math.abs(Math.floor(hash2(x,z)*1000))%2);h++)addLoadedBlock(chunk,x,height+h,z,"cactus");
    }
   }
@@ -1916,8 +1928,8 @@ function generateChunk(cx,cz){
    if(Math.abs(baseX)<5&&Math.abs(baseZ)<5)continue;
    const biome=biomeAt(baseX,baseZ);
    if(!["forest","birch_forest","plains","taiga","jungle","swamp","savanna"].includes(biome)||villagePlanAt(baseX,baseZ))continue;
-    const treeChance=biome==="jungle"?.84:biome==="forest"||biome==="birch_forest"?.91:biome==="taiga"?.94:biome==="swamp"?.965:.99;
-    if(hash2(baseX+901,baseZ-733)<treeChance)continue;
+   const treeChance=biome==="jungle"?.84:biome==="forest"||biome==="birch_forest"?.91:biome==="taiga"?.94:biome==="swamp"?.965:.99;
+   if(hash2(baseX+901,baseZ-733)<treeChance||isNearRiverWater(baseX,baseZ,1))continue;
    const ground=terrainHeight(baseX,baseZ),trunkHeight=biome==="jungle"?6+(Math.abs(Math.floor(hash2(baseX-211,baseZ+419)*1000))%3):biome==="taiga"?5:4+(Math.abs(Math.floor(hash2(baseX-211,baseZ+419)*1000))%2);
    const dx=x-baseX,dz=z-baseZ,spread=Math.max(Math.abs(dx),Math.abs(dz));
    for(let y=ground+1;y<=ground+trunkHeight;y++){
