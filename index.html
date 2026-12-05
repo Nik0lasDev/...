@@ -1265,7 +1265,7 @@ function killMob(mob){
  notify(mob.hostile?'Criatura derrotada':'Animal derrotado');saveWorldNow();
 }
 function damageMob(mob,amount,applyKnockback=true){
- if(!mob||mob.dead)return;mob.health-=amount;mob.hitTimer=.22;mob.mesh.position.y+=.08;
+ if(!mob||mob.dead)return;mob.health-=amount;mob.hitTimer=.22;
  if(applyKnockback){const knockback=new THREE.Vector3(mob.mesh.position.x-player.x,0,mob.mesh.position.z-player.z).normalize();mob.mesh.position.addScaledVector(knockback,.22);}
  if(mob.health<=0)killMob(mob);
 }
@@ -1298,7 +1298,7 @@ function updateMobs(dt){
   let moving=false;
   if(mob.type==='iron_golem'&&started&&gameMode==='survival'){
    let target=null,targetDistance=9;for(const other of mobs){if(!other.hostile||other.dead)continue;const d=Math.hypot(other.mesh.position.x-p.x,other.mesh.position.z-p.z);if(d<targetDistance){target=other;targetDistance=d;}}
-   if(target){const tx=target.mesh.position.x-p.x,tz=target.mesh.position.z-p.z,dir=Math.atan2(tx,tz),delta=Math.atan2(Math.sin(dir-mob.dir),Math.cos(dir-mob.dir));mob.dir+=delta*Math.min(1,dt*5);moving=targetDistance>1.65;if(targetDistance<=2&&mob.attackCooldown<=0){damageMob(target,16,false);target.mesh.position.y+=.35;mob.attackCooldown=1.35;}}
+   if(target){const tx=target.mesh.position.x-p.x,tz=target.mesh.position.z-p.z,dir=Math.atan2(tx,tz),delta=Math.atan2(Math.sin(dir-mob.dir),Math.cos(dir-mob.dir));mob.dir+=delta*Math.min(1,dt*5);moving=targetDistance>1.65;if(targetDistance<=2&&mob.attackCooldown<=0){damageMob(target,16,true);mob.attackCooldown=1.35;}}
   }else if(mob.type==='villager'&&started&&gameMode==='survival'){
    let threat=null,threatDistance=7;for(const other of mobs){if(!other.hostile||other.dead)continue;const d=Math.hypot(other.mesh.position.x-p.x,other.mesh.position.z-p.z);if(d<threatDistance){threat=other;threatDistance=d;}}
    if(threat){mob.dir=Math.atan2(p.x-threat.mesh.position.x,p.z-threat.mesh.position.z);moving=true;}else{mob.wander-=dt;if(mob.wander<=0){mob.dir+=(Math.random()-.5)*2.2;mob.wander=2+Math.random()*3;}moving=true;}
