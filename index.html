@@ -1635,7 +1635,12 @@ function findRailAt(x,z,nearY){
 const RAIL_ENDPOINTS={rail_ns:['n','s'],rail_ew:['e','w'],rail_ne:['n','e'],rail_nw:['n','w'],rail_se:['s','e'],rail_sw:['s','w']};
 const RAIL_NEIGHBORS=[['n',0,-1,'s'],['e',1,0,'w'],['s',0,1,'n'],['w',-1,0,'e']];
 function chooseRailOrientation(x,y,z,yaw){
+ // Só considera trilhos alinhados à frente/atrás da direção em que o jogador olha.
+ // Trilhos posicionados nas laterais não alteram a orientação do novo trilho.
+ const wantsNS=Math.abs(Math.cos(yaw))>=Math.abs(Math.sin(yaw));
+ const allowedDirections=wantsNS?new Set(['n','s']):new Set(['e','w']);
  const connected=RAIL_NEIGHBORS.filter(([direction,dx,dz,opposite])=>{
+  if(!allowedDirections.has(direction))return false;
   const neighbor=blocks.get(key(x+dx,y,z+dz));
   return neighbor?.type.startsWith('rail_')&&RAIL_ENDPOINTS[neighbor.type]?.includes(opposite);
  }).map(([direction])=>direction);
