@@ -1635,11 +1635,11 @@ function generateStructureBlocks(chunk){
     for(let y=1;y<=3;y++)put(0,y,5,'sandstone');put(0,1,0,'glowstone');
    }else{
     for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)if(Math.abs(dx)===2||Math.abs(dz)===2)put(dx,1,dz,'sandstone');
-    put(0,0,0,'water');for(const [dx,dz] of [[-2,-2],[2,-2],[-2,2],[2,2]]){put(dx,1,dz,'sandstone');put(dx,2,dz,'sandstone');}
+    put(0,1,0,'water');for(const [dx,dz] of [[-2,-2],[2,-2],[-2,2],[2,2]]){put(dx,1,dz,'sandstone');put(dx,2,dz,'sandstone');}
     for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)put(dx,3,dz,'sandstone');
    }
   }else if(biome==='plains'||biome==='taiga'){
-   for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++){put(dx,1,dz,'cobblestone');if(Math.abs(dx)===3||Math.abs(dz)===3){put(dx,2,dz,'planks');put(dx,3,dz,'planks');if((Math.abs(dx)===3&&Math.abs(dz)===1)||(Math.abs(dz)===3&&Math.abs(dx)===1))put(dx,2,dz,'glass');}put(dx,4,dz,'stone_bricks');}
+   for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++){put(dx,1,dz,'cobblestone');if(Math.abs(dx)===3||Math.abs(dz)===3){put(dx,2,dz,'planks');put(dx,3,dz,'planks');if((Math.abs(dx)===3&&Math.abs(dz)===1)||(Math.abs(dz)===3&&Math.abs(dx)===1))put(dx,2,dz,'ice');}put(dx,4,dz,'stone_bricks');}
    put(0,2,3,'wood');put(0,3,3,'wood');put(0,1,0,'crafting_table');
   }else if(biome==='forest'&&roll>.25){
    for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++)if(Math.abs(dx)===3||Math.abs(dz)===3){put(dx,1,dz,'mossy_cobblestone');if((dx+dz)%2===0)put(dx,2,dz,'stone_bricks');}
