@@ -3357,6 +3357,13 @@ function animate(now){
  firstPersonArm.rotation.x=armX;firstPersonArm.rotation.z=armZ;firstPersonArm.position.y=armY;
  firstPersonItem.rotation.x=itemX;firstPersonItem.rotation.z=itemZ;firstPersonItem.position.y=itemY;
  magicMenuShowcase.visible=!started&&!locked;
+ // Mantém a câmera rigidamente sincronizada com o jogador no último estágio
+ // do frame, depois das atualizações de chunks, entidades e animações.
+ if(started&&locked){
+  camera.position.set(player.x,player.y+eyeHeight,player.z);
+  camera.rotation.set(player.pitch,player.yaw,0,'YXZ');
+  camera.updateMatrixWorld(true);
+ }
  renderer.render(scene,camera);
 }
 // Inicialização adiada: todas as constantes, estados e funções já foram declarados.
