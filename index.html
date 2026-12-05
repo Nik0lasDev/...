@@ -603,6 +603,8 @@ const railTieGeometry=new THREE.BoxGeometry(.94,.07,.14);
 const railSideGeometry=new THREE.BoxGeometry(.09,.12,.96);
 const railWoodMaterial=new THREE.MeshLambertMaterial({color:0x79502f});
 const railMetalMaterial=new THREE.MeshStandardMaterial({color:0xb9c1c5,metalness:.72,roughness:.34});
+const minecartIronMaterial=new THREE.MeshStandardMaterial({color:0x92999d,metalness:.68,roughness:.38});
+const minecartDarkMaterial=new THREE.MeshStandardMaterial({color:0x34383b,metalness:.42,roughness:.55});
 
 function pixelTexture(draw){
  const canvas=document.createElement('canvas');
@@ -796,8 +798,7 @@ function createRedstoneModel(type){
 
 function createMinecartModel(){
  const group=new THREE.Group();
- const iron=new THREE.MeshStandardMaterial({color:0x92999d,metalness:.68,roughness:.38});
- const dark=new THREE.MeshStandardMaterial({color:0x34383b,metalness:.42,roughness:.55});
+ const iron=minecartIronMaterial,dark=minecartDarkMaterial;
  const floor=new THREE.Mesh(new THREE.BoxGeometry(.78,.12,.66),iron);floor.position.y=.29;group.add(floor);
  for(const x of [-.36,.36]){const side=new THREE.Mesh(new THREE.BoxGeometry(.09,.38,.66),iron);side.position.set(x,.52,0);group.add(side);}
  for(const z of [-.285,.285]){const end=new THREE.Mesh(new THREE.BoxGeometry(.72,.38,.09),iron);end.position.set(0,.52,z);group.add(end);}
@@ -1591,7 +1592,7 @@ function removeBlock(x,y,z,save=true){
 // A posição inicial será calculada pela geração do mundo após os chunks serem carregados.
 
 function clearMinecarts(){
- for(const cart of minecarts){scene.remove(cart.mesh);cart.mesh.traverse(node=>{node.geometry?.dispose();if(Array.isArray(node.material))node.material.forEach(m=>m.dispose());else node.material?.dispose();});}
+ for(const cart of minecarts){scene.remove(cart.mesh);cart.mesh.traverse(node=>{node.geometry?.dispose();});}
  minecarts.length=0;ridingMinecart=null;
 }
 function spawnMinecart(x,y,z,axis='z',velocity=0){
@@ -1754,7 +1755,7 @@ function updateInventoryHud(){
 }
 let inventoryTab="inventory";
 let creativeCategory="blocks";
-const CREATIVE_CATEGORIES={blocks:{label:"Blocos",items:PLACEABLE_BLOCK_TYPES},tools:{label:"Ferramentas",items:ITEM_TYPES.filter(type=>/(pickaxe|axe|shovel|hoe)$/.test(type)||["shears","flint_and_steel","fishing_rod"].includes(type))},combat:{label:"Combate",items:ITEM_TYPES.filter(type=>type.endsWith("_sword")||["bow","arrow","shield"].includes(type))},armor:{label:"Armaduras",items:ITEM_TYPES.filter(type=>/(helmet|chestplate|leggings|boots)$/.test(type))},materials:{label:"Materiais",items:ITEM_TYPES.filter(type=>["stick","coal","raw_iron","raw_gold","iron_ingot","gold_ingot","lapis_lazuli","diamond","emerald"].includes(type))},food:{label:"Comida",items:ITEM_TYPES.filter(type=>["wheat","apple","bread","raw_mutton","raw_porkchop","raw_beef","raw_chicken","rotten_flesh","raw_fish"].includes(type))},other:{label:"Outros",items:ITEM_TYPES.filter(type=>["string","feather","flint","bucket","water_bucket","lava_bucket","rail","minecart"].includes(type))},spawnEggs:{label:"Ovos de criação",items:ITEM_TYPES.filter(type=>type.endsWith("_spawn_egg"))}};
+const CREATIVE_CATEGORIES={blocks:{label:"Blocos",items:PLACEABLE_BLOCK_TYPES.filter(type=>type!=="rail_ns"&&type!=="rail_ew").concat("rail")},tools:{label:"Ferramentas",items:ITEM_TYPES.filter(type=>/(pickaxe|axe|shovel|hoe)$/.test(type)||["shears","flint_and_steel","fishing_rod"].includes(type))},combat:{label:"Combate",items:ITEM_TYPES.filter(type=>type.endsWith("_sword")||["bow","arrow","shield"].includes(type))},armor:{label:"Armaduras",items:ITEM_TYPES.filter(type=>/(helmet|chestplate|leggings|boots)$/.test(type))},materials:{label:"Materiais",items:ITEM_TYPES.filter(type=>["stick","coal","raw_iron","raw_gold","iron_ingot","gold_ingot","lapis_lazuli","diamond","emerald"].includes(type))},food:{label:"Comida",items:ITEM_TYPES.filter(type=>["wheat","apple","bread","raw_mutton","raw_porkchop","raw_beef","raw_chicken","rotten_flesh","raw_fish"].includes(type))},other:{label:"Outros",items:ITEM_TYPES.filter(type=>["string","feather","flint","bucket","water_bucket","lava_bucket","minecart"].includes(type))},spawnEggs:{label:"Ovos de criação",items:ITEM_TYPES.filter(type=>type.endsWith("_spawn_egg"))}};
 let craftingGridSize=2;
 const craftingItems=Array(9).fill(null);
 const craftingSlotCounts=Array(9).fill(0);
@@ -1808,7 +1809,7 @@ const CRAFTING_RECIPES=[
  {size:3,pattern:["HHH","...","..."],output:"bread",count:1,label:"1 pão"},
  {size:3,pattern:[".TL","T.L",".TL"],output:"bow",count:1,label:"1 arco"},
  {size:3,pattern:["F..","T..","E.."],output:"arrow",count:4,label:"4 flechas"},
- {size:3,pattern:["I.I","I.I",".T."],output:"rail",count:16,label:"16 trilhos"},
+ {size:3,pattern:["I.I","ISI","I.I"],output:"rail",count:16,label:"16 trilhos"},
  {size:3,pattern:["I.I","III","..."],output:"minecart",count:1,label:"1 carrinho de mina"},
  {size:2,pattern:["I.",".I"],output:"shears",count:1,label:"1 tesoura"},
  {size:2,pattern:["IF",".."],output:"flint_and_steel",count:1,label:"1 isqueiro"},
