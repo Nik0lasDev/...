@@ -1350,7 +1350,7 @@ function updateMobs(dt){
    if(victimIsPlayer&&victimDistance===Infinity)victim=null;
    const targetPosition=victim?victim.mesh.position:new THREE.Vector3(player.x,player.y,player.z),targetDistance=victimDistance,targetDx=targetPosition.x-p.x,targetDz=targetPosition.z-p.z;
    if(targetDistance<18){
-   if(['skeleton','witch','gloom','blaze','ghast'].includes(mob.type)&&(!victim||victim.type==='villager')){
+   if(['skeleton','witch','gloom','blaze','ghast'].includes(mob.type)){
     const targetDir=Math.atan2(targetDx,targetDz),delta=Math.atan2(Math.sin(targetDir-mob.dir),Math.cos(targetDir-mob.dir));
     mob.dir+=delta*Math.min(1,dt*8);
     mob.shootCooldown=Math.max(0,mob.shootCooldown-dt);
@@ -1360,7 +1360,7 @@ function updateMobs(dt){
      const aim=target.sub(origin);aim.y+=Math.min(.55,targetDistance*.035);createArrowProjectile(origin,aim,mob.type==='skeleton'?15:mob.type==='gloom'?12:mob.type==='ghast'?8:10,mob.type,victim);mob.shootCooldown=mob.type==='skeleton'?2.1+Math.random()*.55:2.8;
     }else if(targetDistance<=3.5){moving=targetDistance>1.2;if(targetDistance<=1.55&&mob.attackCooldown<=0){if(victim)damageMob(victim, mob.type==='blaze'?5:3,true,mob);else damagePlayer(mob.type==='ghast'?4:2,'Ataque de '+mob.type);mob.attackCooldown=1.8;}}
    }else if(mob.type==='creeper'){
-    if(distance>1.65&&mob.turnCooldown<=0){const targetDir=Math.atan2(targetDx,targetDz),delta=Math.atan2(Math.sin(targetDir-mob.dir),Math.cos(targetDir-mob.dir));mob.dir+=delta*Math.min(1,dt*5);}
+    if(targetDistance>1.65&&mob.turnCooldown<=0){const targetDir=Math.atan2(targetDx,targetDz),delta=Math.atan2(Math.sin(targetDir-mob.dir),Math.cos(targetDir-mob.dir));mob.dir+=delta*Math.min(1,dt*5);}
     moving=targetDistance>1.45;
     if(targetDistance<2.1&&Math.abs(targetPosition.y-p.y)<2&&mob.attackCooldown<=0){if(victim)damageMob(victim,18,true,mob);else damagePlayer(9,'Explosão de creeper');killMob(mob);continue;}
    }else{
