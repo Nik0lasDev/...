@@ -1626,6 +1626,7 @@ function railCurvePoint(type,t){
  return {x:u*u*a[0]+2*u*t*.5+t*t*b[0],z:u*u*a[1]+2*u*t*.5+t*t*b[1]};
 }
 function advanceMinecart(cart,dt){
+ const oldX=cart.x,oldZ=cart.z;
  const rail=findRailAt(cart.x,cart.z,cart.y);
  if(!rail){cart.velocity=0;return false;}
  const curve=railCurvePoint(rail.type,.5);
@@ -1634,10 +1635,8 @@ function advanceMinecart(cart,dt){
   for(let i=0;i<=32;i++){const t=i/32,p=railCurvePoint(rail.type,t),d=(cart.x-(rail.x+p.x))**2+(cart.z-(rail.z+p.z))**2;if(d<bestDistance){bestDistance=d;bestT=t;}}
   const p0=railCurvePoint(rail.type,Math.max(0,bestT-.01)),p1=railCurvePoint(rail.type,Math.min(1,bestT+.01));
   let sign=cart.curveDirection||1;
-  if(Number.isFinite(cart.lastX)&&Number.isFinite(cart.lastZ)){
-   const dot=(p1.x-p0.x)*(cart.x-cart.lastX)+(p1.z-p0.z)*(cart.z-cart.lastZ);
-   if(Math.abs(dot)>.000001)sign=Math.sign(dot);
-  }
+  const directionDot=(p1.x-p0.x)*(cart.directionX||0)+(p1.z-p0.z)*(cart.directionZ||0);
+  if(Math.abs(directionDot)>.000001)sign=Math.sign(directionDot);
   cart.curveDirection=sign;
   const step=Math.abs(cart.velocity)*dt/1.12;
   bestT=THREE.MathUtils.clamp(bestT+sign*step,0,1);
@@ -1648,16 +1647,14 @@ function advanceMinecart(cart,dt){
   cart.axis=Math.abs(dx)>=Math.abs(dz)?'x':'z';
  }else{
   const axis=rail.type==='rail_ew'?'x':'z';
-  if(Number.isFinite(cart.lastX)&&Number.isFinite(cart.lastZ)){
-   const delta=axis==='x'?cart.x-cart.lastX:cart.z-cart.lastZ;
-   if(Math.abs(delta)>.000001)cart.velocity=Math.sign(delta)*Math.abs(cart.velocity);
-  }
+  const delta=axis==='x'?(cart.directionX||0):(cart.directionZ||0);
+  if(Math.abs(delta)>.000001)cart.velocity=Math.sign(delta)*Math.abs(cart.velocity);
   cart.axis=axis;
   const nx=cart.x+(axis==='x'?cart.velocity*dt:0),nz=cart.z+(axis==='z'?cart.velocity*dt:0),next=findRailAt(nx,nz,cart.y);
   if(next){cart.x=nx;cart.z=nz;cart.y=next.y;}else cart.velocity*=Math.exp(-7*dt);
   cart.mesh.rotation.y=axis==='x'?Math.PI/2:0;
  }
- cart.lastX=cart.x;cart.lastZ=cart.z;
+ const movedX=cart.x-oldX,movedZ=cart.z-oldZ;if(Math.abs(movedX)+Math.abs(movedZ)>.000001){cart.directionX=movedX;cart.directionZ=movedZ;}
  cart.mesh.position.set(cart.x,cart.y+.035,cart.z);
  return true;
 }
@@ -1665,7 +1662,7 @@ function updateMinecartRide(dt){
  const cart=ridingMinecart;if(!cart)return;
  const forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw)),axis=cart.axis==='x'?new THREE.Vector3(1,0,0):new THREE.Vector3(0,0,1);
  const input=Number(keys.has('w'))-Number(keys.has('s'));
- if(input)cart.velocity+=input*4.2*dt;else cart.velocity*=Math.exp(-1.15*dt);
+ if(input)cart.velocity+=input*Math.sign(forward.dot(axis)||1)*4.2*dt;else cart.velocity*=Math.exp(-1.15*dt);
  cart.velocity=THREE.MathUtils.clamp(cart.velocity,-8,8);if(Math.abs(cart.velocity)<.025)cart.velocity=0;
  if(!advanceMinecart(cart,dt)){ridingMinecart=null;notify('O carrinho saiu dos trilhos.');player.vy=-1;return;}
  player.x=cart.x;player.z=cart.z;player.y=cart.y+.52;player.vy=0;player.grounded=true;
